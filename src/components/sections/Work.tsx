@@ -42,21 +42,31 @@ export default async function Work() {
     <Section id="section-projects" tone="alt">
       {/* A 12-column grid on desktop, where cards alternate 7 and 5 columns so
           each row sums to 12 and no two rows break at the same place. The
-          narrow card in each pair also sits 4rem lower, which is what stops
-          the two rows reading as a table. One full-width column below md: both
-          the 7/5 split and the offset read as a misalignment on a phone rather
-          than as a composition.
+          asymmetry is the 7/5 split and nothing else: both cards in a row
+          start at the top, so the two rules above them are one line across the
+          band. One full-width column below md, where the split would read as a
+          misalignment rather than as a composition.
+
+          `items-start` is load bearing. Grid items stretch by default, which
+          made every card as tall as the tallest in its row — so a one-line
+          title sat above a column of empty paper as deep as the difference,
+          and the gap under a short card had nothing to do with `gap-y`. Each
+          card now takes its own height and the only space between rows is the
+          4rem gap. Below md it changes nothing: one card per row means the row
+          is already the card's height.
 
           The grid is on `Reveal` so the cards are its direct children and can
           be staggered. It has to be: each card carries its own `md:col-span-*`
           and must stay the grid item itself — see `Reveal`. */}
-      <Reveal stagger className="grid gap-x-12 gap-y-16 md:grid-cols-12">
+      <Reveal
+        stagger
+        className="grid items-start gap-x-12 gap-y-16 md:grid-cols-12"
+      >
         {projects.slice(0, MAX_CARDS).map((project, i) => {
             const meta = [project.city, project.year].filter(Boolean).join(' · ')
 
-            // Even cards take 7 columns, odd take 5 and drop 4rem. The offset
-            // rides along with the narrow card rather than being tracked
-            // separately, so the two rules cannot drift apart.
+            // Even cards take 7 columns, odd take 5. Width only — there is no
+            // vertical offset to keep in step with it any more.
             const narrow = i % 2 === 1
 
             // `client` is only in the payload when the brand gave written
@@ -78,7 +88,7 @@ export default async function Work() {
                   // nothing overflows — but that is a 25px margin held by the
                   // copy, not by the layout, and this makes it the layout's.
                   'border-jb-500 relative min-w-0 border-t-2 pt-6',
-                  narrow ? 'md:col-span-5 md:mt-16' : 'md:col-span-7',
+                  narrow ? 'md:col-span-5' : 'md:col-span-7',
                 ].join(' ')}
               >
                 {/* BACKGROUND IMAGE LAYER — when real photography arrives.
@@ -89,11 +99,16 @@ export default async function Work() {
                         <Image src={urlFor(project.heroImage)...} fill ... />
                       </div>
 
-                    The <article> is already `relative` for exactly this. Two
+                    The <article> is already `relative` for exactly this. Three
                     things to settle at that point: the card will need its own
                     text colour once it sits on a photograph rather than on
-                    paper, and `isPlaceholder` should keep stand-in images out
-                    until the real shoot lands. */}
+                    paper, `isPlaceholder` should keep stand-in images out
+                    until the real shoot lands, and `inset-0` is now the card's
+                    own height rather than the row's — the grid is
+                    `items-start`, so two photographs side by side will be as
+                    unequal as their titles. Give the layer an aspect ratio
+                    rather than reinstating the stretch, which is what left the
+                    gap under a short card. */}
 
                 {/* `text-balance`, not `text-pretty`: these are three or four
                     words in a narrow column, which is what balancing is for.
