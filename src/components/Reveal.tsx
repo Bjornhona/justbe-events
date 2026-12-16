@@ -147,8 +147,13 @@ export default function Reveal({
   delay?: number
   /** Animate direct children in sequence instead of the block as one. */
   stagger?: boolean
-  /** The container's tag. `dl` is for Numbers, whose grid is a description list. */
-  as?: 'div' | 'dl'
+  /**
+   * The container's tag, for the sections whose content has a list semantic
+   * the stagger must not break: `dl` for Numbers' figures, `ol` for Process's
+   * steps. The items have to stay direct children — both content models reject
+   * a wrapper — which is exactly what stagger mode already guarantees.
+   */
+  as?: 'div' | 'dl' | 'ol'
 }) {
   const shouldReduceMotion = useReducedMotion() ?? false
   const Container = motion[as]

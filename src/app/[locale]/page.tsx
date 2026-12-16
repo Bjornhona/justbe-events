@@ -5,6 +5,7 @@ import Numbers from '@/components/sections/Numbers'
 import Philosophy from '@/components/sections/Philosophy'
 import Pillars from '@/components/sections/Pillars'
 import Positioning from '@/components/sections/Positioning'
+import Process from '@/components/sections/Process'
 import Work from '@/components/sections/Work'
 
 /**
@@ -12,11 +13,17 @@ import Work from '@/components/sections/Work'
  * own background, and the layout already provides the <main> around them.
  *
  * The order alternates paper / alt all the way down, which is the only thing
- * separating one section from the next. Four of these hide themselves when the
- * dataset has nothing for them (`Work`, `Philosophy`, `Numbers`, `Forbes`), and
- * when one does its neighbours end up on the same tone and read as a single tall
- * band. That is the right trade — a stripe of empty paper is worse — but it is
- * why the tones are worth re-checking once the dataset is filled in.
+ * separating one section from the next. Five of these hide themselves when the
+ * dataset has nothing for them (`Philosophy`, `Process`, `Work`, `Numbers`,
+ * `Forbes`), and when one does its neighbours end up on the same tone and read
+ * as a single tall band. That is the right trade — a stripe of empty paper is
+ * worse — but it is why the tones are worth re-checking once the dataset is
+ * filled in.
+ *
+ * `Pillars` and `Process` are both paper and adjacent, which is the one place
+ * the alternation does not hold: what we do, then how we do it, reading as one
+ * passage. If they need separating, it is a rule or a heading between them —
+ * not a tone, which would make `Process` the odd band on the page.
  *
  * `Philosophy` comes second, straight off the back of the hero: the phrase is
  * what the claim means, so it is read while the claim is still in the room,
@@ -32,6 +39,7 @@ export default function Home() {
       <Philosophy />
       <Positioning />
       <Pillars />
+      <Process />
       <Work />
       <Numbers />
       <Forbes />

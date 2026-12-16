@@ -83,6 +83,17 @@ export type ClientLogo = {
   order?: Maybe<number>
 }
 
+/**
+ * One step of "Cómo trabajamos". Both fields are `required` in the schema, so
+ * a published step has them; the number is not among them because it is the
+ * position in the array, not a field — see `Process`.
+ */
+export type ProcessStep = {
+  _key: string
+  title: LocaleString
+  body: LocaleText
+}
+
 export type SiteSettingsQueryResult = {
   _id: string
   brandName?: Maybe<string>
@@ -97,6 +108,8 @@ export type SiteSettingsQueryResult = {
   heroImage?: Maybe<SanityImage>
   /** Resolved CDN URL of the hero video, or null when none is uploaded. */
   heroVideoUrl?: Maybe<string>
+  /** The process steps, in the order they are read. Empty means no section. */
+  process?: Maybe<ProcessStep[]>
   /** The four home-page figures. Each is shown only if it has a value. */
   yearsActive?: Maybe<number>
   eventsDelivered?: Maybe<number>
@@ -142,6 +155,15 @@ export const siteSettingsQuery = defineQuery(`
     about,
     heroImage { ${IMAGE_FIELDS} },
     "heroVideoUrl": heroVideo.asset->url,
+    // Not ordered: the array's own order is the order of the steps, and
+    // sorting a sequence that is already sequential could only break it. _key
+    // comes along because it is the only stable identity an array member has —
+    // React needs it, and an index would re-key every row when one is dragged.
+    process[] {
+      _key,
+      title,
+      body
+    },
     yearsActive,
     eventsDelivered,
     attendeesTotal,

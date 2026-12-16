@@ -4,6 +4,7 @@ import {localeString} from './objects/localeString'
 import {localeText} from './objects/localeText'
 import {localeBlock} from './objects/localeBlock'
 import {processorList} from './objects/processorList'
+import {processStep} from './objects/processStep'
 import {seo} from './objects/seo'
 
 import {project} from './documents/project'
@@ -18,6 +19,7 @@ const schemaTypes = [
   localeText,
   localeBlock,
   processorList,
+  processStep,
   seo,
   // documents
   siteSettings,

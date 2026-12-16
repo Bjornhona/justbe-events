@@ -11,6 +11,7 @@ export const siteSettings = defineType({
   type: 'document',
   groups: [
     {name: 'brand', title: 'Marca', default: true},
+    {name: 'process', title: 'Cómo trabajamos'},
     {name: 'numbers', title: 'Cifras'},
     {name: 'clients', title: 'Clientes'},
     {name: 'press', title: 'Prensa'},
@@ -80,6 +81,26 @@ export const siteSettings = defineType({
 
           return 'Sube también una imagen de cabecera: es el póster del vídeo y lo que se ve cuando el navegador tiene el movimiento reducido.'
         }),
+    }),
+
+    // --- cómo trabajamos ---
+    //
+    // El orden del array ES el orden de los pasos, y la numeración de la web
+    // sale de ahí: el primero es el 01. No hay campo "número" que se pueda
+    // quedar desincronizado — para reordenar, arrastra.
+    //
+    // El tope son ocho. No es una limitación técnica: un proceso de más de
+    // ocho pasos ya no se lee como un proceso, y en portada serían ocho filas
+    // a tamaño de titular.
+    defineField({
+      name: 'process',
+      title: 'Cómo trabajamos',
+      type: 'array',
+      group: 'process',
+      description:
+        'Los pasos, en orden. La sección no aparece en la web mientras esté vacía.',
+      of: [{type: 'processStep'}],
+      validation: (Rule) => Rule.max(8),
     }),
 
     // --- cifras ---
