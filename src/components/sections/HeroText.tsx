@@ -4,7 +4,7 @@ import { motion, useReducedMotion, type Variants } from 'motion/react'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 
 import { DURATION, EASE, RevealFallback } from '@/components/Reveal'
-import { measureLines, toSegments, type Line } from '@/lib/lines'
+import { measureLines, toSegments, type Line, type Segment } from '@/lib/lines'
 
 /**
  * The hero's text stack, and the one piece of bespoke motion on the site.
@@ -17,7 +17,10 @@ import { measureLines, toSegments, type Line } from '@/lib/lines'
  * ── THE SEQUENCE ──────────────────────────────────────────────────────────
  *   t=0      eyebrow fades
  *   t=0.2    line 1 rises out of its mask, then one line every 80ms
- *   t=last   lead, CTA and the dot fade, once the final line has landed
+ *   t=last   lead and CTA fade, once the final line has landed
+ *
+ * The dot has no step of its own: it is the last box on the last line, so it
+ * rises out of that line's mask with the words beside it.
  *
  * Lines only — no word or character effect. At 120px a per-character stagger
  * reads as a cheap text-animation preset, and splitting a Spanish string into
@@ -278,45 +281,56 @@ type Split =
   | { kind: 'whole' }
 
 /**
- * The dot. One filled circle, roughly a capital's height, that closes the
- * headline the way a full stop would.
+ * The dot. One filled circle that closes the headline the way a full stop
+ * would — because that is what it is doing: it is the last thing on the last
+ * line, sitting on the same baseline as the word before it.
  *
  * It belongs to the hero's no-media state and nothing else — with a video or an
  * image above the type there is already something to look at, and `Hero` passes
  * `showDot` accordingly.
  *
- * ── GEOMETRY ──────────────────────────────────────────────────────────────
- * `text-hero` on the dot itself, so every `em` below is a fraction of the
- * headline's own clamped size and the circle tracks the type from 52px to
- * 120px without a second clamp.
+ * ── IT IS PART OF THE SENTENCE, NOT A LAYER OVER IT ───────────────────────
+ * This used to be absolutely positioned at the right edge of the measure,
+ * which put it in whatever space the last line happened to leave: at the
+ * container's edge rather than after the final word, and floating at the
+ * baseline of a line it was not next to. Now it goes through the splitter as
+ * an atom (see `Segment` in `lib/lines.ts`) — one more box in the line the
+ * browser is breaking. Three things follow, and all three are the point:
  *
- *   0.7em    roughly Clash Display's cap height. Measured against the face's
- *            metrics as read in `headlineFaceLoaded`'s neighbourhood: ascent is
- *            0.89em and the caps sit a little under four fifths of that.
- *   0.19em   the last line's baseline, measured up from the bottom of the h1's
- *            box. The line box is 1.02em (`--text-hero--line-height`) and the
- *            font's content box is 1.14em centred in it, so the baseline falls
- *            0.89 - 0.06 = 0.83em below the line's top edge and 0.19em above
- *            its bottom. Same arithmetic as MASK_CLASS above, same source.
+ *   - The browser knows its width before it decides where the last line ends,
+ *     so the dot can never overlap the text and never needs room reserved.
+ *   - It lands immediately after the last word, wherever that falls.
+ *   - `inline-block` with no content puts its bottom margin edge on the text
+ *     baseline, so it sits on the baseline exactly, with no vertical nudging.
  *
- * ── ONE ELEMENT, TWO POSITIONS ────────────────────────────────────────────
- * Written before the <h1> in the markup, which is where it has to be for
- * mobile: in flow, centred, above the first line, matching the centred
- * headline. From `md` up it leaves the flow entirely and pins to the bottom
- * right of the headline's box. Out of flow is the load-bearing part — the
- * headline's measure is the container, and a dot that took a column or a
- * padding would re-rag the lines and change the typography this component
- * exists to preserve.
+ * ── GEOMETRY, MEASURED OFF THE FACE ───────────────────────────────────────
+ * `text-hero` on the dot itself, so every `em` is a fraction of the headline's
+ * own clamped size and the circle tracks the type from 52px to 120px without a
+ * second clamp. Both numbers come from Clash Display at wght 300, measured
+ * with `TextMetrics` at 100px rather than guessed:
  *
- * KNOWN: `right-0` is the right edge of the measure, not the end of the last
- * line, which cannot be known here — the lines are measured in the browser and
- * `text-wrap: balance` evens them out, so the last one is usually close to
- * full. The circle sits in whatever that line leaves. If a claim ever rags to a
- * last line that runs under it, the fix is this one declaration, not the
- * splitter.
+ *   0.5em    the x-height. 'x' inks to 0.491em and the round 'o' to 0.501em —
+ *            a circle is a round glyph, so it takes the overshoot and matches
+ *            the lowercase it sits beside.
+ *   0.2em    one space. The face's space advance is 0.195em. It is a margin
+ *            rather than a real space on purpose: a space is a break
+ *            opportunity, and the dot would be free to wrap onto a line of its
+ *            own. `toWords` clears the preceding word's own `spaceAfter` for
+ *            the same reason.
  */
 const DOT_CLASS =
-  'bg-jb-500 text-hero mx-auto mb-[0.35em] block size-[0.7em] rounded-full md:absolute md:right-0 md:bottom-[0.19em] md:mx-0 md:mb-0'
+  'bg-jb-500 text-hero ml-[0.2em] inline-block size-[0.5em] rounded-full align-baseline'
+
+/** The dot as the splitter sees it: an element, no text. */
+const DOT_SEGMENT: Segment = {
+  text: '',
+  tag: 'span',
+  className: DOT_CLASS,
+  atom: true,
+}
+
+/** The dot as the unsplit headline renders it — same element, same classes. */
+const Dot = () => <span aria-hidden="true" className={DOT_CLASS} />
 
 export default function HeroText({
   eyebrow,
@@ -338,7 +352,17 @@ export default function HeroText({
   const [split, setSplit] = useState<Split>({ kind: 'pending' })
   const headlineRef = useRef<HTMLHeadingElement>(null)
 
-  const segments = useMemo(() => toSegments(tagline), [tagline])
+  // The dot joins the headline as a segment rather than as a React element in
+  // the `tagline` prop, and that is a rendering decision, not a style one: a
+  // fragment built during render is a new object every render, `useMemo` would
+  // miss on every pass, and the effect below — which depends on `segments` and
+  // sets state — would remeasure itself in a loop. A module constant appended
+  // to the measured array keeps the identity stable.
+  const segments = useMemo(() => {
+    const measured = toSegments(tagline)
+    if (!measured || !showDot) return measured
+    return [...measured, DOT_SEGMENT]
+  }, [tagline, showDot])
 
   useEffect(() => {
     // Rich text this cannot take apart (`segments` null) is not a state to
@@ -478,28 +502,13 @@ export default function HeroText({
             first one would collapse through the heading itself and drag the
             whole stack up. Flex items do not collapse margins, so each line
             keeps its own -0.09em top and bottom and the arithmetic holds. */}
-        {/* A `motion.div`, not a plain one, for two reasons. It is the
-            headline's positioning context, so the dot can pin to it — and it
-            is the variant hand-off: a label only travels down through motion
-            components, so a plain wrapper would leave the dot with nothing to
-            inherit and it would appear at full opacity while the headline was
-            still hidden. The same rule bites the lines a level below; see the
-            note on their own `initial`/`animate`.
-
-            It is also the probe's parent and the box the ResizeObserver
-            watches (`headlineRef.current.parentElement`). Both still hold: it
-            is a full-width block, and it does not move. */}
+        {/* The wrapper stays. It is the probe's parent and the box the
+            ResizeObserver watches (`headlineRef.current.parentElement`), it is
+            a full-width block, and it does not move — all of which the
+            measurement relies on. The dot no longer positions against it: it
+            is inside the heading now, riding the last line's mask, so it
+            reveals with that line and needs no variant of its own. */}
         <motion.div className="relative">
-          {showDot && (
-            <motion.span
-              aria-hidden="true"
-              // Lands with the lead and the CTA, once the last line has
-              // arrived — a full stop cannot precede the sentence.
-              variants={fade(shouldReduceMotion, tailDelay(lineCount))}
-              className={DOT_CLASS}
-            />
-          )}
-
           <motion.h1
             ref={headlineRef}
             className={
@@ -546,7 +555,14 @@ export default function HeroText({
                     </motion.span>
                   </span>
                 ))
-              : tagline}
+              : // Unsplit — a measurement we could not trust, a face that never
+                // settled, or reduced motion. The dot is written out here
+                // rather than measured in, so it closes the headline in every
+                // one of those states too, and in the server-rendered markup.
+                <>
+                  {tagline}
+                  {showDot && <Dot />}
+                </>}
           </motion.h1>
         </motion.div>
 

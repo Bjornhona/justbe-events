@@ -37,8 +37,22 @@ const INLINE_TAGS = ['span', 'em', 'strong', 'b', 'i'] as const
 
 type InlineTag = (typeof INLINE_TAGS)[number]
 
-/** A run of text with the inline element, if any, that was wrapping it. */
-export type Segment = { text: string; tag?: InlineTag; className?: string }
+/**
+ * A run of text with the inline element, if any, that was wrapping it.
+ *
+ * `atom` marks a segment that is an element and no text — the hero's dot is the
+ * only one today. It is laid out and broken like a word, so the browser knows
+ * its width when it decides where the last line ends, but it carries nothing to
+ * split, nothing to trim and nothing to merge into a neighbour. Three places
+ * below special-case it, all of them marked; `toSegments` is not one of them,
+ * because an atom is appended by the caller rather than walked out of a tree.
+ */
+export type Segment = {
+  text: string
+  tag?: InlineTag
+  className?: string
+  atom?: boolean
+}
 
 /** One rendered line, as the runs it is made of. */
 export type Line = Segment[]
@@ -142,6 +156,10 @@ export function measureLines({
 
   const lines: Line[] = []
   let lineTop = 0
+  // The current line's last text box, as the atom check below reads it: where
+  // its bottom edge sits, and how tall it is.
+  let lineBottom = 0
+  let lineBoxHeight = 0
 
   try {
     for (let i = 0; i < words.length; i++) {
@@ -155,6 +173,34 @@ export function measureLines({
       // Better to report failure and let the caller fade the heading in whole.
       if (rects.length !== 1) return null
 
+      // AN ATOM IS NOT GROUPED BY ITS TOP. It is baseline-aligned and shorter
+      // than the line box it sits in — the dot is 0.5em of a 1.02em line — so
+      // its top is around 0.4em below the top of the text beside it, and the
+      // `top - lineTop > 1` test below reads that as the start of a new line.
+      // It is not: measured at 1440, the text's boxes start at y=395 and the
+      // dot's at y=442, on the same line. That mis-grouping put the dot alone
+      // on a third line of its own, which is the bug this branch exists for.
+      //
+      // Baselines are what match. The dot's bottom edge IS its baseline, and
+      // the text box's bottom is one descender below the same baseline: 30px
+      // apart at the hero's 120px, against 122px — a whole line advance — if
+      // the browser really did move the atom to a line of its own. Half the
+      // text box's height (68px here) sits between those two numbers and
+      // scales with the type, so it is the threshold.
+      //
+      // Past it, this is a measurement we cannot trust, and the module's
+      // existing answer applies: return null and let the heading fade in
+      // whole, dot included, rather than rebuild a line the browser did not
+      // lay out.
+      if (words[i].segment.atom) {
+        if (lines.length === 0) return null
+        if (Math.abs(rects[0].bottom - lineBottom) > lineBoxHeight / 2) {
+          return null
+        }
+        append(lines[lines.length - 1], words[i].segment, '')
+        continue
+      }
+
       const top = rects[0].top
       // Tolerance, not equality: tops within a line box are identical in
       // practice, and the next line is a whole line-height away — 122px at the
@@ -163,6 +209,8 @@ export function measureLines({
         lines.push([])
         lineTop = top
       }
+      lineBottom = rects[0].bottom
+      lineBoxHeight = rects[0].height
 
       const line = lines[lines.length - 1]
       append(line, words[i].segment, words[i].text)
@@ -178,6 +226,10 @@ export function measureLines({
   for (const line of lines) {
     // A line never keeps the space that used to join it to the next one.
     const last = line[line.length - 1]
+    // An atom is empty by nature, so both of these would eat it: the trim is a
+    // no-op but the pop is not, and dropping it here would take the dot off
+    // the end of the headline after the browser had already made room for it.
+    if (last.atom) continue
     last.text = last.text.replace(/\s+$/, '')
     if (last.text === '' && line.length > 1) line.pop()
   }
@@ -200,6 +252,17 @@ function toWords(segments: Segment[]): Word[] {
   const words: Word[] = []
 
   for (const segment of segments) {
+    // An atom is one word with no text. Clearing `spaceAfter` on the word
+    // before it is what keeps the two together: a recorded space becomes a
+    // real text node in the probe, which is a break opportunity, and the atom
+    // would be free to wrap onto a line of its own. The gap it wants is a
+    // margin on the element instead — see `DOT_CLASS` in `HeroText`.
+    if (segment.atom) {
+      if (words.length > 0) words[words.length - 1].spaceAfter = false
+      words.push({text: '', segment, spaceAfter: false})
+      continue
+    }
+
     for (const part of segment.text.split(/(\s+)/)) {
       if (part === '') continue
       if (/^\s+$/.test(part)) {
@@ -219,7 +282,10 @@ function toWords(segments: Segment[]): Word[] {
 function append(line: Line, segment: Segment, text: string) {
   const previous = line[line.length - 1]
 
-  if (previous && previous.tag === segment.tag && previous.className === segment.className) {
+  // An atom never merges, in either direction: it is an element, not a run of
+  // text, and concatenating text into it — or it into text — would lose it.
+  if (previous && !previous.atom && !segment.atom &&
+      previous.tag === segment.tag && previous.className === segment.className) {
     previous.text += text
     return
   }
