@@ -27,8 +27,8 @@ const PILLARS = ['imagine', 'build', 'live'] as const satisfies readonly Pillar[
  * ── THE THREE NAMES ARE ENGLISH IN BOTH CATALOGUES ────────────────────────
  * `Pillars.*.name` reads "Imagine" / "Build" / "Live" on /es as well as /en.
  * That is not an untranslated string waiting to be finished — it is brand
- * vocabulary, the same category as the hero eyebrow, which is also English on
- * /es for the same reason. Do not "fix" it in `messages/es.json`.
+ * vocabulary, and the three names are the brand's own. Do not "fix" it in
+ * `messages/es.json`.
  *
  * It also removes a layout failure rather than papering over one. The Spanish
  * names overflowed their grid tracks at every desktop width: "Construimos"
@@ -76,21 +76,21 @@ export default async function Pillars() {
                   // tracks, so it disappears with the columns on mobile.
                   i > 0 ? 'md:border-line md:border-l md:pl-10' : '',
                   i < PILLARS.length - 1 ? 'md:pr-10' : '',
-                  // THE STAGGER. The middle column starts 4rem down, the outer
-                  // two on the baseline — one step, repeated, rather than three
-                  // columns that each begin somewhere slightly different.
+                  // NO VERTICAL OFFSET ON ANY COLUMN. All three start at the
+                  // top of the row, so the three names sit on one baseline and
+                  // the three descriptions start at the same height — the row
+                  // reads as a row.
                   //
-                  // PADDING, NOT MARGIN, and that is the whole fix for the
-                  // dividers. Grid items stretch to the row by default, so a
-                  // column's box — and the rule drawn on its left edge — is as
-                  // tall as the tallest column. A top margin is subtracted from
-                  // that stretched height: with `mt-8` this column's box
-                  // measured 275px against its neighbours' 307px, so its rule
-                  // started lower AND finished shorter, which is what made
-                  // three deliberate columns look like three accidents.
-                  // Padding is inside the box, so the box still fills the row,
-                  // both rules run the full height, and only the content moves.
-                  i === 1 ? 'md:pt-16' : '',
+                  // The middle column used to be pushed down, first by 2rem and
+                  // then by 4rem. If that is ever revisited, the one thing to
+                  // know is that it has to be PADDING and not a margin: grid
+                  // items stretch to the row, so a column's box — and the rule
+                  // drawn on its left edge — is as tall as the tallest column,
+                  // and a top margin is subtracted from that stretched height.
+                  // With `mt-8` this column's box measured 275px against its
+                  // neighbours' 307px, so its rule started lower AND finished
+                  // shorter. Padding leaves the box filling the row and moves
+                  // only the content.
                 ]
                   .filter(Boolean)
                   .join(' ')}
@@ -99,9 +99,9 @@ export default async function Pillars() {
                     so "Imagine", "Build" and "Live" are the same height at
                     every width and only their lengths differ (328px, 287px and
                     327px of ink at the 72px ceiling). Do not give any of them a
-                    size of their own to balance those widths: the stagger above
-                    is what makes the row deliberate, and a second variable
-                    would take that back.
+                    size of their own to balance those widths: one size on one
+                    baseline is what makes the row read as a row, and a second
+                    variable would take that back.
 
                     jb-600, not the jb-700 used for links: these are the
                     largest teal elements on the page and the strongest place

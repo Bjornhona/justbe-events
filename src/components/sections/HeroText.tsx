@@ -15,7 +15,6 @@ import { measureLines, toSegments, type Line, type Segment } from '@/lib/lines'
  * appears. So this component owns the sequence, and `Reveal` is left generic.
  *
  * ── THE SEQUENCE ──────────────────────────────────────────────────────────
- *   t=0      eyebrow fades
  *   t=0.2    line 1 rises out of its mask, then one line every 80ms
  *   t=last   lead and CTA fade, once the final line has landed
  *
@@ -76,7 +75,8 @@ import { measureLines, toSegments, type Line, type Segment } from '@/lib/lines'
 /** 80ms between lines. Enough to read as a sequence, not as a delay. */
 const LINE_STAGGER = 0.08
 
-/** The eyebrow's head start on the first line. */
+/** A beat before the first line rises, so the page is still rather than busy
+ *  at the moment it arrives. */
 const HEAD_START = 0.2
 
 /**
@@ -102,9 +102,6 @@ const HEAD_START = 0.2
  * appears.
  */
 const FONT_TIMEOUT = 2500
-
-const EYEBROW_CLASS =
-  'text-small text-ink-muted mb-[clamp(1.5rem,4vh,2.5rem)] text-center font-sans tracking-[0.18em] uppercase md:text-left'
 
 /** Kept in a constant because the probe in `lib/lines.ts` is measured with it. */
 const HEADLINE_CLASS =
@@ -146,8 +143,8 @@ const LEAD_CLASS =
 const MASK_CLASS =
   'block overflow-hidden leading-[1.2] my-[-0.09em] px-[0.06em] mx-[-0.06em]'
 
-/** The eyebrow, the lead and the CTA. A fade, with no rise under it — the
- *  lines are the movement, and a second direction competes with them. */
+/** The lead and the CTA. A fade, with no rise under it — the lines are the
+ *  movement, and a second direction competes with them. */
 const fade = (instant: boolean, delay: number): Variants => ({
   hidden: { opacity: 0 },
   shown: {
@@ -333,13 +330,11 @@ const DOT_SEGMENT: Segment = {
 const Dot = () => <span aria-hidden="true" className={DOT_CLASS} />
 
 export default function HeroText({
-  eyebrow,
   tagline,
   lead,
   cta,
   showDot = false,
 }: {
-  eyebrow: ReactNode
   /** Rich text: `t.rich('tagline', …)`, accent span included. */
   tagline: ReactNode
   lead: ReactNode
@@ -458,10 +453,10 @@ export default function HeroText({
     }
   }, [segments, shouldReduceMotion])
 
-  // Nothing moves until the lines are known, or until we know there will not be
-  // any: the eyebrow's 200ms head start is a head start on the first line, so
-  // the whole sequence starts together. Under reduced motion, and on rich text
-  // that cannot be split, there is nothing to wait for.
+  // Nothing moves until the lines are known, or until we know there will not
+  // be any: the whole sequence is timed off the first line, so it cannot start
+  // before the split is settled. Under reduced motion, and on rich text that
+  // cannot be split, there is nothing to wait for.
   const ready = shouldReduceMotion || !segments || split.kind !== 'pending'
   const lineCount = split.kind === 'lines' ? split.lines.length : 1
 
@@ -470,20 +465,6 @@ export default function HeroText({
       <RevealFallback />
 
       <motion.div data-reveal="" initial="hidden" animate={ready ? 'shown' : 'hidden'}>
-        {/* A <p>, not a heading: it is a standing brand line, not a title, and
-            an <h2> above the <h1> would put the page's first two headings out
-            of order for anyone navigating by heading.
-
-            English in both locales on purpose — it is set copy rather than
-            something to translate — but it still comes from the catalogues so
-            it is editable in one place and the ES file does not silently
-            diverge. The tracking is the whole effect at this size: 0.18em is
-            wide enough that the line reads as spaced capitals rather than as
-            small text that happens to be uppercase. */}
-        <motion.p variants={fade(shouldReduceMotion, 0)} className={EYEBROW_CLASS}>
-          {eyebrow}
-        </motion.p>
-
         {/* NO max-width HERE, ON PURPOSE — do not reinstate one.
             A `ch` constraint cannot bind on this element. Clash Display's zero
             glyph is 0.681em at wght 300, so at the 1440px hero size (the

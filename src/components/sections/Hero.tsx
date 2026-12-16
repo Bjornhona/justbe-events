@@ -153,15 +153,15 @@ export default async function Hero() {
           padding only has to keep the type off the header and off the bottom
           edge on a short screen.
 
-          15vh, not the 18vh of the standard `Section.tsx` rhythm. The hero is
-          the one section that has to fit five things on one screen, and the
-          eyebrow added 52px to a stack that already filled a 1440x800 laptop:
-          at 18vh the CTA fell 8px below the fold and the scroll cue 12px. The
-          3vh difference is 24px at that height — just enough, and it only
-          comes off the top, so the bottom of the hero is unchanged. */}
+          15vh, not the 18vh of the standard `Section.tsx` rhythm. That was
+          measured against a stack with an eyebrow in it — 52px that filled a
+          1440x800 laptop, where 18vh put the CTA 8px below the fold and the
+          scroll cue 12px. The eyebrow is gone, so the 3vh is no longer load
+          bearing and 18vh would now fit. It stays at 15vh because the hero
+          reads better with the headline a little higher than the page's
+          standard rhythm would put it, not because it has to. */}
       <div className="mx-auto w-full max-w-6xl px-4 py-[clamp(7rem,15vh,14rem)] sm:px-6">
         <HeroText
-          eyebrow={t('eyebrow')}
           tagline={
             claim
               ? withAccent(claim)
