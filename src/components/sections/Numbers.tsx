@@ -2,11 +2,7 @@ import { getFormatter, getTranslations } from 'next-intl/server'
 
 import Reveal from '@/components/Reveal'
 import Section from '@/components/Section'
-import { client } from '@/sanity/lib/client'
-import {
-  siteSettingsQuery,
-  type SiteSettingsQueryResult,
-} from '@/sanity/lib/queries'
+import { getSiteSettings } from '@/sanity/lib/queries'
 
 /**
  * The four figures, in the order they are read. Each is a key on `siteSettings`
@@ -25,8 +21,12 @@ const FIGURES = [
  * Server Component.
  *
  * Every figure is optional, and a number Barbara cannot stand behind is worse
- * than no number: an unfilled field drops its item, and an empty singleton
- * drops the whole band rather than leaving a stripe of paper with nothing on it.
+ * than no number: an unfilled field drops its item, and four unfilled fields
+ * drop the section rather than leaving a stripe of ground with nothing on it.
+ *
+ * Dropping it no longer takes the page's dark passage with it — the phrase that
+ * opens that passage is `Philosophy`, which is its own section and renders
+ * whether or not a single figure is ready.
  */
 export default async function Numbers() {
   const [t, format, settings] = await Promise.all([
@@ -35,14 +35,7 @@ export default async function Numbers() {
     // and "250,000" in English. Worth it — `attendeesTotal` is the one figure
     // long enough to be misread unpunctuated.
     getFormatter(),
-    // Matches Footer and Pillars: plain `client.fetch` with `revalidate`,
-    // because `sanityFetch` needs <SanityLive /> mounted in the layout and it
-    // is not.
-    client.fetch<SiteSettingsQueryResult>(
-      siteSettingsQuery,
-      {},
-      { next: { revalidate: 300 } },
-    ),
+    getSiteSettings(),
   ])
 
   // `typeof === 'number'` rather than a truthiness check, so a legitimate 0
@@ -56,10 +49,10 @@ export default async function Numbers() {
   if (figures.length === 0) return null
 
   return (
-    // The one dark band on the page, and the only section whose colours are
-    // inverted — see `Section` for the two rules that apply inside it. `tall`
-    // is deliberate: four figures floating in a tall dark band is the effect,
-    // so nothing here should grow to fill the space.
+    // Dark, like `Philosophy` directly above it, and inverted with it — see
+    // `Section` for the two rules that apply inside a dark section. `tall` is
+    // deliberate: four figures floating in a tall dark band is the effect, so
+    // nothing here should grow to fill the space.
     <Section id="cifras" tone="dark" padding="tall">
       {/* A description list, because that is what this is: each number is
           described by its label. The pair is written <dt> then <dd> as the

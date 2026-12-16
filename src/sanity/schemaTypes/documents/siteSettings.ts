@@ -27,6 +27,33 @@ export const siteSettings = defineType({
       group: 'brand',
       initialValue: {en: 'No matter when, no matter where, just matters who and why'},
     }),
+
+    // --- textos de portada ---
+    // Los tres venían escritos en el código. Ahora se editan aquí, y mientras
+    // estén vacíos la web sigue mostrando el texto que ya tenía — salvo
+    // `philosophy`, que no tenía ninguno: vacío, la franja oscura no aparece.
+    defineField({
+      name: 'heroLead',
+      title: 'Línea bajo el titular',
+      type: 'localeString',
+      group: 'brand',
+      description: 'La línea pequeña bajo el titular.',
+    }),
+    defineField({
+      name: 'philosophy',
+      title: 'Filosofía',
+      type: 'localeString',
+      group: 'brand',
+      description: 'La frase de la franja oscura.',
+    }),
+    defineField({
+      name: 'about',
+      title: 'Presentación',
+      type: 'localeText',
+      group: 'brand',
+      description: 'El texto de presentación de la empresa.',
+    }),
+
     defineField({name: 'heroImage', title: 'Imagen de cabecera', type: 'image', group: 'brand', options: {hotspot: true}}),
     defineField({
       name: 'heroVideo',

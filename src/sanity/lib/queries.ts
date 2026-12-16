@@ -86,7 +86,14 @@ export type ClientLogo = {
 export type SiteSettingsQueryResult = {
   _id: string
   brandName?: Maybe<string>
+  /** The claim. The hero headline — see `Hero`. */
   tagline?: Maybe<LocaleString>
+  /** The small line under the headline. */
+  heroLead?: Maybe<LocaleString>
+  /** The phrase on the dark band. Empty means no band — see `Philosophy`. */
+  philosophy?: Maybe<LocaleString>
+  /** The company's standing introduction — see `Positioning`. */
+  about?: Maybe<LocaleText>
   heroImage?: Maybe<SanityImage>
   /** Resolved CDN URL of the hero video, or null when none is uploaded. */
   heroVideoUrl?: Maybe<string>
@@ -130,6 +137,9 @@ export const siteSettingsQuery = defineQuery(`
     _id,
     brandName,
     tagline,
+    heroLead,
+    philosophy,
+    about,
     heroImage { ${IMAGE_FIELDS} },
     "heroVideoUrl": heroVideo.asset->url,
     yearsActive,
@@ -157,6 +167,26 @@ export const siteSettingsQuery = defineQuery(`
     defaultSeo { ${SEO_FIELDS} }
   }
 `)
+
+/**
+ * The settings singleton, or null when nobody has created it yet — which the
+ * components treat as "every field is empty" rather than as an error.
+ *
+ * Same deal as `getLegalPage`: plain `client.fetch` with `revalidate`, because
+ * the `sanityFetch` helper needs <SanityLive /> mounted in the layout and it is
+ * not. Five minutes is the window every other call site on this query uses.
+ *
+ * Several sections of the home page want this document, and calling it per
+ * section is one request, not five: Next memoises identical `fetch`es within a
+ * render pass, and the 300s entry is shared across them anyway.
+ */
+export async function getSiteSettings(): Promise<SiteSettingsQueryResult> {
+  return client.fetch<SiteSettingsQueryResult>(
+    siteSettingsQuery,
+    {},
+    { next: { revalidate: 300 } },
+  )
+}
 
 // --- services ------------------------------------------------------------
 

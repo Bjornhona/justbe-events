@@ -1,18 +1,31 @@
-import { getTranslations } from 'next-intl/server'
+import { getLocale, getTranslations } from 'next-intl/server'
 
 import { Link } from '@/i18n/routing'
 import HeroText from '@/components/sections/HeroText'
+import { pickLocaleOrNull, type Locale } from '@/sanity/lib/locale'
+import { getSiteSettings } from '@/sanity/lib/queries'
 
 /**
- * Server Component. No image: the tagline is the hero, so the only things
+ * Server Component. No image: the claim is the hero, so the only things
  * competing for attention are the type and the single accent word.
  *
- * The accent is a rich-text tag rather than a split string, because the word
- * that carries the brand is not the same word in both languages — "just" in
- * English, "solo" in Spanish — and it sits mid-sentence in each. Translators
- * move the tag; nothing here needs to know where it landed. The line-by-line
- * reveal in `HeroText` takes the headline apart and puts it back together
- * around that span wherever it ended up.
+ * ── WHERE THE HEADLINE COMES FROM ─────────────────────────────────────────
+ * `siteSettings.tagline` — the "Claim" field in the Studio — when it has
+ * text, and the `Hero.tagline` catalogue string when it does not. The
+ * catalogue is the fallback, not the source: editing the claim in the Studio
+ * is what changes the headline.
+ *
+ * The one thing the CMS cannot carry is the accent. The fallback marks one
+ * word with an `<accent>` tag — "just" in English, "solo" in Spanish, both
+ * mid-sentence, which is why it is a tag and not a split string: translators
+ * move it and nothing here needs to know where it landed. A claim written in
+ * the Studio is a plain string, so it renders in one colour. If the accent
+ * turns out to matter on Barbara's own copy, the place to add it is here —
+ * parse a marker out of the string before handing it to `HeroText`, which
+ * already accepts rich text and already rebuilds lines around an inline span.
+ *
+ * The line-by-line reveal in `HeroText` takes the headline apart and puts it
+ * back together around that span wherever it ended up.
  *
  * This file keeps the copy, the CTA's destination and the section box. The four
  * text blocks and their classes live in `HeroText`, which has to own them: it
@@ -23,7 +36,19 @@ import HeroText from '@/components/sections/HeroText'
  * retracting URL bar, which pushes the scroll cue below the fold on load.
  */
 export default async function Hero() {
-  const t = await getTranslations('Hero')
+  const [t, requestedLocale, settings] = await Promise.all([
+    getTranslations('Hero'),
+    getLocale(),
+    getSiteSettings(),
+  ])
+
+  // Narrowed rather than cast, as in `Pillars`: `getLocale()` is typed as a
+  // bare string, and anything unexpected falls back to Spanish — the same rule
+  // `pickLocale` applies to the fields themselves.
+  const locale: Locale = requestedLocale === 'en' ? 'en' : 'es'
+
+  const claim = pickLocaleOrNull(settings?.tagline, locale)
+  const lead = pickLocaleOrNull(settings?.heroLead, locale)
 
   return (
     <section className="bg-paper relative flex min-h-svh flex-col justify-center">
@@ -41,10 +66,13 @@ export default async function Hero() {
       <div className="mx-auto w-full max-w-6xl px-4 py-[clamp(7rem,15vh,14rem)] sm:px-6">
         <HeroText
           eyebrow={t('eyebrow')}
-          tagline={t.rich('tagline', {
-            accent: (chunks) => <span className="text-jb-500">{chunks}</span>,
-          })}
-          lead={t('lead')}
+          tagline={
+            claim ??
+            t.rich('tagline', {
+              accent: (chunks) => <span className="text-jb-500">{chunks}</span>,
+            })
+          }
+          lead={lead ?? t('lead')}
           cta={
             <Link
               href={{ pathname: '/', hash: 'section-contact' }}
