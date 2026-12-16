@@ -153,22 +153,6 @@ const services = [
 //
 // Both sections now fill from the Studio and hide themselves while they are
 // empty — see `Work` and `siteSettingsQuery`.
-// ---------------------------------------------------------------------------
-
-/**
- * Round, provisional, and obviously so. Barbara replaces each one as it is
- * confirmed; until then the "Pendiente de confirmar" description on the field
- * in the Studio is what marks them as not yet real.
- *
- * Deliberately not precise: "203 eventos" reads as a counted fact and would be
- * quoted back at her, where 200 reads as the round number it is.
- */
-const placeholderNumbers = {
-  yearsActive: 15,
-  eventsDelivered: 200,
-  attendeesTotal: 50000,
-  countriesCount: 10,
-}
 
 // ---------------------------------------------------------------------------
 // Legal pages
@@ -432,16 +416,11 @@ function buildSettingsDoc() {
     _id: 'siteSettings',
     _type: 'siteSettings',
     brandName: 'B Events',
-    tagline: {
-      en: 'B Events is a event management company that specializes in creating and managing events for businesses and organizations.',
-      es: 'B Events es una empresa de gestión de eventos que se especializa en crear y gestionar eventos para empresas y organizaciones.',
-    },
     email: 'events@b-events.es',
     showPhonePublicly: false,
     legalName: 'Barbara Juan Portoles Events SL',
     nif: 'B93941276',
-    address: 'Paseo de Sant Gervasio 57 bis, 3º 3ª\n08022 Barcelona',
-    ...placeholderNumbers,
+    address: 'Paseo de Sant Gervasio 57 bis, 3º 3ª\n08022 Barcelona'
   }
 }
 
