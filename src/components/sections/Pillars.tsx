@@ -76,15 +76,34 @@ export default async function Pillars() {
                   // tracks, so it disappears with the columns on mobile.
                   i > 0 ? 'md:border-line md:border-l md:pl-10' : '',
                   i < PILLARS.length - 1 ? 'md:pr-10' : '',
-                  // The middle column drops 2rem so the three headings do not
-                  // read as one ruled row. Its left-hand rule drops with it,
-                  // which is the point — the verticals are meant to step.
-                  i === 1 ? 'md:mt-8' : '',
+                  // THE STAGGER. The middle column starts 4rem down, the outer
+                  // two on the baseline — one step, repeated, rather than three
+                  // columns that each begin somewhere slightly different.
+                  //
+                  // PADDING, NOT MARGIN, and that is the whole fix for the
+                  // dividers. Grid items stretch to the row by default, so a
+                  // column's box — and the rule drawn on its left edge — is as
+                  // tall as the tallest column. A top margin is subtracted from
+                  // that stretched height: with `mt-8` this column's box
+                  // measured 275px against its neighbours' 307px, so its rule
+                  // started lower AND finished shorter, which is what made
+                  // three deliberate columns look like three accidents.
+                  // Padding is inside the box, so the box still fills the row,
+                  // both rules run the full height, and only the content moves.
+                  i === 1 ? 'md:pt-16' : '',
                 ]
                   .filter(Boolean)
                   .join(' ')}
               >
-                {/* jb-600, not the jb-700 used for links: these are the
+                {/* ONE SIZE FOR ALL THREE NAMES — `--text-h2`, viewport-based,
+                    so "Imagine", "Build" and "Live" are the same height at
+                    every width and only their lengths differ (328px, 287px and
+                    327px of ink at the 72px ceiling). Do not give any of them a
+                    size of their own to balance those widths: the stagger above
+                    is what makes the row deliberate, and a second variable
+                    would take that back.
+
+                    jb-600, not the jb-700 used for links: these are the
                     largest teal elements on the page and the strongest place
                     to carry brand colour, and at `--text-h2` they are 36px at
                     the floor and 72px at the ceiling. That is WCAG "large

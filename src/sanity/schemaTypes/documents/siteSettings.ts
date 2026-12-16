@@ -1,4 +1,4 @@
-import {defineType, defineField} from 'sanity'
+import {defineType, defineField, type FileValue, type ImageValue} from 'sanity'
 
 /** Marca una cifra como provisional mientras siga sembrada por el script. */
 const PENDING = 'Pendiente de confirmar.'
@@ -64,6 +64,22 @@ export const siteSettings = defineType({
       group: 'brand',
       description: 'Opcional. Cuando exista, sustituye a la imagen de cabecera.',
       options: {accept: 'video/*'},
+      // El vídeo no puede ir solo. La imagen es su póster mientras carga, y es
+      // lo único que se ve si el navegador pide movimiento reducido: ahí el
+      // <video> no llega a existir. Sin imagen, esa visita se encuentra una
+      // franja vacía. Se valida aquí, y no en la web, porque es un problema que
+      // solo se puede arreglar subiendo algo.
+      validation: (Rule) =>
+        Rule.custom<FileValue>((video, context) => {
+          if (!video?.asset) return true
+
+          const heroImage = context.document?.heroImage as
+            | ImageValue
+            | undefined
+          if (heroImage?.asset) return true
+
+          return 'Sube también una imagen de cabecera: es el póster del vídeo y lo que se ve cuando el navegador tiene el movimiento reducido.'
+        }),
     }),
 
     // --- cifras ---
