@@ -240,6 +240,57 @@ export const servicesQuery = defineQuery(`
   }
 `)
 
+// --- team ----------------------------------------------------------------
+
+/**
+ * One person, as the site is allowed to show them.
+ *
+ * There is no `consentGranted` on this type, exactly as there is none on
+ * `ClientLogo`, and for the same reason: by the time a value reaches here the
+ * flag has already been applied in the GROQ, so somebody who has not consented
+ * has no representation in TypeScript at all. A component cannot read the flag,
+ * and therefore cannot get it wrong.
+ */
+export type TeamMember = {
+  _id: string
+  name: string
+  role: LocaleString
+  bio?: Maybe<LocaleText>
+  photo?: Maybe<SanityImage>
+  order?: Maybe<number>
+}
+
+export type TeamQueryResult = TeamMember[]
+
+/**
+ * Everyone who has agreed in writing to appear.
+ *
+ * The consent gate is this filter and nothing else — never a check in a
+ * component. Filtering the documents rather than blanking their fields is the
+ * `clients` rule applied to people: somebody without consent contributes no
+ * object at all, so their name is not in the payload and neither is the asset
+ * reference their photo could be rebuilt from. Blanking fields would still have
+ * put both on the wire for anyone to read in devtools.
+ *
+ * Drafts are a second gate, already closed: the shared client pins
+ * `perspective: 'published'`, so an unpublished person cannot come back from
+ * here however the flag is set.
+ *
+ * People with no `order` sort last and then by name, so adding somebody cannot
+ * silently move them to the front of the team.
+ */
+export const teamQuery = defineQuery(`
+  *[_type == "teamMember" && consentGranted == true]
+    | order(coalesce(order, 999) asc, name asc) {
+    _id,
+    name,
+    role,
+    bio,
+    photo { ${IMAGE_FIELDS} },
+    order
+  }
+`)
+
 // --- projects ------------------------------------------------------------
 
 export type FeaturedProject = {

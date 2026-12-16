@@ -12,6 +12,7 @@ import {service} from './documents/service'
 import {post} from './documents/post'
 import {legalPage} from './documents/legalPage'
 import {siteSettings} from './documents/siteSettings'
+import {teamMember} from './documents/teamMember'
 
 const schemaTypes = [
   // objects
@@ -27,6 +28,7 @@ const schemaTypes = [
   service,
   post,
   legalPage,
+  teamMember,
 ]
 
 export const schema: { types: SchemaTypeDefinition[] } = {

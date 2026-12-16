@@ -2,6 +2,7 @@ import Contact from '@/components/sections/Contact'
 import Forbes from '@/components/sections/Forbes'
 import Hero from '@/components/sections/Hero'
 import Numbers from '@/components/sections/Numbers'
+import People from '@/components/sections/People'
 import Philosophy from '@/components/sections/Philosophy'
 import Pillars from '@/components/sections/Pillars'
 import Positioning from '@/components/sections/Positioning'
@@ -13,12 +14,17 @@ import Work from '@/components/sections/Work'
  * own background, and the layout already provides the <main> around them.
  *
  * The order alternates paper / alt all the way down, which is the only thing
- * separating one section from the next. Five of these hide themselves when the
+ * separating one section from the next. Six of these hide themselves when the
  * dataset has nothing for them (`Philosophy`, `Process`, `Work`, `Numbers`,
- * `Forbes`), and when one does its neighbours end up on the same tone and read
- * as a single tall band. That is the right trade — a stripe of empty paper is
- * worse — but it is why the tones are worth re-checking once the dataset is
- * filled in.
+ * `Forbes`, `People`), and when one does its neighbours end up on the same tone
+ * and read as a single tall band. That is the right trade — a stripe of empty
+ * paper is worse — but it is why the tones are worth re-checking once the
+ * dataset is filled in.
+ *
+ * `People` is last before the contact form on purpose: the page ends on the
+ * person you would be writing to. It is `alt` against `Contact`'s paper, which
+ * holds as long as `Forbes` is empty — once a press quote exists the two alt
+ * bands meet, and that is the pair to look at first.
  *
  * `Pillars` and `Process` are both paper and adjacent, which is the one place
  * the alternation does not hold: what we do, then how we do it, reading as one
@@ -43,6 +49,7 @@ export default function Home() {
       <Work />
       <Numbers />
       <Forbes />
+      <People />
       <Contact />
     </>
   )
