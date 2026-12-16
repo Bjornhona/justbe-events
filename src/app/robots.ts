@@ -26,7 +26,8 @@ import type { MetadataRoute } from 'next'
  * this". The flag has to be set deliberately, and anything other than the exact
  * string "true" — unset, preview, local dev — keeps crawlers out entirely.
  *
- * This file and the `robots` block in `src/app/[locale]/layout.tsx` are a
+ * This file and the `robots` block in `src/app/layout.tsx` — the root layout,
+ * so the meta tag reaches every route and not only the localised ones — are a
  * matched pair; changing one without the other leaves the site either invisible
  * or half-exposed. Both are read at build time, so each deployment bakes in the
  * rules appropriate to the environment it was built for.

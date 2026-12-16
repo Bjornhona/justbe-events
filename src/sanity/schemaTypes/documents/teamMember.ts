@@ -66,7 +66,7 @@ export const teamMember = defineType({
       type: 'boolean',
       initialValue: false,
       description:
-        'Only tick this once the person has confirmed in writing that we may publish their name and photo. Without it they will not appear on the website.',
+        'Actívalo SOLO cuando esta persona ha firmado por escrito que podemos publicar su nombre y su foto. Mientras esté desactivado, no aparece en la web.',
     }),
   ],
   orderings: [

@@ -131,143 +131,29 @@ const services = [
    'Individual attention for guests who are used to it.'],
 ]
 
-// Placeholder projects. permissionGranted is false on every one —
-// the site renders anonymousLabel until Barbara has the written email.
-const projects = [
-  {
-    id: 'project-familyday',
-    es: 'Family day para 2.000 personas', en: 'Family day for 2,000',
-    client: 'Lidl Spain',
-    anonEs: 'una cadena de distribución alimentaria',
-    anonEn: 'a food retail chain',
-    typeEs: 'Family day', typeEn: 'Family day',
-    city: 'Barcelona', year: 2024, pillar: 'live',
-  },
-  {
-    id: 'project-convention',
-    es: 'Convención anual', en: 'Annual convention',
-    client: 'Nestlé',
-    anonEs: 'una multinacional de alimentación',
-    anonEn: 'a global food multinational',
-    typeEs: 'Convención y arquitectura efímera', typeEn: 'Convention & ephemeral architecture',
-    city: 'Madrid', year: 2023, pillar: 'build',
-  },
-  {
-    id: 'project-celebration',
-    es: 'Celebración de aniversario', en: 'Anniversary celebration',
-    client: 'Longines',
-    anonEs: 'una casa relojera suiza',
-    anonEn: 'a Swiss watchmaking house',
-    typeEs: 'Celebración y conserjería', typeEn: 'Celebration & concierge',
-    city: 'Barcelona', year: 2024, pillar: 'live',
-  },
-  {
-    id: 'project-launch',
-    es: 'Lanzamiento de producto', en: 'Product launch',
-    client: '',
-    anonEs: 'una marca internacional de gran consumo',
-    anonEn: 'an international consumer brand',
-    typeEs: 'Lanzamiento y rueda de prensa', typeEn: 'Product launch & press conference',
-    city: 'Lisboa', year: 2025, pillar: 'imagine',
-  },
-]
-
 // ---------------------------------------------------------------------------
-// Client logos
+// NO PROJECTS AND NO CLIENTS ARE SEEDED. Both lists were deleted before launch,
+// along with the documents they had created, and this script must not be able
+// to put them back — that is the only reason this note exists where they were.
 //
-// EVERY NAME HERE IS INVENTED. That is the whole point of the list, and it is
-// the one thing about it that must not drift: these six are seeded with
-// `permissionGranted: true` so the logo strip can be built and looked at
-// today, and a true flag means "this brand has authorised us in writing".
-// Seeding a real company behind a true flag would publish a claim the site has
-// no right to make — it would be indistinguishable, to the site and to a
-// reader, from a cleared client.
+// What was here: four placeholder projects, and six client logos under invented
+// brand names drawn as SVG wordmarks at seed time. Scaffolding, so the cards
+// and the logo strip could be laid out before there was anything real to put in
+// them. The layouts exist now, so the scaffolding is only a way for invented
+// work to reappear in a dataset.
 //
-// If you need more, invent more. Do not reach for a real brand because the
-// layout would look better with a familiar name in it.
+// THE RULE, if either is ever rebuilt. `permissionGranted: true` means "this
+// brand has authorised us in writing", so seeding a real company behind a true
+// flag publishes a claim the site has not earned — indistinguishable, to a
+// reader, from a cleared client. Stored-and-gated is fine: a real name under
+// `permissionGranted: false` is kept for Barbara's reference and the site
+// renders `anonymousLabel` instead. Published-and-invented is fine.
+// Published-and-real is not. If you need filler, invent it; do not reach for a
+// familiar name because the layout looks better with one in it.
 //
-// Contrast with `projects` above, which does carry real names: those sit
-// behind `permissionGranted: false`, where the name is stored for Barbara's
-// reference and the site renders `anonymousLabel` instead. Stored-and-gated is
-// fine. Published-and-invented is fine. Published-and-real is not.
-const clients = [
-  'Grupo Maresme',
-  'Aurora Brands',
-  'Nordia',
-  'Casal & Vidal',
-  'Península',
-  'Lumen Group',
-]
-
-/**
- * A wordmark drawn from the name itself, rather than a downloaded logo.
- *
- * SVG, so there is no image library in the dependency tree and no binary in
- * git — the file is a few hundred bytes of text generated at seed time. It
- * deliberately looks like a placeholder: one weight, wide tracking, flat grey,
- * no mark or device. Nobody should be able to mistake it for a finished asset,
- * and swapping it for the real thing is a file upload in the Studio.
- *
- * The box is 480x120 with the text on the baseline of a centred line, which
- * gives every logo the same aspect ratio regardless of name length — a strip
- * of these lines up without any per-item adjustment.
- */
-function wordmarkSvg(name: string) {
-  // Escaped because "Casal & Vidal" contains an ampersand, which is a parse
-  // error in XML rather than a stray character.
-  const escaped = name.replace(
-    /[&<>"']/g,
-    (c) =>
-      ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;'})[
-        c
-      ] as string,
-  )
-
-  // Shrink the type for the longer names so nothing overruns the 480px box.
-  const fontSize = name.length > 13 ? 34 : 42
-
-  return Buffer.from(
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 120" width="480" height="120" role="img" aria-label="${escaped}">
-  <rect width="480" height="120" fill="none"/>
-  <text x="240" y="60" dominant-baseline="central" text-anchor="middle"
-        font-family="Helvetica, Arial, sans-serif" font-size="${fontSize}"
-        letter-spacing="3" fill="#6b6461">${escaped}</text>
-</svg>
-`,
-    'utf8',
-  )
-}
-
-/**
- * Uploads the six wordmarks and returns the array value for `clients`.
- *
- * `filename` is stable per brand so re-running does not scatter near-identical
- * assets through the media library — Sanity dedupes an identical upload onto
- * the same asset document.
- */
-async function buildClients() {
-  const entries = []
-
-  for (const [i, name] of clients.entries()) {
-    const asset = await client.assets.upload('image', wordmarkSvg(name), {
-      filename: `placeholder-wordmark-${i}.svg`,
-      contentType: 'image/svg+xml',
-    })
-
-    entries.push({
-      _type: 'clientLogo',
-      _key: `client-${i}`,
-      name,
-      logo: {_type: 'image', asset: {_type: 'reference', _ref: asset._id}},
-      // True on purpose, and safe only because the name is invented — see the
-      // block comment above `clients`.
-      permissionGranted: true,
-      order: i,
-    })
-  }
-
-  return entries
-}
+// Both sections now fill from the Studio and hide themselves while they are
+// empty — see `Work` and `siteSettingsQuery`.
+// ---------------------------------------------------------------------------
 
 /**
  * Round, provisional, and obviously so. Barbara replaces each one as it is
@@ -540,13 +426,8 @@ function write(
   return FORCE ? tx.createOrReplace(doc) : tx.createIfNotExists(doc)
 }
 
-/**
- * The settings singleton, built but not written. `clientEntries` is passed in
- * rather than fetched here so `--dry-run` can render the document without
- * uploading anything — an asset upload is a write, and a dry run must not make
- * one.
- */
-function buildSettingsDoc(clientEntries: unknown[] | null) {
+/** The settings singleton, built but not written. */
+function buildSettingsDoc() {
   return {
     _id: 'siteSettings',
     _type: 'siteSettings',
@@ -561,7 +442,6 @@ function buildSettingsDoc(clientEntries: unknown[] | null) {
     nif: 'B93941276',
     address: 'Paseo de Sant Gervasio 57 bis, 3º 3ª\n08022 Barcelona',
     ...placeholderNumbers,
-    ...(clientEntries ? {clients: clientEntries} : {}),
   }
 }
 
@@ -581,25 +461,9 @@ async function seed() {
           : 'createIfNotExists + patch().setIfMissing() (existing values kept)'
       }`,
     )
-    console.log(
-      JSON.stringify(
-        buildSettingsDoc(
-          clients.map((name, i) => ({
-            _type: 'clientLogo',
-            _key: `client-${i}`,
-            name,
-            logo: '<svg wordmark uploaded at run time>',
-            permissionGranted: true,
-            order: i,
-          })),
-        ),
-        null,
-        2,
-      ),
-    )
+    console.log(JSON.stringify(buildSettingsDoc(), null, 2))
 
     console.log(`\n${services.length} services — ${verb}, _id service-0..${services.length - 1}`)
-    console.log(`${projects.length} projects — ${verb}, _id ${projects.map((p) => p.id).join(', ')}`)
     console.log(`\n${LEGAL_IDS.length} legal pages — ${verb}`)
     console.log(JSON.stringify(buildLegalDocs(), null, 2))
 
@@ -607,16 +471,9 @@ async function seed() {
     return
   }
 
-  // Uploaded before the transaction opens: assets are written through a
-  // separate endpoint and cannot be part of it. Skipped entirely unless they
-  // are going to be used, so a plain re-run uploads nothing.
-  const settings = await client.getDocument('siteSettings')
-  const seedClients = FORCE || !(settings?.clients as unknown[])?.length
-  const clientEntries = seedClients ? await buildClients() : []
-
   const tx = client.transaction()
 
-  const settingsDoc = buildSettingsDoc(seedClients ? clientEntries : null)
+  const settingsDoc = buildSettingsDoc()
 
   if (FORCE) {
     tx.createOrReplace(settingsDoc)
@@ -641,42 +498,18 @@ async function seed() {
     })
   })
 
-  projects.forEach((p, i) => {
-    write(tx, {
-      _id: p.id,
-      _type: 'project',
-      title: {es: p.es, en: p.en},
-      slug: {_type: 'slug', current: p.id.replace('project-', '')},
-      permissionGranted: false,
-      client: p.client,
-      anonymousLabel: {es: p.anonEs, en: p.anonEn},
-      eventType: {es: p.typeEs, en: p.typeEn},
-      city: p.city,
-      year: p.year,
-      pillar: p.pillar,
-      isPlaceholder: true,
-      featured: i < 4,
-      order: i,
-    })
-  })
-
   const legalCount = seedLegal(tx)
 
   await tx.commit()
   console.log(
-    `Seeded: settings, ${services.length} services, ${projects.length} projects, ${legalCount} legal pages`,
-  )
-  console.log(
-    seedClients
-      ? `Uploaded ${clientEntries.length} placeholder wordmarks (invented brands).`
-      : 'Clients already present — left untouched. Use --force to replace them.',
+    `Seeded: settings, ${services.length} services, ${legalCount} legal pages`,
   )
   console.log(
     FORCE
       ? 'Ran with --force: existing documents were REPLACED.'
       : 'Existing documents and field values were left untouched. Use --force to replace them.',
   )
-  console.log('Project images are not seeded — add them in the Studio.')
+  console.log('Projects and clients are not seeded — add them in the Studio.')
 }
 
 seed().catch((e) => {

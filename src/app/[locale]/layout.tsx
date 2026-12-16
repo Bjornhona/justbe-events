@@ -11,22 +11,15 @@ import "../globals.css";
 // TODO — LAUNCH DAY: see the full list in `src/app/robots.ts`. In short:
 // drop SITE_GATE and PREVIEW_KEY from Vercel, set NEXT_PUBLIC_SITE_LIVE=true,
 // and delete the coming-soon half of the gate. Maintenance mode stays.
-// Revisit this together with `src/app/robots.ts`. The two are a matched pair:
-// robots.txt asks crawlers not to look; this meta tag tells the ones that looked
-// anyway not to index. After the first production deploy, view source on
-// https://b-events.es and confirm there is no `noindex` robots meta tag.
 //
-// Keyed off NEXT_PUBLIC_SITE_LIVE rather than VERCEL_ENV, because the
-// production domain is public while the site is still unfinished.
-const isLive = process.env.NEXT_PUBLIC_SITE_LIVE === "true";
-
+// `robots` is NOT set here any more. It moved up to `src/app/layout.tsx` so the
+// `noindex` covers every route the deploy serves, `/studio` and `/gate`
+// included, rather than only the localised ones. Do not reinstate it here: two
+// copies of the same flag is how one of them gets left behind on launch day.
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL!),
   title: "B Events",
   description: "Eventos y Experiencias",
-  // Anything short of the exact string "true" — unset, preview deploys, local
-  // dev — is kept out of the index.
-  ...(isLive ? {} : { robots: { index: false, follow: false } }),
 };
 
 export function generateStaticParams() {
