@@ -17,7 +17,7 @@ import { measureLines, toSegments, type Line } from '@/lib/lines'
  * ── THE SEQUENCE ──────────────────────────────────────────────────────────
  *   t=0      eyebrow fades
  *   t=0.2    line 1 rises out of its mask, then one line every 80ms
- *   t=last   lead and CTA fade, once the final line has landed
+ *   t=last   lead, CTA and the dot fade, once the final line has landed
  *
  * Lines only — no word or character effect. At 120px a per-character stagger
  * reads as a cheap text-animation preset, and splitting a Spanish string into
@@ -277,11 +277,53 @@ type Split =
    */
   | { kind: 'whole' }
 
+/**
+ * The dot. One filled circle, roughly a capital's height, that closes the
+ * headline the way a full stop would.
+ *
+ * It belongs to the hero's no-media state and nothing else — with a video or an
+ * image above the type there is already something to look at, and `Hero` passes
+ * `showDot` accordingly.
+ *
+ * ── GEOMETRY ──────────────────────────────────────────────────────────────
+ * `text-hero` on the dot itself, so every `em` below is a fraction of the
+ * headline's own clamped size and the circle tracks the type from 52px to
+ * 120px without a second clamp.
+ *
+ *   0.7em    roughly Clash Display's cap height. Measured against the face's
+ *            metrics as read in `headlineFaceLoaded`'s neighbourhood: ascent is
+ *            0.89em and the caps sit a little under four fifths of that.
+ *   0.19em   the last line's baseline, measured up from the bottom of the h1's
+ *            box. The line box is 1.02em (`--text-hero--line-height`) and the
+ *            font's content box is 1.14em centred in it, so the baseline falls
+ *            0.89 - 0.06 = 0.83em below the line's top edge and 0.19em above
+ *            its bottom. Same arithmetic as MASK_CLASS above, same source.
+ *
+ * ── ONE ELEMENT, TWO POSITIONS ────────────────────────────────────────────
+ * Written before the <h1> in the markup, which is where it has to be for
+ * mobile: in flow, centred, above the first line, matching the centred
+ * headline. From `md` up it leaves the flow entirely and pins to the bottom
+ * right of the headline's box. Out of flow is the load-bearing part — the
+ * headline's measure is the container, and a dot that took a column or a
+ * padding would re-rag the lines and change the typography this component
+ * exists to preserve.
+ *
+ * KNOWN: `right-0` is the right edge of the measure, not the end of the last
+ * line, which cannot be known here — the lines are measured in the browser and
+ * `text-wrap: balance` evens them out, so the last one is usually close to
+ * full. The circle sits in whatever that line leaves. If a claim ever rags to a
+ * last line that runs under it, the fix is this one declaration, not the
+ * splitter.
+ */
+const DOT_CLASS =
+  'bg-jb-500 text-hero mx-auto mb-[0.35em] block size-[0.7em] rounded-full md:absolute md:right-0 md:bottom-[0.19em] md:mx-0 md:mb-0'
+
 export default function HeroText({
   eyebrow,
   tagline,
   lead,
   cta,
+  showDot = false,
 }: {
   eyebrow: ReactNode
   /** Rich text: `t.rich('tagline', …)`, accent span included. */
@@ -289,6 +331,8 @@ export default function HeroText({
   lead: ReactNode
   /** The CTA link itself. The <p> around it belongs to the stack, so it is here. */
   cta: ReactNode
+  /** The hero's no-media state — see `DOT_CLASS`. */
+  showDot?: boolean
 }) {
   const shouldReduceMotion = useReducedMotion() ?? false
   const [split, setSplit] = useState<Split>({ kind: 'pending' })
@@ -434,52 +478,77 @@ export default function HeroText({
             first one would collapse through the heading itself and drag the
             whole stack up. Flex items do not collapse margins, so each line
             keeps its own -0.09em top and bottom and the arithmetic holds. */}
-        <motion.h1
-          ref={headlineRef}
-          className={
-            split.kind === 'lines' ? `${HEADLINE_CLASS} flex flex-col` : HEADLINE_CLASS
-          }
-          variants={
-            split.kind === 'lines'
-              ? fade(true, 0) // instant: the masks are still holding the lines
-              : fade(shouldReduceMotion, HEAD_START)
-          }
-        >
-          {split.kind === 'lines'
-            ? split.lines.map((segments, index) => (
-                <span key={index} className={MASK_CLASS}>
-                  <motion.span
-                    data-line=""
-                    className="block"
-                    variants={line(split.instant, index)}
-                    // Each line drives itself, rather than inheriting the
-                    // variant from the heading. Inheriting looked right and was
-                    // not: a line is a grandchild (h1 > mask > line), and
-                    // Chrome's animation list showed one line animating with no
-                    // delay while the other three jumped straight to their
-                    // resting position. The lines carry their own delays
-                    // anyway, so they need nothing from the parent.
-                    //
-                    // `initial={false}` mounts a line at rest. That is for a
-                    // re-split after the reveal: `hidden` would show a frame of
-                    // empty masks mid-resize.
-                    initial={split.instant ? false : 'hidden'}
-                    animate="shown"
-                  >
-                    {segments.map((segment, segmentIndex) => {
-                      if (!segment.tag) return segment.text
-                      const Tag = segment.tag
-                      return (
-                        <Tag key={segmentIndex} className={segment.className}>
-                          {segment.text}
-                        </Tag>
-                      )
-                    })}
-                  </motion.span>
-                </span>
-              ))
-            : tagline}
-        </motion.h1>
+        {/* A `motion.div`, not a plain one, for two reasons. It is the
+            headline's positioning context, so the dot can pin to it — and it
+            is the variant hand-off: a label only travels down through motion
+            components, so a plain wrapper would leave the dot with nothing to
+            inherit and it would appear at full opacity while the headline was
+            still hidden. The same rule bites the lines a level below; see the
+            note on their own `initial`/`animate`.
+
+            It is also the probe's parent and the box the ResizeObserver
+            watches (`headlineRef.current.parentElement`). Both still hold: it
+            is a full-width block, and it does not move. */}
+        <motion.div className="relative">
+          {showDot && (
+            <motion.span
+              aria-hidden="true"
+              // Lands with the lead and the CTA, once the last line has
+              // arrived — a full stop cannot precede the sentence.
+              variants={fade(shouldReduceMotion, tailDelay(lineCount))}
+              className={DOT_CLASS}
+            />
+          )}
+
+          <motion.h1
+            ref={headlineRef}
+            className={
+              split.kind === 'lines'
+                ? `${HEADLINE_CLASS} flex flex-col`
+                : HEADLINE_CLASS
+            }
+            variants={
+              split.kind === 'lines'
+                ? fade(true, 0) // instant: the masks are still holding the lines
+                : fade(shouldReduceMotion, HEAD_START)
+            }
+          >
+            {split.kind === 'lines'
+              ? split.lines.map((segments, index) => (
+                  <span key={index} className={MASK_CLASS}>
+                    <motion.span
+                      data-line=""
+                      className="block"
+                      variants={line(split.instant, index)}
+                      // Each line drives itself, rather than inheriting the
+                      // variant from the heading. Inheriting looked right and
+                      // was not: a line is a grandchild (h1 > mask > line), and
+                      // Chrome's animation list showed one line animating with
+                      // no delay while the other three jumped straight to their
+                      // resting position. The lines carry their own delays
+                      // anyway, so they need nothing from the parent.
+                      //
+                      // `initial={false}` mounts a line at rest. That is for a
+                      // re-split after the reveal: `hidden` would show a frame
+                      // of empty masks mid-resize.
+                      initial={split.instant ? false : 'hidden'}
+                      animate="shown"
+                    >
+                      {segments.map((segment, segmentIndex) => {
+                        if (!segment.tag) return segment.text
+                        const Tag = segment.tag
+                        return (
+                          <Tag key={segmentIndex} className={segment.className}>
+                            {segment.text}
+                          </Tag>
+                        )
+                      })}
+                    </motion.span>
+                  </span>
+                ))
+              : tagline}
+          </motion.h1>
+        </motion.div>
 
         {/* jb-700, not the jb-500 in the accent above: 500 fails AA at body
             size on paper. `46ch` does bind here, unlike on the h1: Satoshi's

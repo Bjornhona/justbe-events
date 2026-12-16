@@ -18,19 +18,21 @@ import Work from '@/components/sections/Work'
  * band. That is the right trade — a stripe of empty paper is worse — but it is
  * why the tones are worth re-checking once the dataset is filled in.
  *
- * `Philosophy` and `Numbers` are both dark and adjacent on purpose: between them
- * they are the page's one dark passage, and they are two sections rather than
- * one so that either can be empty without taking the other with it. With both
- * filled they read as two beats of the same band.
+ * `Philosophy` comes second, straight off the back of the hero: the phrase is
+ * what the claim means, so it is read while the claim is still in the room,
+ * before the page starts explaining what the company does. It and `Numbers` are
+ * the two dark bands and they are deliberately far apart — one near the top as a
+ * full stop on the opening, one further down under the work. They are separate
+ * sections, so either can be empty without taking the other with it.
  */
 export default function Home() {
   return (
     <>
       <Hero />
+      <Philosophy />
       <Positioning />
       <Pillars />
       <Work />
-      <Philosophy />
       <Numbers />
       <Forbes />
       <Contact />

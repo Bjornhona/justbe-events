@@ -25,6 +25,8 @@ export const siteSettings = defineType({
       title: 'Claim',
       type: 'localeString',
       group: 'brand',
+      description:
+        'El titular de la portada. Rodea con asteriscos la palabra que quieras en turquesa: aunque parezca *imposible*. Una sola palabra, o dos; el resto va en negro.',
       initialValue: {en: 'No matter when, no matter where, just matters who and why'},
     }),
 

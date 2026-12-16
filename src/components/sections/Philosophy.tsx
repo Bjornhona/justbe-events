@@ -13,8 +13,10 @@ import { getSiteSettings } from '@/sanity/lib/queries'
  * pause existed only for as long as there were figures to put on it: emptying
  * the four number fields took the dark band with them. The band is the
  * typographic beat, the figures are content that may or may not be ready, and
- * the two are now independent. `Numbers` keeps its own dark section and its own
- * empty-state rule; neither knows about the other.
+ * the two are now independent — they do not even sit next to each other any
+ * more. This one lands directly after the hero; `Numbers` keeps its own dark
+ * section further down, with its own empty-state rule. Neither knows about the
+ * other.
  *
  * ── NO FALLBACK COPY ──────────────────────────────────────────────────────
  * Unlike the claim, the lead and the presentation text, this phrase was never
@@ -42,7 +44,8 @@ export default async function Philosophy() {
   return (
     // `tall`, the same multiple the band carried when it was part of `Numbers`:
     // the point of this section is the space around the phrase, so nothing in
-    // here should grow to fill it.
+    // here should grow to fill it. Coming straight after a hero that is at least
+    // a full screen, the space is also what stops the two reading as one block.
     <Section id="filosofia" tone="dark" padding="tall">
       <Reveal>
         {/* `28ch` is a measure for a phrase, not for prose: at `--text-h2` the

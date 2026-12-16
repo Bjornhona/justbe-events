@@ -24,9 +24,9 @@ const FIGURES = [
  * than no number: an unfilled field drops its item, and four unfilled fields
  * drop the section rather than leaving a stripe of ground with nothing on it.
  *
- * Dropping it no longer takes the page's dark passage with it — the phrase that
- * opens that passage is `Philosophy`, which is its own section and renders
- * whether or not a single figure is ready.
+ * Dropping it no longer takes the page's one dark band with it — `Philosophy`
+ * carries its own, higher up, and renders whether or not a single figure here
+ * is ready.
  */
 export default async function Numbers() {
   const [t, format, settings] = await Promise.all([
@@ -49,10 +49,11 @@ export default async function Numbers() {
   if (figures.length === 0) return null
 
   return (
-    // Dark, like `Philosophy` directly above it, and inverted with it — see
-    // `Section` for the two rules that apply inside a dark section. `tall` is
-    // deliberate: four figures floating in a tall dark band is the effect, so
-    // nothing here should grow to fill the space.
+    // The second of the page's two dark bands — `Philosophy`, up near the hero,
+    // is the first — and inverted like it; see `Section` for the two rules that
+    // apply inside a dark section. `tall` is deliberate: four figures floating
+    // in a tall dark band is the effect, so nothing here should grow to fill
+    // the space.
     <Section id="cifras" tone="dark" padding="tall">
       {/* A description list, because that is what this is: each number is
           described by its label. The pair is written <dt> then <dd> as the
