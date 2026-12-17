@@ -105,6 +105,8 @@ export type SiteSettingsQueryResult = {
   philosophy?: Maybe<LocaleString>
   /** The company's standing introduction — see `Positioning`. */
   about?: Maybe<LocaleText>
+  /** Optional. Absent means the introduction runs full measure, not a gap. */
+  aboutImage?: Maybe<SanityImage>
   heroImage?: Maybe<SanityImage>
   /** Resolved CDN URL of the hero video, or null when none is uploaded. */
   heroVideoUrl?: Maybe<string>
@@ -153,6 +155,7 @@ export const siteSettingsQuery = defineQuery(`
     heroLead,
     philosophy,
     about,
+    aboutImage { ${IMAGE_FIELDS} },
     heroImage { ${IMAGE_FIELDS} },
     "heroVideoUrl": heroVideo.asset->url,
     // Not ordered: the array's own order is the order of the steps, and

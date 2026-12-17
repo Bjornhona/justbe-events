@@ -56,6 +56,14 @@ export const siteSettings = defineType({
       group: 'brand',
       description: 'El texto de presentación de la empresa.',
     }),
+    defineField({
+      name: 'aboutImage',
+      title: 'Imagen de presentación',
+      type: 'image',
+      group: 'brand',
+      options: {hotspot: true},
+      description: 'Opcional. Aparece junto al texto de presentación.',
+    }),
 
     defineField({name: 'heroImage', title: 'Imagen de cabecera', type: 'image', group: 'brand', options: {hotspot: true}}),
     defineField({

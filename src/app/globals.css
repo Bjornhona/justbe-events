@@ -63,7 +63,7 @@
    * there is no size at which jb-700 is acceptable in the dark band. */
   --color-ink-deep:  #0b2927;
 
-  /* Type scale — five steps. Tailwind pairs each `--text-*` with its
+  /* Type scale — six steps. Tailwind pairs each `--text-*` with its
    * `--line-height` / `--letter-spacing` siblings, so `text-display` carries
    * its leading and tracking with it.
    *
@@ -108,6 +108,25 @@
   --text-h2--letter-spacing: -0.02em;
 
   --text-h3: clamp(1.375rem, 2.2vw, 2rem);
+
+  /* One step above body, and the only step between reading size and heading
+   * size. Added for the Positioning introduction, which is long-form copy that
+   * has to carry a band on its own: `text-body` makes it a paragraph like any
+   * other, and `text-h3` was reading as a heading four paragraphs deep — at the
+   * desktop ceiling that is 32px type, which is heading scale whatever the
+   * element is.
+   *
+   * Fixed, not fluid, and that is the point of putting it here rather than
+   * between the display steps. Everything above h3 is a clamp because headings
+   * are the effect; everything at reading size is a constant because copy
+   * should not change size with the viewport. 20px belongs to the second
+   * group — it is a lead paragraph, not a small heading.
+   *
+   * Leading is 1.5 rather than body's 1.6: the larger the type, the less air
+   * each line needs to stay legible, and 1.6 at 20px opens the paragraph up
+   * until the lines stop reading as a block. */
+  --text-lead: 1.25rem;
+  --text-lead--line-height: 1.5;
 
   --text-body: 1.0625rem;
   --text-body--line-height: 1.6;

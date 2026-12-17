@@ -1,7 +1,9 @@
+import Image from 'next/image'
 import { getLocale, getTranslations } from 'next-intl/server'
 
 import Reveal from '@/components/Reveal'
 import Section from '@/components/Section'
+import { imageSource, urlFor } from '@/sanity/lib/image'
 import { pickLocaleOrNull, type Locale } from '@/sanity/lib/locale'
 import { getSiteSettings } from '@/sanity/lib/queries'
 
@@ -31,6 +33,7 @@ export default async function Positioning() {
   const about = pickLocaleOrNull(settings?.about, locale)
 
   const paragraphs = toParagraphs(about ?? t('body'))
+  const illustration = aboutImageUrl(settings?.aboutImage)
 
   return (
     <Section id="posicionamiento" tone="alt">
@@ -42,30 +45,114 @@ export default async function Positioning() {
             on the Projects cards begin, so the two sections now start on the
             same vertical — the page has one left edge.
 
+            ── WITHOUT A PHOTOGRAPH ──────────────────────────────────────────
             Eight of twelve, so the paragraphs keep a measure. No `ch` cap: on
             desktop the column is the measure (8/12 of a 1104px container, so
-            ~736px); below md the container is. A `40ch` cap would bind at the
-            tablet end and go inert at the desktop end, because Satoshi's zero
-            is 0.683em and `text-h3` tops out at 32px — 40ch is ~865px there,
-            wider than the column. */}
-        <div className="md:grid md:grid-cols-12">
-          <div className="md:col-span-8">
+            ~736px); below md the container is. At `text-lead` that column is
+            ~54ch — long for a line, but it is the measure this band has always
+            had, and narrowing it is a change to the section rather than to the
+            type size. The photograph is what brings it in.
+
+            ── WITH ONE ──────────────────────────────────────────────────────
+            Seven and five with a 48px gap, text left. That is finally
+            something on the other side of the asymmetry, which is what the
+            empty right-hand columns were missing.
+
+            The measure is capped rather than left to the column. 7/12 of 1104
+            less the gap is a 624px track, which at `text-lead` is ~46ch — past
+            where a line stops being comfortable. `md:max-w-[520px]` brings it
+            to ~38ch. The 104px it leaves between the text and the photograph
+            is gutter, not a hole: it reads as air between two things rather
+            than as a column that failed to fill.
+
+            `md:items-start` keeps the photograph at the top of the band
+            whatever the text does beneath it. Without it the grid would
+            stretch the image's wrapper to the text's height and the aspect
+            ratio would fight the row — the same thing `items-start` is doing
+            on Work's card grid.
+
+            Below md the grid collapses and DOM order is reading order: the
+            introduction, then the photograph under it. */}
+        <div
+          className={
+            illustration
+              ? 'md:grid md:grid-cols-12 md:items-start md:gap-x-12'
+              : 'md:grid md:grid-cols-12'
+          }
+        >
+          <div className={illustration ? 'md:col-span-7' : 'md:col-span-8'}>
             {paragraphs.map((paragraph, index) => (
               // `mt-4` between paragraphs and none before the first, which is
               // the spacing body copy uses everywhere else on the site — see
               // the `normal` block in `PortableText`.
               <p
                 key={index}
-                className="text-h3 text-ink mt-4 text-pretty first:mt-0"
+                className={[
+                  'text-lead text-ink mt-4 text-pretty first:mt-0',
+                  illustration ? 'md:max-w-[520px]' : '',
+                ]
+                  .filter(Boolean)
+                  .join(' ')}
               >
                 {paragraph}
               </p>
             ))}
           </div>
+
+          {illustration && (
+            // `mt-10` is the stacked spacing only; on the grid the two columns
+            // are siblings and the gap does the work.
+            <div className="mt-10 md:col-span-5 md:mt-0">
+              <Image
+                src={illustration}
+                // Decorative. The introduction beside it is the content, and a
+                // description here would be a second telling of it — so the
+                // image is taken out of the accessibility tree entirely rather
+                // than announced as an unlabelled graphic.
+                alt=""
+                aria-hidden="true"
+                width={ABOUT_IMAGE_WIDTH}
+                height={ABOUT_IMAGE_HEIGHT}
+                sizes={`(min-width: 768px) ${ABOUT_IMAGE_WIDTH}px, 100vw`}
+                className="aspect-[4/5] w-full object-cover"
+              />
+            </div>
+          )}
         </div>
       </Reveal>
     </Section>
   )
+}
+
+/** The five-column track at the `max-w-6xl` ceiling, and 4:5 of it — the
+ *  standing-portrait ratio `People`'s founder layout uses, for the same reason:
+ *  beside a column of text there is room for a photograph to be a photograph.
+ *  The URL is built at twice this for a 2x screen. */
+const ABOUT_IMAGE_WIDTH = 432
+const ABOUT_IMAGE_HEIGHT = 540
+
+/**
+ * The introduction's photograph at that box, or null when nothing is uploaded
+ * — which `imageSource` already answers. Null means the section renders exactly
+ * as it did before the field existed, full measure and one column, rather than
+ * holding five columns open for an image that is not coming.
+ *
+ * `fit('crop')` with both dimensions, not `max`: the field has `hotspot`
+ * enabled, and cropping server-side is what makes the hotspot mean anything —
+ * the same reasoning, and the same call, as `People`'s `portraitUrl`.
+ */
+function aboutImageUrl(
+  image: Parameters<typeof imageSource>[0],
+): string | null {
+  const source = imageSource(image)
+  if (!source) return null
+
+  return urlFor(source)
+    .width(ABOUT_IMAGE_WIDTH * 2)
+    .height(ABOUT_IMAGE_HEIGHT * 2)
+    .fit('crop')
+    .auto('format')
+    .url()
 }
 
 /**
