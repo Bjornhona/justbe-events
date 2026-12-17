@@ -66,9 +66,12 @@
     "submitting": "Enviando…",
     "eventTypes": {
       "corporate": "Evento corporativo",
-      "brand": "Evento de marca",
-      "private": "Celebración privada",
-      "congress": "Congreso o convención",
+      "private": "Celebración de empresa",
+      "family": "Día en familia",
+      "congress": "Convención o congreso",
+      "productLaunch": "Lanzamiento de producto",
+      "brand": "Espacio de marca",
+      "teamBuilding": "Team building",
       "other": "Otro"
     },
     "consent": "He leído y acepto la <link>Política de Privacidad</link>.",

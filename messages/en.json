@@ -66,9 +66,12 @@
     "submitting": "Sending…",
     "eventTypes": {
       "corporate": "Corporate event",
-      "brand": "Brand event",
-      "private": "Private celebration",
-      "congress": "Congress or convention",
+      "private": "Company celebration",
+      "family": "Family day",
+      "congress": "Convention or congress",
+      "productLaunch": "Product launch",
+      "brand": "Brand space",
+      "teamBuilding": "Team building",
       "other": "Other"
     },
     "consent": "I have read and accept the <link>Privacy Policy</link>.",
