@@ -2,6 +2,8 @@ import { getTranslations } from 'next-intl/server'
 
 import Logo from '@/components/Logo'
 import { Link } from '@/i18n/routing'
+import { heroState } from '@/lib/hero'
+import { getSiteSettings } from '@/sanity/lib/queries'
 
 import { HeaderShell } from './header/HeaderShell'
 import { LocaleSwitcher } from './header/LocaleSwitcher'
@@ -17,7 +19,20 @@ import { SECTIONS } from './header/sections'
  * change to this file only.
  */
 export default async function Header() {
-  const t = await getTranslations('Nav')
+  const [t, settings] = await Promise.all([
+    getTranslations('Nav'),
+    getSiteSettings(),
+  ])
+
+  // Whether the home page's hero is the full-bleed `overlay` — in which case
+  // the photograph runs under this header and the wordmark has to be paper.
+  // The condition is NOT re-derived here: `heroState` owns it, so the header
+  // and the hero cannot drift apart. See `lib/hero.ts`.
+  //
+  // The extra fetch is free. `getSiteSettings` is the same `client.fetch` with
+  // the same options the hero issues, so Next dedupes the two within a request
+  // — this does not cost a second round trip to Sanity.
+  const overImage = heroState(settings) === 'overlay'
 
   // `{pathname: '/', hash}` rather than a bare `#services`: the header also
   // renders on the legal pages, where those sections do not exist and a bare
@@ -30,7 +45,7 @@ export default async function Header() {
   }))
 
   return (
-    <HeaderShell>
+    <HeaderShell overImage={overImage}>
       <Link
         href={{pathname: "/", hash: "#main"}}
         aria-label={t('home')}

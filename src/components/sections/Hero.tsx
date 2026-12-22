@@ -1,28 +1,42 @@
+import Image from 'next/image'
 import { getLocale, getTranslations } from 'next-intl/server'
 import type { ReactNode } from 'react'
 
 import { Link } from '@/i18n/routing'
 import HeroMedia from '@/components/sections/HeroMedia'
 import HeroText from '@/components/sections/HeroText'
+import { heroState } from '@/lib/hero'
 import { imageSource, urlFor } from '@/sanity/lib/image'
 import { pickLocaleOrNull, type Locale } from '@/sanity/lib/locale'
 import { getSiteSettings } from '@/sanity/lib/queries'
 
 /**
- * Server Component. The hero, in three states: with a video, with a still
- * image, or with neither.
+ * Server Component. The hero, in three states — see `heroState` in
+ * `lib/hero.ts`, which is where the three are decided.
  *
- * ── TWO BANDS, NEVER A BACKDROP ───────────────────────────────────────────
- * The media is stacked above the type, not behind it. Text on footage is a
- * contrast problem that cannot be solved once and for all — it depends on the
- * frame, and the frame changes — and solving it with a scrim means dimming the
- * footage Barbara paid for. So the two bands are siblings: the media keeps its
- * own 70svh, the type keeps the paper ground it was designed on, and neither
- * has to compromise for the other.
+ * ── TWO BANDS FOR FOOTAGE, A BACKDROP FOR A STILL ─────────────────────────
+ * This file used to say "two bands, never a backdrop", and the reasoning was
+ * sound for the case it was written about and wrong as a general rule. Type on
+ * VIDEO is a contrast problem that cannot be solved once: the frame changes
+ * twenty-four times a second, a scrim heavy enough for the brightest frame
+ * dims every other one, and there is no setting that is right for footage
+ * nobody has watched yet. So `bands` keeps the media and the type apart: the
+ * band keeps its own 70svh, the type keeps the paper ground it was designed
+ * on, and neither compromises for the other.
+ *
+ * A STILL is the opposite case, and it is worth being precise about why. The
+ * frame is fixed, it is chosen in the Studio by someone who can see it, and
+ * the scrim is therefore tuned against a known image rather than against a
+ * distribution of unknown ones. The contrast problem CAN be solved once here,
+ * because "once" is all there is. So `overlay` puts the type on the photograph
+ * and takes responsibility for legibility with three measured layers — see the
+ * scrim below.
  *
  * With no media the text band is the whole hero and the section is exactly what
  * it was before any of this: one screen, `min-h-svh`, the stack centred in it.
- * That state also gets the dot — see `DOT_CLASS` in `HeroText`.
+ * That state gets the dot, and so does `overlay` — see `DOT_CLASS` in
+ * `HeroText`. `bands` is the one that does not: with footage above the type
+ * there is already something to look at.
  *
  * ── WHERE THE HEADLINE COMES FROM ─────────────────────────────────────────
  * `siteSettings.tagline` — the "Claim" field in the Studio — when it has text,
@@ -123,32 +137,115 @@ export default async function Hero() {
     ? urlFor(image).width(2400).fit('max').auto('format').url()
     : null
   const videoSrc = settings?.heroVideoUrl ?? null
-  const hasMedia = Boolean(videoSrc || imageSrc)
+  const state = heroState(settings)
+  const overlay = state === 'overlay'
 
   return (
     <section
       className={
-        hasMedia
-          ? // The media band brings its own height and the text band its own
-            // padding, so there is nothing left for `min-h-svh` to do: the two
-            // together are already taller than the viewport, and forcing a
-            // minimum on top of that would only centre the pair against empty
-            // space on a very tall screen.
-            //
-            // The padding is the header. It is `position: fixed` and
-            // transparent over the home page's hero (see `HeaderShell`), which
-            // is right over paper and wrong over a photograph: the wordmark is
-            // `text-ink` and disappears into a dark frame, and inverting it
-            // would only move the problem to a bright one. So the band starts
-            // below the header rather than under it — the same rule as the
-            // type, for the same reason. Nothing sits on the media.
-            'bg-paper relative pt-[var(--header-h)]'
-          : 'bg-paper relative flex min-h-svh flex-col justify-center'
+        {
+          // ── BANDS ──────────────────────────────────────────────────────────
+          // The media band brings its own height and the text band its own
+          // padding, so there is nothing left for `min-h-svh` to do: the two
+          // together are already taller than the viewport, and forcing a
+          // minimum on top of that would only centre the pair against empty
+          // space on a very tall screen.
+          //
+          // The padding is the header. It is `position: fixed` and transparent
+          // over the home page's hero (see `HeaderShell`), which is right over
+          // paper and wrong over footage: the wordmark would disappear into a
+          // dark frame. In THIS state the fix is to start the band below the
+          // header rather than under it, because there is no scrim to make the
+          // strip safe — nothing sits on the media. `overlay` can afford the
+          // opposite answer precisely because it has one.
+          bands: 'bg-paper relative pt-[var(--header-h)]',
+
+          // ── OVERLAY ────────────────────────────────────────────────────────
+          // One full-bleed band, and no top padding: the photograph runs under
+          // the fixed header on purpose. That IS the full-bleed hero — an image
+          // that stopped at 4.5rem would be a band with a paper strip above it,
+          // which is the state above. The top gradient is what makes the strip
+          // safe, and `Header` turns the wordmark to paper over it.
+          //
+          // `justify-end` anchors the stack to the foot of the band rather than
+          // centring it: the type sits in the bottom gradient, where the scrim
+          // is heaviest and the photograph has usually given up its subject.
+          //
+          // `isolate` creates the stacking context the `-z-10` layers below
+          // live in, so the image and its scrim can go behind the type without
+          // being able to slide behind the section itself — or in front of the
+          // header, which is `z-50` in a different context.
+          overlay:
+            'bg-ink-deep relative isolate flex min-h-svh flex-col justify-end overflow-hidden',
+
+          // ── BARE ───────────────────────────────────────────────────────────
+          bare: 'bg-paper relative flex min-h-svh flex-col justify-center',
+        }[state]
       }
     >
-      {hasMedia && <HeroMedia videoSrc={videoSrc} imageSrc={imageSrc} />}
+      {state === 'bands' && (
+        <HeroMedia videoSrc={videoSrc} imageSrc={imageSrc} />
+      )}
 
-      {/* A full-height hero takes its space from the viewport, not from a
+      {overlay && imageSrc && (
+        <>
+          {/* `fill` + `object-cover`, so the framing is CSS's and the
+              hotspot's. `priority`: in this state the photograph is the page's
+              LCP element by a wide margin. */}
+          <Image
+            src={imageSrc}
+            alt=""
+            fill
+            priority
+            sizes="100vw"
+            className="-z-10 object-cover"
+          />
+
+          {/* ── THE SCRIM ────────────────────────────────────────────────────
+              Three layers, and each one answers a different failure. All are
+              `pointer-events-none` and all sit at `-z-10` with the image: they
+              come after it in the DOM, so they paint over it, and the type —
+              which is positioned and later still — paints over them.
+
+              Written as Tailwind gradient utilities rather than one arbitrary
+              `bg-[linear-gradient(...)]` string: the stops are the thing most
+              likely to be re-tuned against a new photograph, and `from-70%` is
+              legible where a 180-character arbitrary value is not. */}
+
+          {/* 1. THE FOOT, where the type is. ink-deep at 70% rising to nothing
+                 by 60% of the band. 70% is what carries `text-paper` over a
+                 bright frame; it reaches 60% rather than the full height so
+                 the middle of the photograph is still the photograph. */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 -z-10 bg-linear-to-t from-ink-deep/70 from-0% to-transparent to-60%"
+          />
+
+          {/* 2. THE HEAD, where the header is. ink-deep at 45% falling to
+                 nothing by 160px — a little past the 72px header, so the strip
+                 is covered and the gradient's own edge is not visible as a
+                 line. This is the layer that buys the no-top-padding decision
+                 above; remove it and the wordmark is on bare photograph. */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 -z-10 bg-linear-to-b from-ink-deep/45 from-0% to-transparent to-[160px]"
+          />
+
+          {/* 3. THE WASH. A flat 10% over everything, which the two gradients
+                 cannot do: they are strongest at the edges and weakest in the
+                 middle, so a specular highlight halfway up — a lamp, a window,
+                 a white tablecloth — sits exactly where neither reaches and
+                 punches through the type. 10% is below the threshold where the
+                 photograph reads as dimmed. */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 -z-10 bg-ink-deep/10"
+          />
+        </>
+      )}
+
+      {/* ── BARE: the padding is the composition ────────────────────────────
+          A full-height hero takes its space from the viewport, not from a
           padding multiplier: `min-h-svh` above is the measurement, and this
           padding only has to keep the type off the header and off the bottom
           edge on a short screen.
@@ -159,8 +256,51 @@ export default async function Hero() {
           scroll cue 12px. The eyebrow is gone, so the 3vh is no longer load
           bearing and 18vh would now fit. It stays at 15vh because the hero
           reads better with the headline a little higher than the page's
-          standard rhythm would put it, not because it has to. */}
-      <div className="mx-auto w-full max-w-6xl px-4 py-[clamp(7rem,15vh,14rem)] sm:px-6">
+          standard rhythm would put it, not because it has to.
+
+          ── BANDS: the padding is a join ─────────────────────────────────────
+          A viewport-derived gap is the wrong instrument here, and it is what
+          made the hero read as three stacked blocks rather than one. 15vh is
+          135px on a 900px-tall laptop and 216px on a 1440px-tall monitor,
+          while the headline it separates from the photograph is pinned at
+          120px from 1333px of width upward — so the taller the screen, the
+          further the type drifted from the image, for a reason connected to
+          neither.
+
+          `pt-[var(--text-hero)]` ties the gap to the type instead: one em of
+          the display step, which at a line height of 1.02 is one line of the
+          headline to within 2%. It tracks the clamp down to 52px on a phone
+          and up to 120px on a desktop, and it cannot drift from the headline
+          because it IS the headline's size. Do not re-spell it as a literal
+          clamp — the point is that there is one number and the type owns it.
+
+          The bottom is a flat `pb-20`. With media there is no `min-h-svh` to
+          fill (see the section classes above) and no scroll cue to keep clear,
+          so nothing below the CTA is load bearing: the hero ends, and the next
+          section's own top padding — 18vh, from `Section` — is the space
+          between the two. 135px here was the hero holding open a gap the page
+          already had.
+
+          ── OVERLAY: the padding only has to clear two edges ─────────────────
+          The section is `justify-end`, so the stack's position comes from the
+          flex container and not from here. `pb-20` matches `bands` — the type
+          ends the same distance from the foot of the hero in both. The top
+          padding is the header: the IMAGE runs under it by design, the TYPE
+          must not, and on a short landscape phone the bottom-anchored stack
+          can reach that high. */}
+      <div
+        className={[
+          // `relative` is load bearing in `overlay` and inert elsewhere: it
+          // puts this box in the stacking context so it paints over the
+          // `-z-10` image and scrim. Static, it would go behind them.
+          'relative mx-auto w-full max-w-6xl px-4 sm:px-6',
+          {
+            bands: 'pt-[var(--text-hero)] pb-20',
+            overlay: 'pt-[var(--header-h)] pb-20',
+            bare: 'py-[clamp(7rem,15vh,14rem)]',
+          }[state],
+        ].join(' ')}
+      >
         <HeroText
           tagline={
             claim
@@ -172,11 +312,25 @@ export default async function Hero() {
                 })
           }
           lead={lead ?? t('lead')}
-          showDot={!hasMedia}
+          // Paper type over the photograph; ink on paper in the other two. The
+          // accent word keeps `text-jb-500` in both — it is 6.06:1 on ink-deep
+          // (see `Section`) and it is the brand colour, so it does not invert.
+          tone={overlay ? 'paper' : 'ink'}
+          // The dot belongs to every state that is not `bands` — see the file
+          // comment above.
+          showDot={state !== 'bands'}
           cta={
             <Link
               href={{ pathname: '/', hash: 'section-contact' }}
-              className="text-jb-700 group relative inline-block rounded-xs focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-current"
+              className={[
+                'group relative inline-block rounded-xs focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-current',
+                // `text-jb-700` is the AA-safe link colour on paper and 2.75:1
+                // on ink-deep, which fails at every size — the exact inversion
+                // `Section` documents for dark bands. Over the photograph the
+                // CTA takes `text-paper` and the underline follows it, because
+                // the wipe is `bg-current`.
+                overlay ? 'text-paper' : 'text-jb-700',
+              ].join(' ')}
             >
               {t('cta')}
               {/* Wipes in from the left and out to the right, so the underline
@@ -194,14 +348,15 @@ export default async function Hero() {
           Hidden outright under reduced motion — a static line at the foot of
           the hero would read as a stray rule rather than an invitation.
 
-          Only in the no-media state, and for two reasons. It is positioned
-          against the section, so with a media band above it the cue would land
-          at the foot of a hero that is taller than the screen — an invitation
-          nobody can see, pointing at something they have already scrolled past.
-          And it is the one element on this page positioned over another: in the
-          media state it is the only thing that could overlap the footage. Not
-          rendering it is cheaper than keeping it clear. */}
-      {!hasMedia && (
+          Only in `bare`, and for a different reason in each of the other two.
+          In `bands` it is positioned against the section, so the cue would land
+          at the foot of a hero taller than the screen — an invitation nobody
+          can see, pointing at something they have already scrolled past. In
+          `overlay` the foot of the section is exactly where the type now is:
+          the stack is anchored there, and `bottom-10` would put a bouncing
+          rule through the CTA. It is also `bg-ink-muted/40`, which is a paper
+          colour and would be invisible on the photograph anyway. */}
+      {state === 'bare' && (
         <span
           aria-hidden="true"
           className="bg-ink-muted/40 pointer-events-none absolute inset-x-0 bottom-10 mx-auto h-10 w-px animate-bounce motion-reduce:hidden"

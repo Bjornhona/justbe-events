@@ -17,7 +17,19 @@ import { usePathname } from '@/i18n/routing'
  * header occupies its own strip at the top and can never overlay anything.
  * Pages without a hero therefore need `pt-18` on their first element.
  */
-export function HeaderShell({ children }: { children: ReactNode }) {
+export function HeaderShell({
+  children,
+  overImage = false,
+}: {
+  children: ReactNode
+  /**
+   * True when the home page's hero is the full-bleed `overlay` — a photograph
+   * running underneath this header. Computed on the server from `heroState`
+   * and passed down, because this component cannot read Sanity and must not
+   * re-derive the rule. See `lib/hero.ts`.
+   */
+  overImage?: boolean
+}) {
   const [scrolled, setScrolled] = useState(false)
 
   // The transparent state exists for exactly one thing: sitting over the hero
@@ -53,7 +65,18 @@ export function HeaderShell({ children }: { children: ReactNode }) {
         'transition-colors duration-300 ease-out motion-reduce:transition-none',
         scrolled || !overHero
           ? 'bg-paper/95 text-ink border-b border-line backdrop-blur-sm'
-          : 'bg-transparent text-ink border-b border-transparent', // Also test with text-paper
+          : // Transparent, over the hero. The ink/paper choice is the hero's
+            // state, not a preference: over `bare` and `bands` this strip is
+            // paper, so the wordmark stays `text-ink`; over `overlay` it is a
+            // photograph, where ink disappears into any dark frame.
+            //
+            // `text-paper` is only safe there because the hero paints a top
+            // gradient — ink-deep at 45% for the first 160px — precisely so
+            // this strip has a known ground. The two are a pair: changing one
+            // without the other breaks the wordmark. See `Hero`.
+            overImage
+            ? 'bg-transparent text-paper border-b border-transparent'
+            : 'bg-transparent text-ink border-b border-transparent',
       ].join(' ')}
     >
       <div className="mx-auto flex h-full max-w-6xl items-center justify-between gap-6 px-4 sm:px-6">

@@ -103,12 +103,39 @@ const HEAD_START = 0.2
  */
 const FONT_TIMEOUT = 2500
 
-/** Kept in a constant because the probe in `lib/lines.ts` is measured with it. */
+/**
+ * Everything about the headline EXCEPT its colour. Kept in a constant because
+ * the probe in `lib/lines.ts` is measured with it, and the measurement is only
+ * valid if the probe carries the same box the real heading has.
+ *
+ * Colour is appended per `tone` rather than living in here, and it is safe to
+ * vary: `color` changes no metric the splitter reads. What would NOT be safe is
+ * varying the size, the family, the tracking or the measure between the probe
+ * and the heading — so if a tone ever needs more than a colour, it has to go
+ * through `headlineClass` below and into the probe with it, not be bolted onto
+ * the <h1> afterwards.
+ */
 const HEADLINE_CLASS =
-  'font-display text-hero text-ink text-center font-light text-balance md:text-left'
+  'font-display text-hero text-center font-light text-balance md:text-left'
 
 const LEAD_CLASS =
-  'text-body text-ink-muted mx-auto mt-8 max-w-[46ch] text-center md:mx-0 md:text-left'
+  'text-body mx-auto mt-8 max-w-[46ch] text-center md:mx-0 md:text-left'
+
+/**
+ * The two grounds this stack is read on.
+ *
+ * `ink` is the original: ink on paper, with the lead dropped to `ink-muted`.
+ * `paper` is the hero's `overlay` state — type on a photograph, over the scrim
+ * `Hero` paints. The lead stays at full `text-paper` rather than the `/70` that
+ * `Section` recommends for secondary copy on a dark band, because this ground
+ * is a photograph rather than a flat colour: 70% of paper over a frame that
+ * happens to be pale is not the 7.79:1 that calculation assumes, and the lead
+ * is the one line that has to survive whatever Barbara uploads.
+ */
+const TONE = {
+  ink: { headline: 'text-ink', lead: 'text-ink-muted' },
+  paper: { headline: 'text-paper', lead: 'text-paper' },
+} as const
 
 /**
  * The mask. `overflow-hidden` is the whole effect — the line is clipped to its
@@ -334,18 +361,26 @@ export default function HeroText({
   lead,
   cta,
   showDot = false,
+  tone = 'ink',
 }: {
   /** Rich text: `t.rich('tagline', …)`, accent span included. */
   tagline: ReactNode
   lead: ReactNode
   /** The CTA link itself. The <p> around it belongs to the stack, so it is here. */
   cta: ReactNode
-  /** The hero's no-media state — see `DOT_CLASS`. */
+  /** The hero's `bare` and `overlay` states — see `DOT_CLASS`. */
   showDot?: boolean
+  /** Which ground this is read on — see `TONE`. */
+  tone?: keyof typeof TONE
 }) {
   const shouldReduceMotion = useReducedMotion() ?? false
   const [split, setSplit] = useState<Split>({ kind: 'pending' })
   const headlineRef = useRef<HTMLHeadingElement>(null)
+
+  // Built once per tone and used in BOTH places the heading's classes are
+  // needed: on the <h1> and on the probe the splitter measures. They must be
+  // the same string — see `HEADLINE_CLASS`.
+  const headlineClass = `${HEADLINE_CLASS} ${TONE[tone].headline}`
 
   // The dot joins the headline as a segment rather than as a React element in
   // the `tagline` prop, and that is a rendering decision, not a style one: a
@@ -384,7 +419,7 @@ export default function HeroText({
       const lines = measureLines({
         parent,
         width,
-        className: HEADLINE_CLASS,
+        className: headlineClass,
         tag: 'h1',
         segments,
       })
@@ -451,7 +486,7 @@ export default function HeroText({
       abort.abort()
       observer.disconnect()
     }
-  }, [segments, shouldReduceMotion])
+  }, [segments, shouldReduceMotion, headlineClass])
 
   // Nothing moves until the lines are known, or until we know there will not
   // be any: the whole sequence is timed off the first line, so it cannot start
@@ -494,8 +529,8 @@ export default function HeroText({
             ref={headlineRef}
             className={
               split.kind === 'lines'
-                ? `${HEADLINE_CLASS} flex flex-col`
-                : HEADLINE_CLASS
+                ? `${headlineClass} flex flex-col`
+                : headlineClass
             }
             variants={
               split.kind === 'lines'
@@ -554,7 +589,7 @@ export default function HeroText({
             comfortably inside the 1104px container. */}
         <motion.p
           variants={fade(shouldReduceMotion, tailDelay(lineCount))}
-          className={LEAD_CLASS}
+          className={`${LEAD_CLASS} ${TONE[tone].lead}`}
         >
           {lead}
         </motion.p>
