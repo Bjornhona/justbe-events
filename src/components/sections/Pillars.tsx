@@ -114,7 +114,18 @@ export default async function Pillars() {
                     well under the 4.5:1 that text under 24px needs. The margin
                     is also thinner than it looks: on `paper-alt` the same
                     colour is 3.31:1, so moving this section to the alt tone
-                    leaves only 0.31 of headroom. */}
+                    leaves only 0.31 of headroom.
+
+                    EVERY FIGURE ABOVE IS THE LIGHT THEME'S. On the dark one
+                    jb-600 maps onto the brand step, so these names come out at
+                    jb-500 and 6.06:1 — and that mapping is not a contrast fix.
+                    jb-600 would have measured 4.07:1 there, better than it does
+                    here; it was lifted because a mid-teal heading on a teal
+                    ground shares the ground's hue and stops reading as brand
+                    colour at all. The lift lives in the `.dark` block in
+                    globals.css, not here, because `Process` numbers its steps in
+                    the same teal for the same reason and the two should not
+                    drift. Nothing on this element needs a `dark:`. */}
                 <h2 className="font-display text-h2 text-jb-600 font-light">
                   {t(`${pillar}.name`)}
                 </h2>

@@ -6,6 +6,8 @@ import { routing } from "@/i18n/routing";
 import { clashDisplay, satoshi } from "@/app/fonts";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import { THEME_SCRIPT, resolveTheme, themeClass } from "@/lib/theme";
+import { getSiteSettings } from "@/sanity/lib/queries";
 import "../globals.css";
 
 // TODO — LAUNCH DAY: see the full list in `src/app/robots.ts`. In short:
@@ -43,6 +45,16 @@ export default async function LocaleLayout({
   // sits above it so /studio can have its own document shell.
   setRequestLocale(locale);
 
+  // The theme the page is SERVED in — Barbara's default, set in the Studio.
+  // Deliberately not `prefers-color-scheme` and deliberately not a cookie: a
+  // cookie would be readable here but reading one in a layout opts every
+  // segment below it out of static prerendering, and the whole point of a
+  // default is that it can be baked in. The visitor's own choice arrives in
+  // the browser instead, via the script below. See `lib/theme.ts`.
+  //
+  // The same deduped fetch `Header` makes, so this costs no extra round trip.
+  const theme = resolveTheme((await getSiteSettings())?.defaultTheme);
+
   return (
     <html
       lang={locale}
@@ -50,8 +62,20 @@ export default async function LocaleLayout({
       // globals.css: anchor clicks glide, but route changes still jump to the
       // top instantly instead of scrolling the whole page.
       data-scroll-behavior="smooth"
-      className={`${satoshi.variable} ${clashDisplay.variable} h-full antialiased`}
+      // The script below rewrites this class before React ever sees the
+      // document, so the class in the DOM is legitimately not the class in this
+      // JSX. Without this React calls that a hydration error and recovers by
+      // re-rendering — which would undo the correction and flash the page.
+      suppressHydrationWarning
+      className={`${satoshi.variable} ${clashDisplay.variable} h-full antialiased ${themeClass(theme)}`}
     >
+      <head>
+        {/* Blocking, inline, and first. It runs while the parser is still
+            reading <head>, so a visitor who has chosen a theme never sees a
+            frame of the other one — which is the one thing a `useEffect` can
+            never promise, however early it runs. */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body className="min-h-full flex flex-col">
         <NextIntlClientProvider>
           <Header />

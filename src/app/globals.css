@@ -42,10 +42,14 @@
   --color-paper-alt: #f1ede7;
   --color-line:      #e4e0da;
 
-  /* The dark band. A deep teal rather than a near-black: it is the only dark
-   * surface on the page, so it is the one place a large field of brand colour
-   * can land without competing with anything. Sits at the dark end of the
-   * ramp above — close to jb-950, pulled slightly greener and lighter.
+  /* The interrupting band. A deep teal rather than a near-black: it is the only
+   * dark surface on the light theme, so it is the one place a large field of
+   * brand colour can land without competing with anything. Sits at the dark end
+   * of the ramp above — close to jb-950, pulled slightly greener and lighter.
+   *
+   * IT INVERTS. On the dark theme this becomes #faf8f5 — see the `.dark` block
+   * below, which explains why, and `Section`, which explains what that means for
+   * anything written on it. Every figure below is the light theme's.
    *
    * CONTRAST, MEASURED AGAINST THIS BACKGROUND:
    *   --color-paper        14.56:1  figures
@@ -145,11 +149,86 @@
   --font-display: var(--font-clash);
 }
 
+/* The `dark:` variant. Keyed off a class on <html> and NOT off
+ * `prefers-color-scheme`: the default is Barbara's, set in the Studio, and the
+ * visitor's own choice overrides it — the OS preference is deliberately not
+ * consulted at any point. See `lib/theme.ts`.
+ *
+ * `&:where(…)` keeps the variant at zero added specificity, so `dark:text-ink`
+ * still loses to a later utility the way every other variant does.
+ *
+ * Most components need none of this. The tokens below are roles, so flipping
+ * their values is what switches the theme; a `dark:` utility is for the few
+ * places that are painting something other than page ground — see `Hero`.
+ */
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
   color-scheme: light;
 
   /* Height of the fixed header. Anything that has to clear it reads this. */
   --header-h: 4.5rem; /* = h-18 */
+}
+
+/* ── DARK ──────────────────────────────────────────────────────────────────
+ * Same token names, different values. `--color-paper` is "the page ground" and
+ * `--color-ink` is "the type on it", so the names stay true when the values
+ * flip and no component has to know which theme it is in.
+ *
+ * Unlayered on purpose. Tailwind's `@theme` emits its variables inside
+ * `@layer theme`, and an unlayered rule beats every layered one whatever the
+ * selector — the same reason the `body` rule below works.
+ *
+ * It also has to stay BELOW the `:root` block above it. `.dark` and `:root` are
+ * both (0,1,0) and both unlayered, so the only thing deciding between them is
+ * source order: moved above it, `color-scheme` would come out light on a dark
+ * page and every native control would render for the wrong ground.
+ *
+ * CONTRAST, MEASURED ON --color-paper (#0b2927):
+ *   --color-ink        14.12:1
+ *   --color-line        1.28:1  a hairline, and only ever a border
+ *   --color-ink-body   10.08:1
+ *   --color-ink-muted   5.62:1  — 4.97:1 on paper-alt, still AA at 13px
+ *   --color-jb-500      6.06:1  links, accents, the brand dot
+ */
+.dark {
+  color-scheme: dark;
+
+  --color-paper: #0b2927;
+  --color-paper-alt: #0e3330;
+  --color-ink: #f2f5f4;
+  --color-ink-body: #c7d2d0;
+  --color-ink-muted: #8da09d;
+  --color-line: #1b3b38;
+
+  /* THE INTERRUPTION INVERTS. `--color-ink-deep` is not "the dark colour", it
+   * is the ground of the one band whose job is to interrupt the page — and a
+   * dark band on a dark page interrupts nothing. So here it becomes a band of
+   * light, and because `--color-paper` has flipped in the same breath, the
+   * `text-paper on bg-ink-deep` that every dark section already writes keeps
+   * its 14.6:1 in both themes with nothing to change. See `Section`. */
+  --color-ink-deep: #faf8f5;
+
+  /* THE TWO TEXT TEALS COLLAPSE ONTO THE BRAND. jb-500 is the brand step and
+   * is unchanged in both themes — it is 6.06:1 on this ground, which is the
+   * same figure it measures on the old dark band.
+   *
+   * jb-700 is the AA-safe link colour on light paper and 2.5:1 here, so the
+   * link role moves to the brand step. Every `text-jb-700` and
+   * `outline-jb-700` in the codebase is a link, a focus ring or a required-
+   * field asterisk, and all of them follow this one line. The one place that
+   * uses jb-700 as a SURFACE — the submit button — reads `text-paper` rather
+   * than white precisely so it survives the swap; see `ContactForm`.
+   *
+   * jb-600 is the pillar-name and step-number teal. It measures 4.07:1 here,
+   * better than the 3.64:1 it has on light paper, so this is not a contrast
+   * fix: a mid-teal heading on a teal ground shares the ground's hue and stops
+   * reading as brand colour at all. See `Pillars`.
+   *
+   * `var()` rather than a second copy of #0fb5ae — one of these is a mapping,
+   * not a value, and should break if the brand ever moves. */
+  --color-jb-700: var(--color-jb-500);
+  --color-jb-600: var(--color-jb-500);
 }
 
 body {

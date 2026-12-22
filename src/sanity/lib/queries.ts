@@ -107,6 +107,13 @@ export type SiteSettingsQueryResult = {
   about?: Maybe<LocaleText>
   /** Optional. Absent means the introduction runs full measure, not a gap. */
   aboutImage?: Maybe<SanityImage>
+  /**
+   * `'claro' | 'oscuro'`, but typed as a string: this is the one field whose
+   * value reaches the browser as a CSS class, and narrowing it is `lib/theme`'s
+   * job — `resolveTheme` turns anything unexpected, null included, into the
+   * default. Documents published before the field existed return nothing here.
+   */
+  defaultTheme?: Maybe<string>
   heroImage?: Maybe<SanityImage>
   /** Resolved CDN URL of the hero video, or null when none is uploaded. */
   heroVideoUrl?: Maybe<string>
@@ -156,6 +163,7 @@ export const siteSettingsQuery = defineQuery(`
     philosophy,
     about,
     aboutImage { ${IMAGE_FIELDS} },
+    defaultTheme,
     heroImage { ${IMAGE_FIELDS} },
     "heroVideoUrl": heroVideo.asset->url,
     // Not ordered: the array's own order is the order of the steps, and

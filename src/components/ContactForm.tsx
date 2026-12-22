@@ -242,7 +242,12 @@ export default function ContactForm() {
         tabIndex={-1}
         role="status"
         aria-live="polite"
-        className="border-jb-500 bg-jb-50/60 rounded-sm border-l-2 p-6 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-jb-700"
+        // `bg-jb-50/60` is a wash of the lightest step of the ramp, which is a
+        // tint on the light theme and a bright hole on the dark one — jb-50 is
+        // a value, not a role, so it does not invert. On the dark theme the
+        // same gesture is the brand step at 10%: a teal cast over the page
+        // ground rather than under it.
+        className="border-jb-500 bg-jb-50/60 rounded-sm border-l-2 p-6 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-jb-700 dark:bg-jb-500/10"
       >
         <h3 className="font-display text-h3 text-ink font-medium">
           {t('successTitle')}
@@ -599,7 +604,7 @@ export default function ContactForm() {
             {errors.consent && (
               <p
                 id={errorId('consent')}
-                className="text-small mt-2 font-medium text-red-700"
+                className="text-small mt-2 font-medium text-red-700 dark:text-red-400"
               >
                 {t(`errors.${errors.consent}`)}
               </p>
@@ -613,7 +618,11 @@ export default function ContactForm() {
       {status === 'error' && formError && (
         <div
           role="alert"
-          className="text-small mt-6 rounded-sm border-l-2 border-red-700 bg-red-50 p-4 text-red-900"
+          // Same `dark:` story as every other red in this file — see
+          // `inputClass`. The panel is a red tint on a light ground and has to
+          // become a red cast on a dark one, or it is a pale box with
+          // `text-red-900` sitting invisibly inside it.
+          className="text-small mt-6 rounded-sm border-l-2 border-red-700 bg-red-50 p-4 text-red-900 dark:border-red-400 dark:bg-red-950/40 dark:text-red-200"
         >
           {/* The heading is only shown for the validation case. "Revisa los
               campos marcados" is a fragment and needs the framing; the other
@@ -630,7 +639,7 @@ export default function ContactForm() {
               mail: (chunks) => (
                 <a
                   href={`mailto:${CONTACT_EMAIL}`}
-                  className="rounded-xs font-medium underline underline-offset-4 hover:no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700"
+                  className="rounded-xs font-medium underline underline-offset-4 hover:no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700 dark:focus-visible:outline-red-400"
                 >
                   {chunks}
                 </a>
@@ -644,7 +653,21 @@ export default function ContactForm() {
         <button
           type="submit"
           disabled={pending}
-          className="bg-jb-700 text-small rounded-sm px-8 py-3 font-semibold tracking-wide text-white transition-colors hover:bg-jb-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-jb-700 disabled:cursor-not-allowed disabled:opacity-60"
+          // The one place in the codebase that uses jb-700 as a SURFACE rather
+          // than as the link colour, which matters because `.dark` maps jb-700
+          // onto the brand step: this button is #0b7470 on the light theme and
+          // #0fb5ae on the dark one.
+          //
+          // `text-paper` and not `text-white` — a literal white would be 2.3:1
+          // on the brand teal. paper inverts to the deep teal, so the label is
+          // 5.29:1 on the light theme and 6.06:1 on the dark one with nothing
+          // to switch.
+          //
+          // The hover is the exception the swap forces. Going a step DARKER is
+          // right under a dark base and wrong under a bright one: jb-800 behind
+          // a `text-paper` that has itself gone dark measures 2.04:1, so on the
+          // dark theme the hover goes lighter instead (jb-400, 7.07:1).
+          className="bg-jb-700 text-small text-paper rounded-sm px-8 py-3 font-semibold tracking-wide transition-colors hover:bg-jb-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-jb-700 disabled:cursor-not-allowed disabled:opacity-60 dark:hover:bg-jb-400"
         >
           {pending ? t('submitting') : t('submit')}
         </button>
@@ -681,12 +704,22 @@ const ORDER = [
 
 function inputClass(invalid: boolean) {
   return [
-    'w-full rounded-sm border bg-white px-3 py-2.5 text-body text-ink',
+    // `bg-white` and not `bg-paper`: the lift off the section's paper is the
+    // whole of what says "you can type here", and a field the same colour as
+    // the page behind it is a rectangle of border. On the dark theme the same
+    // lift has to go the other way — white would be a hole punched in the page
+    // — so it reads `paper-alt`, which is already "the ground, one step off".
+    'w-full rounded-sm border bg-white px-3 py-2.5 text-body text-ink dark:bg-paper-alt',
     'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-jb-700',
     'disabled:cursor-not-allowed disabled:opacity-60',
     // Colour is not the only signal: the field also gets `aria-invalid` and a
     // written message underneath it.
-    invalid ? 'border-red-700' : 'border-line',
+    //
+    // red-* is Tailwind's own palette and not a token of ours, so it cannot
+    // invert with the theme the way everything else here does — hence the
+    // `dark:` on every one of them in this file. red-700 is 2.43:1 on the dark
+    // ground; red-400 is 5.35:1.
+    invalid ? 'border-red-700 dark:border-red-400' : 'border-line',
   ].join(' ')
 }
 
@@ -741,7 +774,7 @@ function Field({
       {error && (
         <p
           id={errorId(name)}
-          className="text-small mt-1.5 font-medium text-red-700"
+          className="text-small mt-1.5 font-medium text-red-700 dark:text-red-400"
         >
           {t(`errors.${error}`)}
         </p>

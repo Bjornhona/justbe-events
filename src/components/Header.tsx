@@ -3,17 +3,20 @@ import { getTranslations } from 'next-intl/server'
 import Logo from '@/components/Logo'
 import { Link } from '@/i18n/routing'
 import { heroState } from '@/lib/hero'
+import { resolveTheme } from '@/lib/theme'
 import { getSiteSettings } from '@/sanity/lib/queries'
 
 import { HeaderShell } from './header/HeaderShell'
 import { LocaleSwitcher } from './header/LocaleSwitcher'
 import { MobileMenu } from './header/MobileMenu'
+import { ThemeToggle } from './header/ThemeToggle'
 import { SECTIONS } from './header/sections'
 
 /**
- * Server Component. The three client islands underneath it are the scroll
- * state, the mobile menu and the locale switcher — everything else, including
- * every translated label, is rendered here and passed down as children.
+ * Server Component. The four client islands underneath it are the scroll
+ * state, the mobile menu, the locale switcher and the theme toggle — everything
+ * else, including every translated label, is rendered here and passed down as
+ * children.
  *
  * The wordmark is plain text on purpose; swapping in the logo SVG later is a
  * change to this file only.
@@ -33,6 +36,12 @@ export default async function Header() {
   // the same options the hero issues, so Next dedupes the two within a request
   // — this does not cost a second round trip to Sanity.
   const overImage = heroState(settings) === 'overlay'
+
+  // The toggle's starting state, which is Barbara's default. It is the same
+  // value `[locale]/layout.tsx` renders as the class on <html>, read from the
+  // same deduped fetch — a visitor's own choice is applied to both by the
+  // no-flash script and then by the toggle itself. See `lib/theme.ts`.
+  const defaultTheme = resolveTheme(settings?.defaultTheme)
 
   // `{pathname: '/', hash}` rather than a bare `#services`: the header also
   // renders on the legal pages, where those sections do not exist and a bare
@@ -73,6 +82,7 @@ export default async function Header() {
           </ul>
         </nav>
         <LocaleSwitcher />
+        <ThemeToggle defaultTheme={defaultTheme} />
       </div>
 
       {/* Mobile. The same links again, rendered on the server and handed to the
@@ -93,7 +103,13 @@ export default async function Header() {
             ))}
           </ul>
         </nav>
-        <LocaleSwitcher />
+        {/* The same pair as the desktop row, in the same order and the same
+            type scale — the overlay is where both live on a phone, because the
+            collapsed header is the wordmark and the burger and nothing else. */}
+        <div className="flex items-center gap-8">
+          <LocaleSwitcher />
+          <ThemeToggle defaultTheme={defaultTheme} />
+        </div>
       </MobileMenu>
     </HeaderShell>
   )

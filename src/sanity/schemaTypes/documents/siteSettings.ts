@@ -65,6 +65,26 @@ export const siteSettings = defineType({
       description: 'Opcional. Aparece junto al texto de presentación.',
     }),
 
+    // El tema con el que carga la web. No es una preferencia del visitante
+    // —esa se guarda en su navegador y manda sobre esta— sino el punto de
+    // partida: lo que ve quien entra por primera vez.
+    defineField({
+      name: 'defaultTheme',
+      title: 'Tema por defecto',
+      type: 'string',
+      group: 'brand',
+      options: {
+        list: [
+          {title: 'Claro', value: 'claro'},
+          {title: 'Oscuro', value: 'oscuro'},
+        ],
+        layout: 'radio',
+      },
+      initialValue: 'oscuro',
+      description:
+        'El tema con el que se abre la web. Cada visitante puede cambiarlo, y su elección se recuerda en su navegador.',
+    }),
+
     defineField({name: 'heroImage', title: 'Imagen de cabecera', type: 'image', group: 'brand', options: {hotspot: true}}),
     defineField({
       name: 'heroVideo',

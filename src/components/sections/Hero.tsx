@@ -175,8 +175,31 @@ export default async function Hero() {
           // live in, so the image and its scrim can go behind the type without
           // being able to slide behind the section itself — or in front of the
           // header, which is `z-50` in a different context.
+          //
+          // ── A PHOTOGRAPH DOES NOT INVERT ───────────────────────────────────
+          // This state and its three scrim layers are the one place on the site
+          // that carries a `dark:`, and the reason is worth stating once for
+          // all four of them.
+          //
+          // Everywhere else, `ink-deep` is page ground and inverting it is the
+          // whole theme. Here it is not ground at all — it is a SCRIM, and what
+          // it is dimming is a photograph Barbara uploaded, which looks the same
+          // in both themes. Let it invert and the dark theme washes 70% of white
+          // across the foot of her image. So the scrim reads `jb-950`: the one
+          // step of the ramp dark enough to do the job, close enough to ink-deep
+          // to be indistinguishable, and a value rather than a role, so it holds
+          // still.
+          //
+          // The type over it has to hold still with it, and that is why
+          // `tone="paper"` below carries its own `dark:text-ink`: on a ground
+          // that does not invert, the light colour is `paper` on the light theme
+          // and `ink` on the dark one. `HeaderShell` makes the same move for the
+          // same reason — its wordmark sits on scrim layer 2.
+          //
+          // `bg-ink-deep` here is only ever seen while the image loads, but it
+          // is the image's backing and follows the same rule.
           overlay:
-            'bg-ink-deep relative isolate flex min-h-svh flex-col justify-end overflow-hidden',
+            'bg-ink-deep relative isolate flex min-h-svh flex-col justify-end overflow-hidden dark:bg-jb-950',
 
           // ── BARE ───────────────────────────────────────────────────────────
           bare: 'bg-paper relative flex min-h-svh flex-col justify-center',
@@ -218,7 +241,7 @@ export default async function Hero() {
                  the middle of the photograph is still the photograph. */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 -z-10 bg-linear-to-t from-ink-deep/70 from-0% to-transparent to-60%"
+            className="pointer-events-none absolute inset-0 -z-10 bg-linear-to-t from-ink-deep/70 from-0% to-transparent to-60% dark:from-jb-950/70"
           />
 
           {/* 2. THE HEAD, where the header is. ink-deep at 45% falling to
@@ -228,7 +251,7 @@ export default async function Hero() {
                  above; remove it and the wordmark is on bare photograph. */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 -z-10 bg-linear-to-b from-ink-deep/45 from-0% to-transparent to-[160px]"
+            className="pointer-events-none absolute inset-0 -z-10 bg-linear-to-b from-ink-deep/45 from-0% to-transparent to-[160px] dark:from-jb-950/45"
           />
 
           {/* 3. THE WASH. A flat 10% over everything, which the two gradients
@@ -239,7 +262,7 @@ export default async function Hero() {
                  photograph reads as dimmed. */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 -z-10 bg-ink-deep/10"
+            className="pointer-events-none absolute inset-0 -z-10 bg-ink-deep/10 dark:bg-jb-950/10"
           />
         </>
       )}
@@ -329,7 +352,12 @@ export default async function Hero() {
                 // `Section` documents for dark bands. Over the photograph the
                 // CTA takes `text-paper` and the underline follows it, because
                 // the wipe is `bg-current`.
-                overlay ? 'text-paper' : 'text-jb-700',
+                //
+                // `dark:text-ink` on that branch, and only on that branch: the
+                // scrim under it does not invert, so the light colour has to be
+                // named twice. The paper branch needs nothing — jb-700 maps to
+                // the brand step under `.dark` and lands at 6.06:1.
+                overlay ? 'text-paper dark:text-ink' : 'text-jb-700',
               ].join(' ')}
             >
               {t('cta')}

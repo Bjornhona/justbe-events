@@ -131,10 +131,22 @@ const LEAD_CLASS =
  * is a photograph rather than a flat colour: 70% of paper over a frame that
  * happens to be pale is not the 7.79:1 that calculation assumes, and the lead
  * is the one line that has to survive whatever Barbara uploads.
+ *
+ * `ink` needs no `dark:` — both of its tokens are roles and both invert with
+ * the page. `paper` carries one, and `Hero` explains it at length where the
+ * scrim is painted: the photograph and its scrim hold still across the two
+ * themes, so the light colour on them is `paper` on the light theme and `ink`
+ * on the dark one. The two entries below therefore converge in dark mode, which
+ * is correct and not a mistake to tidy up: one is light type on a photograph
+ * and the other is the page's own ink, and in dark mode those are the same
+ * colour.
  */
 const TONE = {
   ink: { headline: 'text-ink', lead: 'text-ink-muted' },
-  paper: { headline: 'text-paper', lead: 'text-paper' },
+  paper: {
+    headline: 'text-paper dark:text-ink',
+    lead: 'text-paper dark:text-ink',
+  },
 } as const
 
 /**

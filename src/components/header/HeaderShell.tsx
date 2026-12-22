@@ -74,8 +74,14 @@ export function HeaderShell({
             // gradient — ink-deep at 45% for the first 160px — precisely so
             // this strip has a known ground. The two are a pair: changing one
             // without the other breaks the wordmark. See `Hero`.
+            //
+            // The `dark:text-ink` is the other half of that pair. That gradient
+            // is a scrim over a photograph and deliberately does NOT invert with
+            // the theme, so the wordmark on it cannot either: the light colour
+            // over a ground that holds still is `paper` on the light theme and
+            // `ink` on the dark one. `Hero` carries the full explanation.
             overImage
-            ? 'bg-transparent text-paper border-b border-transparent'
+            ? 'bg-transparent text-paper border-b border-transparent dark:text-ink'
             : 'bg-transparent text-ink border-b border-transparent',
       ].join(' ')}
     >
