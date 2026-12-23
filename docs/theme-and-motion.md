@@ -69,28 +69,32 @@ One prompt, one reviewable diff, `/clear` between them.
 
 ## T2 — The bronze accent
 
-> One warm note against the teal, used in two places only. The point is that it reads as considered,
+> One warm note against the teal, used in one place only. The point is that it reads as considered,
 > not as a second brand colour — if it appears everywhere it competes with the teal and both lose.
 >
 > **Tokens**, in `@theme`:
 >
 > ```css
-> --color-bronze-500: #c08f52;  /* on light */
+> --color-bronze-500: #b18043;  /* on light */
 > --color-bronze-400: #d9ad74;  /* on dark — lifted for contrast */
 > ```
+>
+> The 500 was specified as `#c08f52` and measured 2.72:1 on `--color-paper`, under the 3:1 below.
+> `#b18043` is that colour with its OKLCH hue and chroma held (70.4deg / 0.099, against the
+> original's 71.0deg / 0.098) and its lightness dropped 7%, which measures 3.28:1. Do not lighten it
+> back without re-measuring.
 >
 > In `.dark`, map the bronze role to `--color-bronze-400`.
 >
 > **Where it goes, and nowhere else:**
 >
-> 1. The rule above each project card, on hover — see A5.
-> 2. The filled portion of the process thread — see A4.
+> 1. The filled portion of the process thread — see A4.
 >
 > Do not use it for links, headings, the dot, buttons or borders. If a later section wants warmth,
 > that is a decision to make then, not a licence now.
 >
-> **Acceptance:** bronze appears in exactly those two places; both pass 3:1 contrast against their
-> ground in both themes.
+> **Acceptance:** bronze appears in exactly that one place; both tokens pass 3:1 contrast against
+> their ground in both themes.
 
 ---
 

@@ -34,6 +34,37 @@
   --color-jb-900: #104b49;
   --color-jb-950: #032e2c;
 
+  /* THE BRONZE ACCENT — one warm note against the teal, and ONE PLACE ONLY:
+   * the filled portion of the process thread. See `ProcessThread`.
+   *
+   * It is not a second brand colour and must not become one. It is deliberately
+   * not available to links, headings, the dot, buttons or borders — if a later
+   * section wants warmth that is a decision to make at the time, and the test
+   * is whether the page still has exactly one warm thing in it afterwards. Two
+   * accents compete and both lose.
+   *
+   * CONTRAST, EACH AGAINST THE GROUND IT ACTUALLY SITS ON:
+   *   --color-bronze-500 on --color-paper   3.28:1  light theme
+   *   --color-bronze-400 on --color-paper   7.48:1  dark theme
+   *
+   * Both clear the 3:1 that WCAG 1.4.11 asks of a non-text graphic. The thread
+   * is arguably exempt from that anyway — the steps are a numbered <ol> and the
+   * line repeats a position the page already carries — but it is held to the
+   * bar rather than argued out of it.
+   *
+   * ON THE 500: it was specified as #c08f52 and measured 2.72:1 on paper, which
+   * is under. This is that colour with its OKLCH hue and chroma held exactly
+   * (70.4deg / 0.099, against the original's 71.0deg / 0.098) and its lightness
+   * dropped 7% — the same bronze, dark enough to sit on a near-white ground. Do
+   * not lighten it back without re-measuring.
+   *
+   * ON THE 400: lifted rather than darkened, because on the dark theme the
+   * ground moves the other way. 7.48:1 is well past the bar, which is the right
+   * side to have margin on — a hairline on a dark ground is the easier case and
+   * the accent can afford to stay warm there. */
+  --color-bronze-500: #b18043;
+  --color-bronze-400: #d9ad74;
+
   /* neutrals — warm, so the light background does not feel clinical */
   --color-ink:       #2c2725;
   --color-ink-body:  #514c4a;  /* the logo colour — body copy */
@@ -229,6 +260,12 @@
    * not a value, and should break if the brand ever moves. */
   --color-jb-700: var(--color-jb-500);
   --color-jb-600: var(--color-jb-500);
+
+  /* The bronze role, mapped the same way and for the same reason: `bronze-500`
+   * is the name every component writes, and on this ground it would be the
+   * wrong half of the pair. 3.28:1 on light paper becomes 7.48:1 on dark.
+   * Nothing that uses it needs a `dark:`. */
+  --color-bronze-500: var(--color-bronze-400);
 }
 
 body {

@@ -272,12 +272,22 @@ export function ProcessThread({
                 deliberately faint — it is the part you have not reached. */}
             <div className="bg-line absolute inset-0" />
 
-            {/* Filled. `scaleY` from a `transform-origin: top`, so the growth is
-                a compositor transform rather than a height animation that would
+            {/* Filled. The ONLY bronze on the site — see the token block in
+                globals.css, which is also where the rule against a second one
+                is written down. It is warm against the teal rather than more of
+                it, which is what stops a line that follows you down the page
+                reading as another piece of brand furniture.
+
+                It does not take a `dark:`. `bronze-500` is the role and `.dark`
+                remaps it onto the lifted `bronze-400`, so this is 3.28:1 on the
+                light theme and 7.48:1 on the dark one, written once.
+
+                `scaleY` from a `transform-origin: top`, so the growth is a
+                compositor transform rather than a height animation that would
                 lay the page out again sixty times a second. */}
             <motion.div
               data-thread-fill=""
-              className="bg-jb-600 absolute inset-0 origin-top"
+              className="bg-bronze-500 absolute inset-0 origin-top"
               style={{ scaleY: progress }}
             />
           </div>
