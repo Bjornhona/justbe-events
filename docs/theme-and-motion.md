@@ -199,7 +199,10 @@ One prompt, one reviewable diff, `/clear` between them.
 
 ---
 
-## A5 — Project cards that respond
+## A5 — Project cards that respond — dropped
+
+Dropped because the project cards are not links and the detail pages are not being built; revisit if
+those pages are added.
 
 > On hover, and on keyboard focus within the card:
 >
