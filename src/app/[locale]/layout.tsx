@@ -6,6 +6,7 @@ import { routing } from "@/i18n/routing";
 import { clashDisplay, satoshi } from "@/app/fonts";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import SmoothScroll from "@/components/SmoothScroll";
 import { THEME_SCRIPT, resolveTheme, themeClass } from "@/lib/theme";
 import { getSiteSettings } from "@/sanity/lib/queries";
 import "../globals.css";
@@ -78,6 +79,10 @@ export default async function LocaleLayout({
       </head>
       <body className="min-h-full flex flex-col">
         <NextIntlClientProvider>
+          {/* Renders nothing. Mounted here rather than in `app/layout.tsx`
+              because that one is also above `/studio`, which scrolls itself.
+              See `SmoothScroll`. */}
+          <SmoothScroll />
           <Header />
           {/* The header is `position: fixed`, so it does not reserve space.
               A page whose first section is not a full-bleed hero needs to
