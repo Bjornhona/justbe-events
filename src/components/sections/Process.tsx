@@ -2,6 +2,10 @@ import { getLocale } from 'next-intl/server'
 
 import Reveal from '@/components/Reveal'
 import Section from '@/components/Section'
+import {
+  ProcessThread,
+  StepNumber,
+} from '@/components/sections/ProcessThread'
 import { pickLocale, type Locale } from '@/sanity/lib/locale'
 import { getSiteSettings } from '@/sanity/lib/queries'
 
@@ -46,39 +50,44 @@ export default async function Process() {
 
   return (
     <Section id="proceso" tone="paper">
-      <Reveal stagger as="ol" className="space-y-16 md:space-y-24">
-        {steps.map((step, index) => (
-          <li key={step._key} className="md:grid md:grid-cols-12 md:gap-x-12">
-            {/* `leading-none` so the figure's own line box does not push the
-                title off its top edge on desktop: `--text-h2` carries a 1.05
-                line height, which at the 72px ceiling is 4px of space above
-                the digits that the title does not have. */}
-            <p
-              aria-hidden="true"
-              className="font-display text-h2 text-jb-600 leading-none font-light tabular-nums md:col-span-2"
-            >
-              {String(index + 1).padStart(2, '0')}
-            </p>
+      {/* The thread runs behind the numbers and lights them as it passes. It is
+          a Client Component and these rows are not: they are handed to it as
+          children, so every translated title and body is still rendered here on
+          the server. Only the numbers themselves cross the boundary.
 
-            {/* Starts at column 3, so the text sits in the eight columns that
-                `Positioning` uses and lines up with the band above it rather
-                than with its own number. */}
-            <div className="mt-4 md:col-span-8 md:col-start-3 md:mt-0">
-              {/* An <h2>, like the project titles in `Work` and the pillar
-                  names in `Pillars`: these are siblings in the page's outline,
-                  not sub-headings of the section before them. `text-h3`
-                  visually, because the number is the display element in this
-                  row and two things at `--text-h2` would compete. */}
-              <h2 className="font-display text-h3 text-ink font-light text-balance">
-                {pickLocale(step.title, locale)}
-              </h2>
-              <p className="text-body text-ink-muted mt-3 max-w-prose text-pretty">
-                {pickLocale(step.body, locale)}
-              </p>
-            </div>
-          </li>
-        ))}
-      </Reveal>
+          `count` rather than letting it count the DOM: with one step there is
+          no distance between a first number and a last one, and the thread has
+          nothing to draw. See `ProcessThread`. */}
+      <ProcessThread count={steps.length}>
+        <Reveal stagger as="ol" className="space-y-16 md:space-y-24">
+          {steps.map((step, index) => (
+            <li key={step._key} className="md:grid md:grid-cols-12 md:gap-x-12">
+              {/* The figure, its grid placement and its two colours all live in
+                  `StepNumber` — it has to own the classes because it animates
+                  between them, and a number whose colour was set here and
+                  overridden there would be two files disagreeing. */}
+              <StepNumber index={index} />
+
+              {/* Starts at column 3, so the text sits in the eight columns that
+                  `Positioning` uses and lines up with the band above it rather
+                  than with its own number. */}
+              <div className="mt-4 md:col-span-8 md:col-start-3 md:mt-0">
+                {/* An <h2>, like the project titles in `Work` and the pillar
+                    names in `Pillars`: these are siblings in the page's outline,
+                    not sub-headings of the section before them. `text-h3`
+                    visually, because the number is the display element in this
+                    row and two things at `--text-h2` would compete. */}
+                <h2 className="font-display text-h3 text-ink font-light text-balance">
+                  {pickLocale(step.title, locale)}
+                </h2>
+                <p className="text-body text-ink-muted mt-3 max-w-prose text-pretty">
+                  {pickLocale(step.body, locale)}
+                </p>
+              </div>
+            </li>
+          ))}
+        </Reveal>
+      </ProcessThread>
     </Section>
   )
 }

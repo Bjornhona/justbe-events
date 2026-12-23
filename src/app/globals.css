@@ -277,4 +277,27 @@ html {
     translate: none !important;
     transform: none !important;
   }
+
+  /* The process thread, finished rather than animated: the line fully drawn
+   * and every number lit. Same two cases the rule above exists for — the window
+   * before hydration, where Motion has server-rendered `scaleY(0)` inline and
+   * no JS has run to correct it, and the OS setting being flipped with the tab
+   * open, which `useReducedMotion` does not subscribe to.
+   *
+   * `transform: none` IS the finished state here and not a reset to nothing:
+   * the fill is a full-height element scaled down from `origin-top`, so
+   * removing the transform leaves it at its natural height, which is the whole
+   * track. See `ProcessThread`.
+   *
+   * The colour is `!important` because the lit class is applied by React a
+   * frame later; `motion-reduce:transition-none` on the number is what stops
+   * that handover being a visible fade. Below `md` the number is already this
+   * colour and the thread is not rendered, so this changes nothing there. */
+  [data-thread-fill] {
+    transform: none !important;
+  }
+
+  [data-process-number] {
+    color: var(--color-jb-600) !important;
+  }
 }

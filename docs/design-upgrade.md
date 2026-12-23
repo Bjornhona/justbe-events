@@ -1,5 +1,15 @@
 # B·Events — design upgrade
 
+> **Status, December 2026.** This file is the record of the original design pass.
+> Most of it has been built. D6 (dot motif), D8 (numbers count-up) and D9 (client
+> marquee) were never run and now live in `theme-and-motion.md` under "Later" —
+> D8 waits on Barbara having figures, D9 on the brand permissions.
+>
+> **One rule here is now out of date.** The limit on animated elements has a
+> documented exception: the scroll-linked thread in `ProcessThread.tsx`. The live
+> version of that rule is the comment in `Reveal.tsx`, which points at it. Where
+> this file and the code disagree, the code is right.
+
 Nine prompts. Run in order, one reviewable diff each.
 **D1, D2 and D3 carry most of the visible difference** — if you only have an
 evening, do those three and stop.

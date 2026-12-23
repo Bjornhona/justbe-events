@@ -1,11 +1,9 @@
 import { getTranslations } from 'next-intl/server'
-
 import Logo from '@/components/Logo'
 import { Link } from '@/i18n/routing'
 import { heroState } from '@/lib/hero'
 import { resolveTheme } from '@/lib/theme'
 import { getSiteSettings } from '@/sanity/lib/queries'
-
 import { HeaderShell } from './header/HeaderShell'
 import { LocaleSwitcher } from './header/LocaleSwitcher'
 import { MobileMenu } from './header/MobileMenu'

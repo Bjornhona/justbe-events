@@ -4,8 +4,14 @@ import { motion, useReducedMotion, type Variants } from 'motion/react'
 import { Children, isValidElement, type ElementType, type ReactNode } from 'react'
 
 /**
- * The only motion on the site. Content fades in and rises as it enters the
- * viewport, once — no hover animations, parallax or scroll-linked effects.
+ * Nearly all the motion on the site. Content fades in and rises as it enters
+ * the viewport, once — no hover animations and no parallax.
+ *
+ * ONE THING IS NOT A REVEAL: the thread behind the process numbers, which is
+ * scroll-linked because what it reports is the scroll position. That is the
+ * only exception and it argues its own case in `sections/ProcessThread.tsx`.
+ * Anything else that wants to follow the scroll belongs here first, as a
+ * reveal, and has to say why a reveal will not do.
  *
  * `whileInView` replaces the hand-rolled IntersectionObserver this used to run.
  * `viewport.margin` is the same -10% that held the reveal until the element was
