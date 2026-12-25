@@ -1,56 +1,160 @@
+import type { LightTone } from '@/components/Section'
 import Contact from '@/components/sections/Contact'
-import Forbes from '@/components/sections/Forbes'
+import Forbes, { hasPress } from '@/components/sections/Forbes'
 import Hero from '@/components/sections/Hero'
 import Numbers from '@/components/sections/Numbers'
-import People from '@/components/sections/People'
+import People, { hasTeam } from '@/components/sections/People'
 import Philosophy from '@/components/sections/Philosophy'
 import Pillars from '@/components/sections/Pillars'
 import Positioning from '@/components/sections/Positioning'
-import Process from '@/components/sections/Process'
-import Work from '@/components/sections/Work'
+import Process, { hasProcess } from '@/components/sections/Process'
+import Work, { hasWork } from '@/components/sections/Work'
+
+/**
+ * The sections on the light ground, in page order — and the only thing this
+ * list is for is deciding which of them is `paper` and which is `alt`.
+ *
+ * `Hero`, `Philosophy`, `Numbers` and `Contact` are deliberately absent. The
+ * first three bring their own ground and take no part in the alternation; the
+ * last one is the anchor the alternation is measured from. See below.
+ */
+const LIGHT_SECTIONS = [
+  'positioning',
+  'pillars',
+  'process',
+  'work',
+  'press',
+  'people',
+] as const
+
+type LightSection = (typeof LIGHT_SECTIONS)[number]
+
+/**
+ * Assigns `paper` / `alt` down the page, counting only the sections that will
+ * actually render.
+ *
+ * ── WHY THIS IS NOT A LIST OF HARDCODED TONES ─────────────────────────────
+ * Six of these sections hide themselves when the dataset has nothing for them,
+ * and a tone written into the section is a tone chosen for a page that may not
+ * exist. Measured against the dataset as it stands — `Numbers` and `Forbes`
+ * empty, everything else rendering — the hardcoded tones produced two merged
+ * pairs, not one: `Pillars` and `Process` both `paper`, and `Work` and `People`
+ * both `alt` with the two empty sections that used to separate them gone. Since
+ * alternating tone is the ONLY thing separating one section from the next (see
+ * `Section`), each pair read as a single band twice the height. The alternation
+ * has to be computed against what renders, which is why it lives here and not in
+ * nine separate files.
+ *
+ * ── IT IS COUNTED UPWARDS, FROM `Contact` ─────────────────────────────────
+ * The page does not end at `Contact`: the footer follows, it is `bg-paper-alt`,
+ * and it is not ours to re-tone. So `Contact` is always `paper` — the one fixed
+ * term — and the alternation is counted up from it. Everything above falls out
+ * of that: the section before `Contact` is `alt`, the one before that `paper`,
+ * and so on up the page.
+ *
+ * Counting down from the top instead would make the first section the fixed
+ * term and leave `Contact` wherever the parity landed — which is `alt` against
+ * an `alt` footer half the time, by exactly the mechanism this function exists
+ * to remove. The footer's `border-t border-line` is no help there: `--color-line`
+ * is 1.44:1 on the dark theme's ground, a hairline and nothing more.
+ *
+ * ── WHAT IT DOES NOT FIX: THE HERO BOUNDARY ───────────────────────────────
+ * With one fixed anchor at the bottom and a section count that moves, the top
+ * boundary is where the parity has to land, and `Hero` is `bg-paper` in two of
+ * its three variants. So `Positioning` can come out `paper` directly below a
+ * `paper` hero. Three things have to coincide for it to show: `Philosophy` —
+ * the dark band, which normally sits between them — is empty, the hero is not
+ * the image-overlay variant, and the parity lands that way. It cannot be solved
+ * from here: a second fixed anchor and a variable count cannot both hold, and
+ * forcing it would need an extra tone change somewhere in the middle, which is
+ * the problem and not the fix. If that boundary ever needs marking it wants a
+ * rule or the hero's own closing edge, not a tone.
+ *
+ * A section that will not render still gets a tone — it simply never reads it,
+ * because it returns null before `Section`. What matters is that it does not
+ * advance the alternation, so the sections either side of a hidden one land on
+ * opposite tones rather than matching.
+ */
+function alternateUpFrom(
+  contact: LightTone,
+  renders: Record<LightSection, boolean>,
+): Record<LightSection, LightTone> {
+  const tones = {} as Record<LightSection, LightTone>
+  let next: LightTone = contact === 'paper' ? 'alt' : 'paper'
+
+  for (let i = LIGHT_SECTIONS.length - 1; i >= 0; i--) {
+    const section = LIGHT_SECTIONS[i]
+    tones[section] = next
+    if (renders[section]) next = next === 'alt' ? 'paper' : 'alt'
+  }
+
+  return tones
+}
 
 /**
  * A fragment, not a wrapper element: every section is full-bleed and brings its
  * own background, and the layout already provides the <main> around them.
  *
- * The order alternates paper / alt all the way down, which is the only thing
- * separating one section from the next. Six of these hide themselves when the
- * dataset has nothing for them (`Philosophy`, `Process`, `Work`, `Numbers`,
- * `Forbes`, `People`), and when one does its neighbours end up on the same tone
- * and read as a single tall band. That is the right trade — a stripe of empty
- * paper is worse — but it is why the tones are worth re-checking once the
- * dataset is filled in.
- *
- * `People` is last before the contact form on purpose: the page ends on the
- * person you would be writing to. It is `alt` against `Contact`'s paper, which
- * holds as long as `Forbes` is empty — once a press quote exists the two alt
- * bands meet, and that is the pair to look at first.
- *
- * `Pillars` and `Process` are both paper and adjacent, which is the one place
- * the alternation does not hold: what we do, then how we do it, reading as one
- * passage. If they need separating, it is a rule or a heading between them —
- * not a tone, which would make `Process` the odd band on the page.
- *
+ * ── THE ORDER ─────────────────────────────────────────────────────────────
  * `Philosophy` comes second, straight off the back of the hero: the phrase is
  * what the claim means, so it is read while the claim is still in the room,
  * before the page starts explaining what the company does. It and `Numbers` are
  * the two dark bands and they are deliberately far apart — one near the top as a
  * full stop on the opening, one further down under the work. They are separate
- * sections, so either can be empty without taking the other with it.
+ * sections, so either can be empty without taking the other with it, and neither
+ * is in the alternation: the interrupting band is not a position in a sequence.
+ *
+ * `People` is last before the contact form on purpose: the page ends on the
+ * person you would be writing to.
+ *
+ * ── THE TONES ─────────────────────────────────────────────────────────────
+ * Assigned here rather than per section, over the sections that actually render
+ * — see `alternateUpFrom`, which is where the reasoning is. Nothing below picks
+ * its own light tone any more, and nothing below should: a section cannot know
+ * what its neighbours did, and on this page the neighbours are the content.
+ *
+ * `Pillars` and `Process` used to be `paper` and `paper` on purpose — what we
+ * do, then how we do it, reading as one passage. That is gone, and deliberately:
+ * it was one of the two merged pairs on the page and indistinguishable from the
+ * other, which was an accident. There is no way to tell a shared band that was
+ * meant from one that was not by looking at it, so the page could not keep the
+ * first without also keeping the second. If the pairing is wanted back it has to
+ * be said in a way the alternation can see — a flag on the section that joins it
+ * to the one above — not by leaving two tones equal and hoping.
  */
-export default function Home() {
+export default async function Home() {
+  // Asked before the sections render, because a section's tone depends on which
+  // of its neighbours are in the page at all. Each of these reads the same
+  // query its section does, so this costs no extra requests — Next memoises
+  // identical `fetch`es within a render pass.
+  const [process, work, press, people] = await Promise.all([
+    hasProcess(),
+    hasWork(),
+    hasPress(),
+    hasTeam(),
+  ])
+
+  const tone = alternateUpFrom('paper', {
+    positioning: true, // no empty state — see `Positioning`
+    pillars: true, // the three pillar names are hardcoded, so it always renders
+    process,
+    work,
+    press,
+    people,
+  })
+
   return (
     <>
       <Hero />
       <Philosophy />
-      <Positioning />
-      <Pillars />
-      <Process />
-      <Work />
+      <Positioning tone={tone.positioning} />
+      <Pillars tone={tone.pillars} />
+      <Process tone={tone.process} />
+      <Work tone={tone.work} />
       <Numbers />
-      <Forbes />
-      <People />
-      <Contact />
+      <Forbes tone={tone.press} />
+      <People tone={tone.people} />
+      <Contact tone="paper" />
     </>
   )
 }

@@ -2,7 +2,7 @@ import Image from 'next/image'
 import { getLocale, getTranslations } from 'next-intl/server'
 
 import Reveal from '@/components/Reveal'
-import Section from '@/components/Section'
+import Section, { type LightTone } from '@/components/Section'
 import { imageSource, urlFor } from '@/sanity/lib/image'
 import { pickLocaleOrNull, type Locale } from '@/sanity/lib/locale'
 import { getSiteSettings } from '@/sanity/lib/queries'
@@ -21,7 +21,7 @@ import { getSiteSettings } from '@/sanity/lib/queries'
  * because `Section` needs it, and because a stable fragment is useful to link
  * to from outside.
  */
-export default async function Positioning() {
+export default async function Positioning({ tone }: { tone: LightTone }) {
   const [t, requestedLocale, settings] = await Promise.all([
     getTranslations('Positioning'),
     getLocale(),
@@ -36,7 +36,7 @@ export default async function Positioning() {
   const illustration = aboutImageUrl(settings?.aboutImage)
 
   return (
-    <Section id="posicionamiento" tone="alt">
+    <Section id="posicionamiento" tone={tone}>
       <Reveal>
         {/* Left-aligned to the content grid, not offset into the right-hand
             columns. The offset was asymmetry with nothing on the other side of

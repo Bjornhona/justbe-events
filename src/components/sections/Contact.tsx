@@ -2,7 +2,7 @@ import { getTranslations } from 'next-intl/server'
 
 import ContactForm from '@/components/ContactForm'
 import Reveal from '@/components/Reveal'
-import Section from '@/components/Section'
+import Section, { type LightTone } from '@/components/Section'
 import { client } from '@/sanity/lib/client'
 import {
   siteSettingsQuery,
@@ -21,7 +21,7 @@ const LINK_CLASS =
  * who already knows what they want to say. Neither is the fallback for the
  * other, which is why both are always on screen.
  */
-export default async function Contact() {
+export default async function Contact({ tone }: { tone: LightTone }) {
   const [t, settings] = await Promise.all([
     getTranslations('Contact'),
     // Matches Footer and Pillars: plain `client.fetch` with `revalidate`,
@@ -41,7 +41,7 @@ export default async function Contact() {
   const phone = settings?.showPhonePublicly ? settings.phone : null
 
   return (
-    <Section id="section-contact" tone="paper">
+    <Section id="section-contact" tone={tone}>
       <Reveal>
         <h2 className="font-display text-h2 text-ink max-w-[16ch] font-light text-balance">
           {t('heading')}

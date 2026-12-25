@@ -2,7 +2,7 @@ import Image from 'next/image'
 import { getLocale } from 'next-intl/server'
 
 import Reveal from '@/components/Reveal'
-import Section from '@/components/Section'
+import Section, { type LightTone } from '@/components/Section'
 import { client } from '@/sanity/lib/client'
 import { imageSource, urlFor } from '@/sanity/lib/image'
 import { pickLocale, type Locale } from '@/sanity/lib/locale'
@@ -26,24 +26,21 @@ const MAX_CARDS = 4
  * and a card that looks clickable and is not is worse than one that never
  * suggested it — hence no hover lift and no modal either.
  */
-export default async function Work() {
+export default async function Work({ tone }: { tone: LightTone }) {
   const [requestedLocale, projects] = await Promise.all([
     getLocale(),
-    client.fetch<FeaturedProjectsQueryResult>(
-      featuredProjectsQuery,
-      {},
-      { next: { revalidate: 300 } },
-    ),
+    featuredProjects(),
   ])
 
   const locale: Locale = requestedLocale === 'en' ? 'en' : 'es'
 
-  // The dataset is empty today. An empty band of `paper-alt` with nothing in it
-  // reads as a broken page, so the section removes itself instead.
+  // An empty band with nothing in it reads as a broken page, so the section
+  // removes itself instead. `hasWork` is the same decision, asked earlier by
+  // `page.tsx` so it can leave this section out of the alternation — see below.
   if (projects.length === 0) return null
 
   return (
-    <Section id="section-projects" tone="alt">
+    <Section id="section-projects" tone={tone}>
       {/* TWO EQUAL COLUMNS on desktop, one below md.
           This was a 12-column grid with cards alternating 7 and 5 spans, and
           the asymmetry was the point — until the cards grew photographs. A
@@ -175,6 +172,36 @@ export default async function Work() {
       </Reveal>
     </Section>
   )
+}
+
+/**
+ * The featured projects, as both this component and `hasWork` read them. One
+ * function so the query and its cache window are written once; calling it twice
+ * in a render pass costs one request, because Next memoises identical `fetch`es
+ * — the same assumption `getSiteSettings` is built on.
+ */
+function featuredProjects(): Promise<FeaturedProjectsQueryResult> {
+  return client.fetch<FeaturedProjectsQueryResult>(
+    featuredProjectsQuery,
+    {},
+    { next: { revalidate: 300 } },
+  )
+}
+
+/**
+ * Whether this section will render anything — asked by `page.tsx` BEFORE the
+ * component runs, because the tone it hands down depends on which sections are
+ * in the page at all. The component keeps its own `return null` rather than
+ * trusting the answer: this predicate exists to let the page count the bands,
+ * not to decide for the section.
+ *
+ * It has to stay the same question the component asks. Both read
+ * `featuredProjects()` and both ask only about length, which is the whole rule
+ * — if the empty state ever grows a condition, it grows here and the component
+ * reads it from here.
+ */
+export async function hasWork(): Promise<boolean> {
+  return (await featuredProjects()).length > 0
 }
 
 /** A card's photograph at the desktop ceiling: half the `max-w-6xl` content

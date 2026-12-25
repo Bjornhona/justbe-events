@@ -2,7 +2,7 @@ import Image from 'next/image'
 import { getLocale } from 'next-intl/server'
 
 import Reveal from '@/components/Reveal'
-import Section from '@/components/Section'
+import Section, { type LightTone } from '@/components/Section'
 import { client } from '@/sanity/lib/client'
 import { imageSource, urlFor } from '@/sanity/lib/image'
 import { pickLocale, type Locale } from '@/sanity/lib/locale'
@@ -33,13 +33,8 @@ import { teamQuery, type TeamMember, type TeamQueryResult } from '@/sanity/lib/q
  * the result at all — see that query, and `TeamMember`, which has no field for
  * the flag to be read from.
  */
-export default async function People() {
-  const [requestedLocale, members] = await Promise.all([
-    getLocale(),
-    // Matches `Pillars`: plain `client.fetch` with `revalidate`, because
-    // `sanityFetch` needs <SanityLive /> mounted in the layout and it is not.
-    client.fetch<TeamQueryResult>(teamQuery, {}, { next: { revalidate: 300 } }),
-  ])
+export default async function People({ tone }: { tone: LightTone }) {
+  const [requestedLocale, members] = await Promise.all([getLocale(), team()])
 
   // Narrowed rather than cast — see `Pillars`.
   const locale: Locale = requestedLocale === 'en' ? 'en' : 'es'
@@ -49,7 +44,7 @@ export default async function People() {
   if (members.length === 0) return null
 
   return (
-    <Section id="equipo" tone="alt">
+    <Section id="equipo" tone={tone}>
       {members.length === 1 ? (
         <Founder member={members[0]} locale={locale} />
       ) : (
@@ -57,6 +52,22 @@ export default async function People() {
       )}
     </Section>
   )
+}
+
+/**
+ * The consented team, as both this component and `hasTeam` read it. Matches
+ * `Pillars`: plain `client.fetch` with `revalidate`, because `sanityFetch`
+ * needs <SanityLive /> mounted in the layout and it is not. Called twice in a
+ * render pass, it is still one request — see `Work`.
+ */
+function team(): Promise<TeamQueryResult> {
+  return client.fetch<TeamQueryResult>(teamQuery, {}, { next: { revalidate: 300 } })
+}
+
+/** Whether this section will render anything — see `hasWork` for why `page.tsx`
+ *  has to know before the component runs. Same question the guard above asks. */
+export async function hasTeam(): Promise<boolean> {
+  return (await team()).length > 0
 }
 
 /** One person, introduced. */

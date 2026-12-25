@@ -217,20 +217,55 @@
  *
  * CONTRAST, MEASURED ON --color-paper (#0b2927):
  *   --color-ink        14.12:1
- *   --color-line        1.28:1  a hairline, and only ever a border
+ *   --color-line        1.44:1  a hairline, and only ever a border
  *   --color-ink-body   10.08:1
- *   --color-ink-muted   5.62:1  — 4.97:1 on paper-alt, still AA at 13px
+ *   --color-ink-muted   5.62:1  — 4.55:1 on paper-alt, see the token below
  *   --color-jb-500      6.06:1  links, accents, the brand dot
  */
 .dark {
   color-scheme: dark;
 
   --color-paper: #0b2927;
-  --color-paper-alt: #0e3330;
+
+  /* THE BAND STEP, AND WHY IT STOPS HERE. Alternating tone is the only thing
+   * separating one section from the next, so the paper/paper-alt step has to be
+   * legible as an edge in both themes. It was #0e3330, which is 4.3 points of
+   * L* off the ground — against 3.8 on the light theme, so on paper it looked
+   * like parity and on screen it was not: the step sits at the bottom of the
+   * ramp where equal L* buys far less visible separation. Lifted to 7.2, which
+   * reads as the light theme's edge does.
+   *
+   * It stops at #113a36 rather than going further, and the limit is set by the
+   * type on the band, not by taste. Measured on this value:
+   *
+   *   --color-ink-muted  4.55:1  meta and labels — AA, with 0.05 to spare
+   *   --color-jb-500     4.90:1  links, which resolve to jb-500 on this theme
+   *   --color-ink-body   8.06:1
+   *   --color-ink       11.38:1
+   *
+   * One more step to #123c38 takes ink-muted to 4.42:1 and fails AA for normal
+   * text — on `Work`'s city/year meta and `People`'s roles, which are exactly
+   * the small grey type that lands on an alt band. Going lighter means lifting
+   * `--color-ink-muted` in the same commit, not on its own. */
+  --color-paper-alt: #113a36;
   --color-ink: #f2f5f4;
   --color-ink-body: #c7d2d0;
   --color-ink-muted: #8da09d;
-  --color-line: #1b3b38;
+
+  /* FOLLOWS THE BAND. This was #1b3b38, picked against the old paper-alt; with
+   * the band lifted it landed 0.8 points of L* off it and the rules drawn ON an
+   * alt band disappeared — the footer's divider and every form field's border,
+   * both of which sit on paper-alt here. Lifted to keep the relationship the
+   * light theme has, where the hairline is 8.3 off paper and 4.6 off alt:
+   *
+   *   vs --color-paper      11.7  L*
+   *   vs --color-paper-alt   4.5  L*
+   *
+   * Firmer on paper than the light theme's 8.3, which is the direction to err
+   * in — a hairline that is slightly present on the ground is a hairline, and
+   * one that vanishes on the band is nothing. Still only ever a border: at
+   * 1.44:1 on the ground there is no size at which this is type. */
+  --color-line: #1e4440;
 
   /* THE INTERRUPTION INVERTS. `--color-ink-deep` is not "the dark colour", it
    * is the ground of the one band whose job is to interrupt the page — and a

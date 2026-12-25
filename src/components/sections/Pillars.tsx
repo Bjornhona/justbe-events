@@ -1,7 +1,7 @@
 import { getLocale, getTranslations } from 'next-intl/server'
 
 import Reveal from '@/components/Reveal'
-import Section from '@/components/Section'
+import Section, { type LightTone } from '@/components/Section'
 import { client } from '@/sanity/lib/client'
 import { pickLocale, type Locale } from '@/sanity/lib/locale'
 import {
@@ -42,7 +42,7 @@ const PILLARS = ['imagine', 'build', 'live'] as const satisfies readonly Pillar[
  * The DESCRIPTIONS and the service lists below them stay translated. Only the
  * three names are fixed.
  */
-export default async function Pillars() {
+export default async function Pillars({ tone }: { tone: LightTone }) {
   const [t, requestedLocale, services] = await Promise.all([
     getTranslations('Pillars'),
     getLocale(),
@@ -61,7 +61,7 @@ export default async function Pillars() {
   const locale: Locale = requestedLocale === 'en' ? 'en' : 'es'
 
   return (
-    <Section id="section-services" tone="paper">
+    <Section id="section-services" tone={tone}>
       {/* The grid is on `Reveal` so the three columns are its direct children
           and can be staggered individually — see `Reveal`. */}
       <Reveal stagger className="grid gap-16 md:grid-cols-3 md:gap-0">

@@ -43,11 +43,16 @@ Three prompts, after A1 and A2 from `theme-and-motion.md`. Everything here works
 ## M1 — The phrase that crosses the screen
 
 > A single oversized phrase sliding right to left, continuously, behind the content. One component,
-> used in three places, with a `variant` prop for how it sits against what is behind it.
+> used in two places, with a `variant` prop for how it sits against what is behind it.
 >
-> **Content.** A new `localeString` on `siteSettings` named `marqueePhrase`, title "Frase en
-> movimiento", description "La frase grande que cruza la pantalla. Vacía, no aparece." Spanish
-> value will be "Los sueños no tienen límites", English "We make it happen".
+> **Content.** Two `localeString` fields on `siteSettings`, because the two placements carry
+> different phrases — the same one twice reads as wallpaper. `marqueePhrase`, title "Frase en
+> movimiento 1", and `marqueePhraseAlt`, title "Frase en movimiento 2", both with description "Frase
+> grande que cruza la pantalla. Vacía, no aparece." Each placement renders nothing when its field is
+> empty.
+>
+> Long phrases are better here than short ones: a short phrase repeats too often across the track
+> and stops reading as language.
 >
 > **The component.** A track holding the phrase repeated enough times to fill twice the viewport
 > width, translated with `translate3d` on a linear loop of roughly 45 seconds, inside an
@@ -57,18 +62,18 @@ Three prompts, after A1 and A2 from `theme-and-motion.md`. Everything here works
 >
 > Type at `--text-display` scale or larger, uppercase, in Clash Display, tracking tightened.
 >
-> **Variant `page`** — behind the pillars section and again behind the process. Colour is
+> **Variant `page`** — behind the process section, carrying `marqueePhraseAlt`. Colour is
 > `--color-ink` at 7% alpha, so it tints correctly in both themes without a second token. No blend
 > mode: against a flat ground the alpha is predictable and a blend is not.
 >
-> **Variant `media`** — in the hero, when there is an image. This is the one that interacts with the
-> photograph. Layer order, bottom to top: **image → phrase → scrim → headline**. The phrase sits in
-> `--color-paper` with `mix-blend-mode: soft-light`, so it lifts where the photograph is light and
+> **Variant `media`** — in the hero, when there is an image, carrying `marqueePhrase`. This is the
+> one that interacts with the photograph. Layer order, bottom to top: **image → phrase → scrim → headline**. The phrase is
+> pinned white in both themes (not `--color-paper`, which turns dark in `.dark`), with `mix-blend-mode: soft-light`, so it lifts where the photograph is light and
 > almost vanishes where it is dark, and the existing scrim then dims the whole thing beneath the
 > headline. That ordering is what keeps the headline readable without having to tune the phrase: the
 > scrim is already doing the work.
 >
-> Where `mix-blend-mode` is unsupported, fall back to `--color-paper` at 10% alpha. Do not use
+> Where `mix-blend-mode` is unsupported, fall back to white at 10% alpha. Do not use
 > `difference` or `exclusion` — on a photograph the result is unpredictable and can land on the
 > headline's colour.
 >
@@ -81,7 +86,8 @@ Three prompts, after A1 and A2 from `theme-and-motion.md`. Everything here works
 > - The loop has no visible seam
 > - In the hero, the headline's contrast is unchanged from today, measured, with the phrase behind it
 > - Static under Reduce Motion, at a deliberate offset
-> - Empty `marqueePhrase` renders nothing anywhere
+> - In the hero, the phrase is subtle but visibly there, in both themes
+> - Either field left empty renders nothing in its own placement
 > - Both themes, 1440 and 375
 > - No layout thrash: the animation touches `transform` only
 
@@ -116,11 +122,12 @@ Three prompts, after A1 and A2 from `theme-and-motion.md`. Everything here works
 
 | Field | Value |
 | --- | --- |
-| Frase en movimiento (ES) | Los sueños no tienen límites |
-| Frase en movimiento (EN) | We make it happen |
-| Franja de marca (ES) | No importa lo que imagines. Nosotros encontramos el cómo. |
-| Franja de marca (EN) | Whatever you imagine, we'll find the how. |
+| Frase en movimiento 1 — hero (ES) | Una nueva energía. Infinitas posibilidades. |
+| Frase en movimiento 1 — hero (EN) | A new energy. Infinite possibilities. |
+| Frase en movimiento 2 — process (ES) | No importa lo que imagines. Nosotros encontramos el cómo. |
+| Frase en movimiento 2 — process (EN) | Whatever you imagine, we'll find the how. |
+| Franja de marca (ES) | Tú imaginas. Nosotros lo hacemos realidad. |
+| Franja de marca (EN) | You imagine it. We make it real. |
 
-**And a fourth service category**, since private celebrations are in: add `Celebraciones privadas` /
-`Private celebrations` under the Live pillar, and the copy for it is in *Textos de la web* under
-*Qué hacemos*.
+The hero headline and the dark band are existing Studio fields; their text is in *Textos de la web*.
+Don't repeat either line on a marquee.

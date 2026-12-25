@@ -59,6 +59,16 @@ const TONE_BG = {
   dark: 'bg-ink-deep',
 } as const
 
+/**
+ * The two tones that take part in the page's alternation, which is why they are
+ * named apart from `dark`: a section on the light ground does not choose its own
+ * tone any more, it is handed one by `page.tsx`, and only these two are ever
+ * handed out. `dark` is excluded on purpose — the interrupting band is a
+ * property of the section (see below), not a position in a sequence, so a
+ * section that is dark says so itself and is skipped by the alternation.
+ */
+export type LightTone = 'paper' | 'alt'
+
 export default function Section({
   id,
   tone = 'paper',

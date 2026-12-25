@@ -2,7 +2,7 @@ import Image from 'next/image'
 import { getLocale, getTranslations } from 'next-intl/server'
 
 import Reveal from '@/components/Reveal'
-import Section from '@/components/Section'
+import Section, { type LightTone } from '@/components/Section'
 import { client } from '@/sanity/lib/client'
 import { imageSource, urlFor } from '@/sanity/lib/image'
 import { pickLocale, pickLocaleOrNull, type Locale } from '@/sanity/lib/locale'
@@ -24,34 +24,25 @@ const PORTRAIT_RATIO = 5 / 4
  * quote with nobody's name on it is not much less so, and the portrait is
  * decoration. Only the quote carries the claim.
  */
-export default async function Forbes() {
-  const [t, requestedLocale, settings] = await Promise.all([
+export default async function Forbes({ tone }: { tone: LightTone }) {
+  const [t, requestedLocale, settings, quote] = await Promise.all([
     getTranslations('Forbes'),
     getLocale(),
-    // Matches Footer and Pillars: plain `client.fetch` with `revalidate`,
-    // because `sanityFetch` needs <SanityLive /> mounted in the layout and it
-    // is not.
-    client.fetch<SiteSettingsQueryResult>(
-      siteSettingsQuery,
-      {},
-      { next: { revalidate: 300 } },
-    ),
+    siteSettings(),
+    pressQuote(),
   ])
 
   const locale: Locale = requestedLocale === 'en' ? 'en' : 'es'
 
-  const press = settings?.press
-  // `pickLocaleOrNull`, not `pickLocale`: an untranslated quote falls back to
-  // Spanish, and only a quote that exists in neither language removes the band.
-  const quote = pickLocaleOrNull(press?.quote, locale)
-
   if (!quote) return null
+
+  const press = settings?.press
 
   const portrait = imageSource(press?.portrait)
   const sourceUrl = press?.sourceUrl?.trim()
 
   return (
-    <Section id="prensa" tone="alt">
+    <Section id="prensa" tone={tone}>
       <Reveal>
         {/* Portrait first in the DOM, which is also where it belongs on mobile
             — above the quote. `md:flex-row` then puts it alongside on desktop
@@ -118,4 +109,40 @@ export default async function Forbes() {
       </Reveal>
     </Section>
   )
+}
+
+/**
+ * The settings document. Matches Footer and Pillars: plain `client.fetch` with
+ * `revalidate`, because `sanityFetch` needs <SanityLive /> mounted in the
+ * layout and it is not.
+ */
+function siteSettings(): Promise<SiteSettingsQueryResult> {
+  return client.fetch<SiteSettingsQueryResult>(
+    siteSettingsQuery,
+    {},
+    { next: { revalidate: 300 } },
+  )
+}
+
+/**
+ * The quote, or null when there is none — the section's whole switch, written
+ * once because `page.tsx` has to ask it before the component runs and the two
+ * answers must not be able to disagree. See `hasWork`.
+ *
+ * `pickLocaleOrNull`, not `pickLocale`: an untranslated quote falls back to
+ * Spanish, and only a quote that exists in neither language removes the band.
+ */
+async function pressQuote(): Promise<string | null> {
+  const [requestedLocale, settings] = await Promise.all([
+    getLocale(),
+    siteSettings(),
+  ])
+
+  const locale: Locale = requestedLocale === 'en' ? 'en' : 'es'
+  return pickLocaleOrNull(settings?.press?.quote, locale)
+}
+
+/** Whether this section will render anything. */
+export async function hasPress(): Promise<boolean> {
+  return (await pressQuote()) !== null
 }

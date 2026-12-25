@@ -1,13 +1,13 @@
 import { getLocale } from 'next-intl/server'
 
 import Reveal from '@/components/Reveal'
-import Section from '@/components/Section'
+import Section, { type LightTone } from '@/components/Section'
 import {
   ProcessThread,
   StepNumber,
 } from '@/components/sections/ProcessThread'
 import { pickLocale, type Locale } from '@/sanity/lib/locale'
-import { getSiteSettings } from '@/sanity/lib/queries'
+import { getSiteSettings, type ProcessStep } from '@/sanity/lib/queries'
 
 /**
  * Server Component. How the work actually goes, in order.
@@ -34,22 +34,18 @@ import { getSiteSettings } from '@/sanity/lib/queries'
  * is the content. `Reveal` is the list so the rows stay its direct children
  * and stagger one after another — see `Reveal`.
  */
-export default async function Process() {
-  const [requestedLocale, settings] = await Promise.all([
-    getLocale(),
-    getSiteSettings(),
-  ])
+export default async function Process({ tone }: { tone: LightTone }) {
+  const [requestedLocale, steps] = await Promise.all([getLocale(), processSteps()])
 
   // Narrowed rather than cast — see `Pillars`.
   const locale: Locale = requestedLocale === 'en' ? 'en' : 'es'
-  const steps = settings?.process ?? []
 
   // No steps, no section — not an empty band of padding between the services
   // and the work. Same rule as `Work`, `Philosophy`, `Numbers` and `Forbes`.
   if (steps.length === 0) return null
 
   return (
-    <Section id="proceso" tone="paper">
+    <Section id="proceso" tone={tone}>
       {/* The thread runs behind the numbers and lights them as it passes. It is
           a Client Component and these rows are not: they are handed to it as
           children, so every translated title and body is still rendered here on
@@ -90,4 +86,22 @@ export default async function Process() {
       </ProcessThread>
     </Section>
   )
+}
+
+/**
+ * The steps, as both this component and `hasProcess` read them. `?? []` here
+ * rather than at each call site: a settings document that nobody has created
+ * yet is "no steps", which is the same answer as an empty array and should not
+ * be two shapes. Called twice in a render pass, it is still one request — see
+ * `Work`.
+ */
+async function processSteps(): Promise<ProcessStep[]> {
+  const settings = await getSiteSettings()
+  return settings?.process ?? []
+}
+
+/** Whether this section will render anything — see `hasWork` for why `page.tsx`
+ *  has to know before the component runs. Same question the guard above asks. */
+export async function hasProcess(): Promise<boolean> {
+  return (await processSteps()).length > 0
 }
