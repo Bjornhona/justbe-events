@@ -235,13 +235,38 @@ export default async function Hero() {
               likely to be re-tuned against a new photograph, and `from-70%` is
               legible where a 180-character arbitrary value is not. */}
 
-          {/* 1. THE FOOT, where the type is. ink-deep at 70% rising to nothing
-                 by 60% of the band. 70% is what carries `text-paper` over a
-                 bright frame; it reaches 60% rather than the full height so
-                 the middle of the photograph is still the photograph. */}
+          {/* 1. THE FOOT, where the type is. Three stops rather than two, and
+                 the middle one is the whole point of this layer.
+
+                 It was a straight 70% → 0% over the bottom 60% of the band, and
+                 that is a correct curve for the HEADLINE and a wrong one for
+                 everything under it. The stack is `justify-end`, so the lead
+                 and the CTA sit in the bottom ~10–40% of the band, and a linear
+                 ramp is already halfway gone there: at 30% of the height the
+                 old gradient resolved to 35%, which composites — with the 10%
+                 wash below — to 2.36:1 for `text-paper` over a white frame. The
+                 17px lead and the button label are the two things on the hero
+                 that cannot spend that, and 375px is where it shows, because
+                 the shorter the viewport the higher up the band that stack
+                 reaches as a fraction of it.
+
+                 So the curve is held open low rather than steepened everywhere:
+                 85% at the foot, still 65% at 38%, and only then falling away.
+                 Measured the same way — against a pure-white frame, with the
+                 wash composited on top:
+
+                   0%    9.59:1   the foot
+                   38%   5.31:1   the lead and the button sit between these two
+                   70%   0        transparent
+
+                 Pure white is the worst frame there is and 4.5:1 is the bar for
+                 the lead, so there is real margin on any photograph Barbara
+                 would actually choose. The reach moves 60% → 70% rather than to
+                 the full height, which keeps the original intent: the middle of
+                 the photograph is still the photograph. */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 -z-10 bg-linear-to-t from-ink-deep/70 from-0% to-transparent to-60% dark:from-jb-950/70"
+            className="pointer-events-none absolute inset-0 -z-10 bg-linear-to-t from-ink-deep/85 from-0% via-ink-deep/65 via-38% to-transparent to-70% dark:from-jb-950/85 dark:via-jb-950/65"
           />
 
           {/* 2. THE HEAD, where the header is. ink-deep at 45% falling to
@@ -343,30 +368,77 @@ export default async function Hero() {
           // comment above.
           showDot={state !== 'bands'}
           cta={
+            // ── THE ONE FILLED BUTTON ON THE PAGE ───────────────────────────
+            // It used to be a text link with a wiping underline, which is the
+            // right affordance for an inline link and the wrong one for the
+            // page's primary action: on the photograph it was a word in paper
+            // type among four other blocks of paper type, and the thing you
+            // were meant to press was the only thing with no edge.
+            //
+            // A FILLED surface rather than an outlined one, and exactly one of
+            // them — see `--color-on-brand` in `globals.css`. The underline
+            // wipe is gone with it: the hover state is now the surface, and a
+            // second moving part under a filled button reads as two controls.
+            //
+            // ── IT IS THE SAME BUTTON IN ALL THREE STATES AND BOTH THEMES ───
+            // The old link had to be coloured per ground — jb-700 on paper,
+            // paper over the photograph — because type IS the control when
+            // there is no surface. A filled button carries its own ground, so
+            // `bg-jb-500` / `text-on-brand` holds everywhere and neither value
+            // inverts. Only the focus ring still has to know where it is: it is
+            // drawn on the GROUND, outside the button, and that ground is paper
+            // in two states and a photograph in the third.
+            //
+            // `min-h-11` is 44px, the pointer-target floor, and it is a floor
+            // rather than the height: `text-body` plus `py-3` already measures
+            // 51px, so the only thing this catches is a translation or a type
+            // step that shrinks the label. `inline-flex` is what lets it apply
+            // at all — `min-height` on an inline box does nothing.
             <Link
               href={{ pathname: '/', hash: 'section-contact' }}
               className={[
-                'group relative inline-block rounded-xs focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-current',
-                // `text-jb-700` is the AA-safe link colour on paper and 2.75:1
-                // on ink-deep, which fails at every size — the exact inversion
-                // `Section` documents for dark bands. Over the photograph the
-                // CTA takes `text-paper` and the underline follows it, because
-                // the wipe is `bg-current`.
+                'bg-jb-500 text-on-brand text-body inline-flex min-h-11 items-center justify-center rounded-sm px-8 py-3 font-semibold tracking-wide',
+                // HOVER. One step up the ramp, not down: the type on it is
+                // near-black, so lightening the surface raises the contrast
+                // (6.88:1 → 8.01:1) where darkening would cut it. jb-400 is a
+                // value in both themes, so unlike `ContactForm`'s submit — which
+                // sits on jb-700 and therefore needs a `dark:hover:` — this is
+                // one rule for both.
+                'transition-[background-color] hover:bg-jb-400 motion-reduce:transition-none',
+                // FOCUS. 2px at a 2px offset, so the ring is separated from the
+                // fill by a strip of the ground rather than sitting on the
+                // brand colour, where a teal ring would be invisible.
                 //
-                // `dark:text-ink` on that branch, and only on that branch: the
-                // scrim under it does not invert, so the light colour has to be
-                // named twice. The paper branch needs nothing — jb-700 maps to
-                // the brand step under `.dark` and lands at 6.06:1.
-                overlay ? 'text-paper dark:text-ink' : 'text-jb-700',
+                // Note the transition above is `background-color` and NOT the
+                // `transition-colors` the rest of the site writes. In Tailwind
+                // v4 that shorthand includes `outline-color`, and the outline
+                // is `currentColor` until `:focus-visible` matches — so the
+                // ring did not appear, it faded in from the near-black label
+                // colour over 150ms. Measured mid-transition at #3d403f. A
+                // focus indicator has to be there the instant focus is, and
+                // the background is the only colour this button animates.
+                'focus-visible:outline-2 focus-visible:outline-offset-2',
+                // And the ring's colour is the one thing that still branches on
+                // the ground, for the reason the scrim comments give: over the
+                // photograph the ring has to be light, and the scrim does not
+                // invert, so the light colour is `paper` on the light theme and
+                // `ink` on the dark one — the same pair `tone="paper"` uses.
+                //
+                // ── NOT `outline-jb-700`, WHICH IS THE SITE'S FOCUS COLOUR ───
+                // Every other control writes that, and every other control is
+                // neutral. This one is filled with the brand step, and under
+                // `.dark` jb-700 maps ONTO jb-500 — so the ring came out the
+                // same teal as the button, separated from it by 2px of ground.
+                // It cleared 1.4.11 against that ground and still read as a
+                // decorative double border rather than as focus. The ink role
+                // has no such collision and is the stronger ring in both
+                // themes: ~13:1 on light paper, 14.12:1 on dark.
+                overlay
+                  ? 'focus-visible:outline-paper dark:focus-visible:outline-ink'
+                  : 'focus-visible:outline-ink',
               ].join(' ')}
             >
               {t('cta')}
-              {/* Wipes in from the left and out to the right, so the underline
-                  reads as one continuous stroke rather than a fade. */}
-              <span
-                aria-hidden="true"
-                className="absolute -bottom-1 left-0 h-px w-full origin-right scale-x-0 bg-current transition-transform duration-300 ease-out group-hover:origin-left group-hover:scale-x-100 group-focus-visible:origin-left group-focus-visible:scale-x-100 motion-reduce:transition-none"
-              />
             </Link>
           }
         />

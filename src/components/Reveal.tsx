@@ -88,9 +88,13 @@ const STAGGER = 0.09
  * `[data-line]` is the hero's split headline, whose moving parts are
  * grandchildren of the container rather than direct children — see
  * `sections/HeroText.tsx`. It is listed by its own attribute rather than
- * widening this to `[data-reveal] *`, which would also hit the CTA's underline
- * (`scale-x-0` until hover) and pin it open. Same reasoning as the
- * reduced-motion rule in `globals.css`, which carries the same selector list.
+ * widening this to `[data-reveal] *`, and the reason is a general one, not the
+ * one it used to be: this rule resets `transform`, and any descendant that
+ * holds a transform as its RESTING state — the CTA's underline used to be
+ * `scale-x-0` until hover, before it became a filled button — would be pinned
+ * open by a blanket reset. Enumerating the moving parts is what keeps that from
+ * being a trap for the next one. Same reasoning as the reduced-motion rule in
+ * `globals.css`, which carries the same selector list.
  */
 export function RevealFallback() {
   return (

@@ -34,6 +34,28 @@
   --color-jb-900: #104b49;
   --color-jb-950: #032e2c;
 
+  /* TYPE ON A FILLED BRAND SURFACE. The hero's CTA is the only filled button on
+   * the page, and `bg-jb-500` is a value rather than a role — it is the brand
+   * step and it is the same #0fb5ae in both themes (see the `.dark` block, which
+   * remaps jb-700 and jb-600 onto it and leaves the 500 alone). So the type on
+   * it cannot be `text-ink`: that is page ink, it inverts with the theme, and on
+   * the dark theme it would put #f2f5f4 on a mid-teal at 2.0:1.
+   *
+   * This is therefore DELIBERATELY NOT OVERRIDDEN IN `.dark`. One value, both
+   * themes — which is only correct because the ground it sits on is also one
+   * value in both themes. A near-black rather than pure #000 so it carries the
+   * same warmth the ink neutrals do at this darkness.
+   *
+   * CONTRAST, against the two grounds this ever lands on:
+   *   --color-jb-500   6.88:1  the resting button
+   *   --color-jb-400   8.01:1  hover, in both themes — jb-400 does not invert
+   *
+   * Both clear AA for normal text with room to spare, so the button does not
+   * depend on its 17px size. Not available to anything else: there is no other
+   * filled brand surface, and if one is ever added it has to be `jb-500` for
+   * these figures to hold. */
+  --color-on-brand: #171a19;
+
   /* THE BRONZE ACCENT — one warm note against the teal, and ONE PLACE ONLY:
    * the filled portion of the process thread. See `ProcessThread`.
    *
@@ -338,10 +360,13 @@ html {
    *
    * `[data-line]` is the hero's split headline. Its moving parts are a level
    * deeper than the container's direct children — h1 > mask > line — so they
-   * need their own selector. NOT `[data-reveal] *`: that would also catch the
-   * CTA's underline, which is `scale-x-0` until hover, and pin it open. The
-   * selector list here and in `RevealFallback`'s <noscript> are the same two
-   * cases and have to stay in step. */
+   * need their own selector. NOT `[data-reveal] *`: this rule clears
+   * `transform`, so a blanket descendant reset would also clear it from any
+   * descendant whose resting state IS a transform. The CTA's underline was that
+   * case (`scale-x-0` until hover) until it became a filled button; the rule
+   * stays narrow so the next one is not a bug. The selector list here and in
+   * `RevealFallback`'s <noscript> are the same two cases and have to stay in
+   * step. */
   [data-reveal],
   [data-reveal] > *,
   [data-line] {
