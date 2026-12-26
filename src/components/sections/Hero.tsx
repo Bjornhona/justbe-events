@@ -396,6 +396,10 @@ export default async function Hero() {
             // at all — `min-height` on an inline box does nothing.
             <Link
               href={{ pathname: '/', hash: 'section-contact' }}
+              // The page's primary action, and the one place the trailing dot
+              // meets the static one it came from — they are the same teal at
+              // the same moment, which is the point rather than a collision.
+              data-cursor=""
               className={[
                 'bg-jb-500 text-on-brand text-body inline-flex min-h-11 items-center justify-center rounded-sm px-8 py-3 font-semibold tracking-wide',
                 // HOVER. One step up the ramp, not down: the type on it is

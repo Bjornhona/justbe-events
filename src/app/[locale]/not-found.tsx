@@ -26,6 +26,7 @@ export default async function NotFound() {
       <p className="text-ink-body text-balance">{t('body')}</p>
       <Link
         href="/"
+        data-cursor=""
         className="mt-2 rounded-xs text-sm font-medium text-jb-700 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-jb-700"
       >
         {t('back')}

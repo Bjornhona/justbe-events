@@ -7,6 +7,7 @@ import { clashDisplay, satoshi } from "@/app/fonts";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import SmoothScroll from "@/components/SmoothScroll";
+import CursorDot from "@/components/CursorDot";
 import { THEME_SCRIPT, resolveTheme, themeClass } from "@/lib/theme";
 import { getSiteSettings } from "@/sanity/lib/queries";
 import "../globals.css";
@@ -83,6 +84,11 @@ export default async function LocaleLayout({
               because that one is also above `/studio`, which scrolls itself.
               See `SmoothScroll`. */}
           <SmoothScroll />
+          {/* Renders nothing on the server, nothing on a touch screen and
+              nothing under Reduce Motion. Mounted beside `SmoothScroll` and
+              for the same reason — `app/layout.tsx` is also above `/studio`.
+              See `CursorDot`. */}
+          <CursorDot />
           <Header />
           {/* The header is `position: fixed`, so it does not reserve space.
               A page whose first section is not a full-bleed hero needs to

@@ -51,6 +51,10 @@ export function LocaleSwitcher() {
                 locale={locale}
                 lang={locale}
                 hrefLang={locale}
+                // The ACTIVE locale beside it is a <span>, not a link, and
+                // deliberately gets no `data-cursor`: the dot grows over the
+                // language you can switch to, not the one you are in.
+                data-cursor=""
                 className="rounded-xs opacity-60 transition-opacity hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-current"
               >
                 {label}

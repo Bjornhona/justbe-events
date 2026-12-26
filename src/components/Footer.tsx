@@ -80,6 +80,7 @@ export default async function Footer() {
                 hash: "#main"
               }}
               aria-label={t('backToTop')}
+              data-cursor=""
               className="mb-6 inline-block rounded-xs transition-opacity hover:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-jb-700"
             >
               <Logo variant="mark" className="w-10" />
@@ -90,7 +91,11 @@ export default async function Footer() {
             <ul className="mt-4 flex flex-col gap-2 text-sm">
               {settings?.email && (
                 <li>
-                  <a href={`mailto:${settings.email}`} className={LINK_CLASS}>
+                  <a
+                    href={`mailto:${settings.email}`}
+                    data-cursor=""
+                    className={LINK_CLASS}
+                  >
                     {settings.email}
                   </a>
                 </li>
@@ -99,6 +104,7 @@ export default async function Footer() {
                 <li>
                   <a
                     href={`tel:${phone.replace(/\s+/g, '')}`}
+                    data-cursor=""
                     className={LINK_CLASS}
                   >
                     {phone}
@@ -111,6 +117,7 @@ export default async function Footer() {
                     href={settings.whatsapp}
                     target="_blank"
                     rel="noopener noreferrer"
+                    data-cursor=""
                     className={LINK_CLASS}
                   >
                     {t('whatsappLabel')}
@@ -128,7 +135,7 @@ export default async function Footer() {
               <ul className="flex flex-col gap-2 text-sm">
                 {LEGAL_LINKS.map((link) => (
                   <li key={link.href}>
-                    <Link href={link.href} className={LINK_CLASS}>
+                    <Link href={link.href} data-cursor="" className={LINK_CLASS}>
                       {t(link.key)}
                     </Link>
                   </li>
@@ -153,6 +160,7 @@ export default async function Footer() {
               href="https://asaeriksson.com"
               target="_blank"
               rel="noopener noreferrer"
+              data-cursor=""
               className={LINK_CLASS}
             >
               {t('creditName')}

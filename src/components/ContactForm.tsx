@@ -260,6 +260,7 @@ export default function ContactForm() {
             setStatus('idle')
             setFormError(null)
           }}
+          data-cursor=""
           className="text-small text-jb-700 mt-6 rounded-xs font-semibold tracking-wide underline underline-offset-4 hover:no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-jb-700"
         >
           {t('successAgain')}
@@ -582,6 +583,7 @@ export default function ContactForm() {
                 link: (chunks) => (
                   <Link
                     href="/privacy"
+                    data-cursor=""
                     className="text-jb-700 rounded-xs font-medium underline underline-offset-4 hover:no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-jb-700"
                   >
                     {chunks}
@@ -639,6 +641,7 @@ export default function ContactForm() {
               mail: (chunks) => (
                 <a
                   href={`mailto:${CONTACT_EMAIL}`}
+                  data-cursor=""
                   className="rounded-xs font-medium underline underline-offset-4 hover:no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700 dark:focus-visible:outline-red-400"
                 >
                   {chunks}
@@ -653,6 +656,15 @@ export default function ContactForm() {
         <button
           type="submit"
           disabled={pending}
+          // DROPPED WHILE THE SUBMIT IS IN FLIGHT, because the attribute means
+          // "this can be pressed" and for those few hundred milliseconds it
+          // cannot. The button already says so twice over — `disabled`,
+          // `cursor-not-allowed` and the 60% opacity below — and a trailing dot
+          // that swells over it anyway would be the one thing on screen still
+          // offering a click. Same rule that keeps `data-cursor` off Work's
+          // project cards: the growth is a promise, so it only goes where the
+          // promise is good.
+          data-cursor={pending ? undefined : ''}
           // The one place in the codebase that uses jb-700 as a SURFACE rather
           // than as the link colour, which matters because `.dark` maps jb-700
           // onto the brand step: this button is #0b7470 on the light theme and

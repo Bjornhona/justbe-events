@@ -95,6 +95,7 @@ export function MobileMenu({ children }: { children: ReactNode }) {
         aria-label={t('openMenu')}
         aria-expanded={open}
         aria-controls="mobile-menu"
+        data-cursor=""
         className="-mr-2 flex h-11 w-11 items-center justify-center rounded-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
       >
         <span aria-hidden="true" className="flex w-6 flex-col gap-1.5">
@@ -140,6 +141,7 @@ export function MobileMenu({ children }: { children: ReactNode }) {
               type="button"
               onClick={close}
               aria-label={t('closeMenu')}
+              data-cursor=""
               className="-mr-2 flex h-11 w-11 items-center justify-center rounded-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-jb-700"
             >
               <span aria-hidden="true" className="relative block h-6 w-6">

@@ -74,7 +74,11 @@ export default async function Contact({ tone }: { tone: LightTone }) {
             <ul className="text-body text-ink-body mt-4 flex flex-col gap-2">
               {settings?.email && (
                 <li>
-                  <a href={`mailto:${settings.email}`} className={LINK_CLASS}>
+                  <a
+                    href={`mailto:${settings.email}`}
+                    data-cursor=""
+                    className={LINK_CLASS}
+                  >
                     {settings.email}
                   </a>
                 </li>
@@ -86,6 +90,7 @@ export default async function Contact({ tone }: { tone: LightTone }) {
                     href={settings.whatsapp}
                     target="_blank"
                     rel="noopener noreferrer"
+                    data-cursor=""
                     className={LINK_CLASS}
                   >
                     {t('whatsappLabel')}
@@ -99,6 +104,7 @@ export default async function Contact({ tone }: { tone: LightTone }) {
                       with in the Studio, so strip them from the href only. */}
                   <a
                     href={`tel:${phone.replace(/\s+/g, '')}`}
+                    data-cursor=""
                     className={LINK_CLASS}
                   >
                     {phone}

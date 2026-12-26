@@ -165,6 +165,10 @@ function buildComponents(locale: Locale): PortableTextComponents {
         return (
           <a
             href={href}
+            // Covers every link in Studio-authored prose — the legal pages'
+            // body copy — so the dot does not simply stop working on the one
+            // part of the site Barbara writes.
+            data-cursor=""
             className={LINK_CLASS}
             {...(kind === 'external'
               ? { target: '_blank', rel: 'noopener noreferrer' }

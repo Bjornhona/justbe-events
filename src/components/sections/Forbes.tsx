@@ -98,6 +98,7 @@ export default async function Forbes({ tone }: { tone: LightTone }) {
                   href={sourceUrl}
                   target="_blank"
                   rel="noopener noreferrer"
+                  data-cursor=""
                   className="text-jb-700 text-small rounded-xs underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
                 >
                   {t('readArticle')}

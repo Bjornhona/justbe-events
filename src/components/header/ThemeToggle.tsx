@@ -85,6 +85,7 @@ export function ThemeToggle({ defaultTheme }: { defaultTheme: Theme }) {
       onClick={toggle}
       aria-label={t('theme')}
       aria-pressed={isDark}
+      data-cursor=""
       // `text-sm` is inherited; the padding is what gets the hit area past 24px
       // without the icon growing larger than the type beside it. The colour is
       // `currentColor`, so the header's own ink/paper inversion over the hero

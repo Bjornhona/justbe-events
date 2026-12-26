@@ -94,6 +94,9 @@ export default async function Header() {
       <Link
         href={{pathname: "/", hash: "#main"}}
         aria-label={t('home')}
+        // The trailing dot grows over this. `data-cursor` marks every
+        // pressable thing on the site and nothing else — see `CursorDot`.
+        data-cursor=""
         className="rounded-xs text-lg font-semibold tracking-tight focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-current"
       >
         {/* The link keeps its own aria-label, which is the logo's accessible
@@ -122,6 +125,7 @@ export default async function Header() {
               <li key={link.key}>
                 <Link
                   href={link.href}
+                  data-cursor=""
                   className="rounded-xs transition-opacity hover:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-current"
                 >
                   {link.label}
@@ -144,6 +148,10 @@ export default async function Header() {
               <li key={link.key}>
                 <Link
                   href={link.href}
+                  // Tagged even though the overlay only exists below `lg`: a
+                  // narrow desktop WINDOW is still a mouse, and `(hover: none)`
+                  // is what actually decides whether there is a dot at all.
+                  data-cursor=""
                   className="rounded-xs text-3xl font-semibold tracking-tight focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-jb-700"
                 >
                   {link.label}
