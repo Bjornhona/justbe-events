@@ -64,7 +64,14 @@ export function MobileMenu({ children }: { children: ReactNode }) {
       }
     }
 
-    // Stop the page behind the overlay from scrolling.
+    // Stop the page behind the overlay from scrolling. On <body> rather than
+    // <html>: the root's own `overflow` is `visible`, so the UA propagates the
+    // body's to the viewport instead — and leaving the root alone is what keeps
+    // the scrollbar's width in the layout, so the page behind does not shift
+    // sideways as the overlay opens.
+    //
+    // This covers the gesture; `data-lenis-prevent` on the overlay covers Lenis.
+    // See the attribute below — the two are a pair, and neither is sufficient.
     const previousOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
     document.addEventListener('keydown', onKeyDown)
@@ -102,6 +109,20 @@ export function MobileMenu({ children }: { children: ReactNode }) {
           role="dialog"
           aria-modal="true"
           aria-label={t('mobile')}
+          // LENIS DOES NOT SEE `overflow: hidden`. It reads wheel events itself
+          // and writes the scroll position programmatically, and a programmatic
+          // scroll is allowed on an `overflow: hidden` viewport — so without
+          // this the page behind the open overlay still moves under a trackpad
+          // or a mouse. (A touch swipe does not: `syncTouch` is off, so touch
+          // scrolling is the browser's and the overflow lock catches it. The
+          // overlay has to hold both.)
+          //
+          // The attribute is Lenis's own opt-out: a gesture whose event path
+          // contains it is handed back to the browser untouched, where the lock
+          // above is waiting for it. Preferred over `lenis.stop()` because it
+          // needs no reference to the instance — `SmoothScroll` owns that, and
+          // it is mounted in the layout, several levels away from here.
+          data-lenis-prevent
           // Any click that lands on a link bubbles to here and closes the
           // overlay — including the locale switcher links.
           onClick={(event) => {

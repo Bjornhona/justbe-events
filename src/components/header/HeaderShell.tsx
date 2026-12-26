@@ -58,13 +58,15 @@ export function HeaderShell({
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
+  const solid = scrolled || !overHero
+
   return (
     <header
       className={[
         'fixed inset-x-0 top-0 z-50 h-18',
         'transition-colors duration-300 ease-out motion-reduce:transition-none',
-        scrolled || !overHero
-          ? 'bg-paper/95 text-ink border-b border-line backdrop-blur-sm'
+        solid
+          ? 'text-ink border-b border-line'
           : // Transparent, over the hero. The ink/paper choice is the hero's
             // state, not a preference: over `bare` and `bands` this strip is
             // paper, so the wordmark stays `text-ink`; over `overlay` it is a
@@ -81,11 +83,41 @@ export function HeaderShell({
             // over a ground that holds still is `paper` on the light theme and
             // `ink` on the dark one. `Hero` carries the full explanation.
             overImage
-            ? 'bg-transparent text-paper border-b border-transparent dark:text-ink'
-            : 'bg-transparent text-ink border-b border-transparent',
+            ? 'text-paper border-b border-transparent dark:text-ink'
+            : 'text-ink border-b border-transparent',
       ].join(' ')}
     >
-      <div className="mx-auto flex h-full max-w-6xl items-center justify-between gap-6 px-4 sm:px-6">
+      {/* THE GROUND, AND THE REASON IT IS NOT ON THE <header> ITSELF.
+       *
+       * `backdrop-filter` makes an element the containing block for its
+       * `position: fixed` descendants — the same clause that `transform` and
+       * `filter` fall under. With the blur on the header, the mobile menu's
+       * `fixed inset-0` overlay resolved against this 4.5rem strip instead of
+       * the viewport: the links rendered over the page (it overflows) with a
+       * paper ground only as tall as the header. It worked at the top of the
+       * home page for one reason — that is the single state where no blur is
+       * applied — and was broken on every scrolled page and on every route
+       * without a hero, where the solid state is the resting state.
+       *
+       * So the painted layer is a child and the header carries no
+       * containing-block property. Only the background and the blur moved; the
+       * border stays above, because a border is not one of those properties and
+       * belongs with the text colour it fades in alongside.
+       *
+       * `aria-hidden` and `absolute inset-0`: it is a surface, with nothing in
+       * it to read and no box of its own to contribute. The content below is
+       * `relative` so it paints over this rather than under it — the blur makes
+       * this a stacking context, so DOM order alone would not be enough. */}
+      <div
+        aria-hidden="true"
+        className={[
+          'absolute inset-0',
+          'transition-colors duration-300 ease-out motion-reduce:transition-none',
+          solid ? 'bg-paper/95 backdrop-blur-sm' : 'bg-transparent',
+        ].join(' ')}
+      />
+
+      <div className="relative mx-auto flex h-full max-w-6xl items-center justify-between gap-6 px-4 sm:px-6">
         {children}
       </div>
     </header>
