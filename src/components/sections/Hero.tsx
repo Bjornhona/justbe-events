@@ -396,10 +396,12 @@ export default async function Hero() {
             // at all — `min-height` on an inline box does nothing.
             <Link
               href={{ pathname: '/', hash: 'section-contact' }}
-              // The page's primary action, and the one place the trailing dot
-              // meets the static one it came from — they are the same teal at
-              // the same moment, which is the point rather than a collision.
-              data-cursor=""
+              // The page's primary action. `"brand"` rather than `""` because
+              // this button is FILLED with jb-500: the cursor ring's default
+              // teal would be invisible on it, so it switches to the same
+              // `--color-on-brand` near-black the label already uses. See
+              // `CursorDot`.
+              data-cursor="brand"
               className={[
                 'bg-jb-500 text-on-brand text-body inline-flex min-h-11 items-center justify-center rounded-sm px-8 py-3 font-semibold tracking-wide',
                 // HOVER. One step up the ramp, not down: the type on it is

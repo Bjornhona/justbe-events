@@ -296,6 +296,14 @@ export default function ContactForm() {
             disabled={pending}
             aria-invalid={errors.firstName ? true : undefined}
             aria-describedby={errors.firstName ? errorId('firstName') : undefined}
+            // Hides both cursor layers — the native I-beam is the only cursor
+            // that belongs over an input, because it shows the caret. Every
+            // field in this form carries it, INCLUDING the `<select>`: a select
+            // is pressable rather than typed into, so by the strict rule it
+            // would take a ring, but it sits in the middle of a grid of
+            // identical boxes and being the one that behaves differently reads
+            // as a bug rather than as a distinction. See `CursorDot`.
+            data-cursor="text"
             className={inputClass(Boolean(errors.firstName))}
           />
         </Field>
@@ -320,6 +328,7 @@ export default function ContactForm() {
             disabled={pending}
             aria-invalid={errors.lastName ? true : undefined}
             aria-describedby={errors.lastName ? errorId('lastName') : undefined}
+            data-cursor="text"
             className={inputClass(Boolean(errors.lastName))}
           />
         </Field>
@@ -346,6 +355,7 @@ export default function ContactForm() {
             disabled={pending}
             aria-invalid={errors.email ? true : undefined}
             aria-describedby={errors.email ? errorId('email') : undefined}
+            data-cursor="text"
             className={inputClass(Boolean(errors.email))}
           />
         </Field>
@@ -369,6 +379,7 @@ export default function ContactForm() {
             disabled={pending}
             aria-invalid={errors.phone ? true : undefined}
             aria-describedby={errors.phone ? errorId('phone') : undefined}
+            data-cursor="text"
             className={inputClass(Boolean(errors.phone))}
           />
         </Field>
@@ -392,6 +403,7 @@ export default function ContactForm() {
             disabled={pending}
             aria-invalid={errors.companyName ? true : undefined}
             aria-describedby={errors.companyName ? errorId('companyName') : undefined}
+            data-cursor="text"
             className={inputClass(Boolean(errors.companyName))}
           />
         </Field>
@@ -414,6 +426,7 @@ export default function ContactForm() {
             aria-describedby={
               errors.eventType ? errorId('eventType') : undefined
             }
+            data-cursor="text"
             className={inputClass(Boolean(errors.eventType))}
           >
             {/* The empty option is the default and stays selectable, because
@@ -448,6 +461,7 @@ export default function ContactForm() {
             disabled={pending}
             aria-invalid={errors.eventDate ? true : undefined}
             aria-describedby={errors.eventDate ? errorId('eventDate') : undefined}
+            data-cursor="text"
             className={inputClass(Boolean(errors.eventDate))}
           />
         </Field>
@@ -475,6 +489,7 @@ export default function ContactForm() {
             aria-describedby={
               errors.attendees ? errorId('attendees') : undefined
             }
+            data-cursor="text"
             className={inputClass(Boolean(errors.attendees))}
           />
         </Field>
@@ -498,6 +513,7 @@ export default function ContactForm() {
             disabled={pending}
             aria-invalid={errors.cityOfEvent ? true : undefined}
             aria-describedby={errors.cityOfEvent ? errorId('cityOfEvent') : undefined}
+            data-cursor="text"
             className={inputClass(Boolean(errors.cityOfEvent))}
           />
         </Field>
@@ -522,6 +538,7 @@ export default function ContactForm() {
               disabled={pending}
               aria-invalid={errors.message ? true : undefined}
               aria-describedby={errors.message ? errorId('message') : undefined}
+              data-cursor="text"
               className={`${inputClass(Boolean(errors.message))} resize-y`}
             />
           </Field>
@@ -571,6 +588,12 @@ export default function ContactForm() {
             disabled={pending}
             aria-invalid={errors.consent ? true : undefined}
             aria-describedby={`${fieldId('consent-hint')}${errors.consent ? ` ${errorId('consent')}` : ''}`}
+            // `""` and not `"text"` like the fields above: a checkbox is a
+            // thing you PRESS, not a thing you type into, so it gets the ring
+            // rather than hiding it. It is also the smallest target on the
+            // form at 16px, which is where a 44px ring drawn around it is worth
+            // the most. See `CursorDot`.
+            data-cursor=""
             className="accent-jb-600 mt-1 h-4 w-4 shrink-0 rounded-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-jb-700"
           />
 
@@ -660,11 +683,18 @@ export default function ContactForm() {
           // "this can be pressed" and for those few hundred milliseconds it
           // cannot. The button already says so twice over — `disabled`,
           // `cursor-not-allowed` and the 60% opacity below — and a trailing dot
-          // that swells over it anyway would be the one thing on screen still
-          // offering a click. Same rule that keeps `data-cursor` off Work's
-          // project cards: the growth is a promise, so it only goes where the
-          // promise is good.
-          data-cursor={pending ? undefined : ''}
+          // that opened a ring around it anyway would be the one thing on
+          // screen still offering a click. Same rule that keeps `data-cursor`
+          // off Work's project cards: the ring is a promise, so it only goes
+          // where the promise is good.
+          //
+          // `"brand"` because this button is a filled teal SURFACE (jb-700,
+          // which `.dark` maps onto jb-500), so a teal ring on it would be
+          // invisible and the ring switches to `--color-on-brand`. That is
+          // deliberately NOT the button's own `text-paper` label colour: the
+          // ring is drawn on the fill, not type that has to clear AA against
+          // it. See `CursorDot`.
+          data-cursor={pending ? undefined : 'brand'}
           // The one place in the codebase that uses jb-700 as a SURFACE rather
           // than as the link colour, which matters because `.dark` maps jb-700
           // onto the brand step: this button is #0b7470 on the light theme and
