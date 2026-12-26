@@ -14,9 +14,11 @@ import {
  * Client Component. The theme switch, beside ES / EN in the header.
  *
  * ── AN ICON, NOT WORDS ────────────────────────────────────────────────────
- * The header is already tight in two languages — "Servicios · Proyectos ·
- * Contacto · ES / EN" — and a fifth label would be the one that pushes the row
- * into the mobile breakpoint early. The icon is `size-4`, the cap height of the
+ * The header is tight in two languages — five section names and ES / EN, which
+ * is what put the desktop row at `lg` rather than `md` (see `Header`) — and a
+ * word here would be the seventh label on that line, pushing the switch to the
+ * hamburger later than 1024 for the sake of one control that reads perfectly
+ * well as a glyph. The icon is `size-4`, the cap height of the
  * `text-sm` beside it, and it sits in the same `gap-8` rhythm as everything else
  * in the row rather than being tucked against the switcher.
  *

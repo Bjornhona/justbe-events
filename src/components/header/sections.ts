@@ -1,33 +1,49 @@
 /**
- * The sections of the single-page site, in page order.
+ * The sections of the single-page site that the menu points at, in page order.
  *
  * `id` is the fragment and stays Spanish in both languages: a fragment is not a
  * route, it never appears in hreflang, and localising it would mean the same
  * section had two identities to keep in sync. Only the visible label is
- * translated — `key` is the lookup in the `Nav` namespace.
+ * translated — `key` is the lookup in the `Sections` namespace.
  *
  * The section elements themselves must carry these ids, and `globals.css` gives
  * every `section[id]` a `scroll-margin-top` so the fixed header does not sit on
  * top of the heading when an anchor is followed.
  *
- * ── THE LABELS TRACK THE SECTION TITLES, WITH ONE EXCEPTION ────────────────
- * `Nav.services` and `Nav.projects` are the same strings as `Sections.services`
- * and `Sections.projects` — the menu names the section you land on, so a visitor
- * reads "Qué hacemos" in the header and finds "Qué hacemos" on the band. Change
- * one and change the other.
+ * ── THE MENU READS THE SECTIONS' OWN TITLES ────────────────────────────────
+ * `key` names a string in `Sections`, which is the same string the band itself
+ * renders through `Section`'s `heading`. The menu therefore cannot drift from
+ * the page: a visitor reads "Cómo trabajamos" in the header and lands on a band
+ * titled "Cómo trabajamos", and renaming a section renames its link.
  *
- * They are NOT one key read twice, because the third one disagrees on purpose:
- * the menu says "Contacto" and the section says "Cuéntanos tu evento". A menu
- * label has to be a short noun in a row of other short nouns; a section title is
- * allowed to be a sentence. So they stay two namespaces that happen to agree
- * twice, rather than a shared key with an override — which would have made the
- * one real difference look like the special case it is not.
+ * There used to be a parallel `Nav.services` / `Nav.projects` / `Nav.contact`,
+ * on the argument that a menu label is a short noun and a section title is
+ * allowed to be a sentence. That argument died when `Contact.heading` —
+ * "Cuéntanos tu evento" — moved into the body of the section and `Sections.
+ * contact` became the plain "Contacto": all five titles are now short nouns
+ * already, so the second catalogue was five strings that had to agree with five
+ * other strings and no longer differed from any of them. Those three `Nav` keys
+ * are deleted. If a label ever does need to differ from its title, it needs a
+ * key of its own and a comment saying which one is the exception — not a second
+ * copy of all five.
  *
- * Only three of the six content sections are in the menu. `posicionamiento`,
- * `proceso` and `equipo` carry titles and ids but are not nav targets.
+ * ── WHICH SECTIONS ARE NOT HERE ────────────────────────────────────────────
+ * `Hero`, `Philosophy`, `Numbers`, `Forbes` and `People` carry no menu entry.
+ * The first is the top of the page, the middle three are bands without titles
+ * or without a name worth navigating to, and `People` is deliberately not a
+ * target: "Quiénes somos" titles `Positioning`, not the founder's portrait —
+ * see the note in `Positioning`.
+ *
+ * ── TWO OF THE FIVE ARE CONDITIONAL ────────────────────────────────────────
+ * `proceso` and `section-projects` remove themselves when the dataset is empty,
+ * and a menu entry pointing at a section that is not in the page is a link that
+ * scrolls nowhere. `Header` filters this list against what will actually
+ * render; the predicates it asks are the sections' own. See `Header`.
  */
 export const SECTIONS = [
+  { id: 'posicionamiento', key: 'about' },
   { id: 'section-services', key: 'services' },
+  { id: 'proceso', key: 'process' },
   { id: 'section-projects', key: 'projects' },
   { id: 'section-contact', key: 'contact' },
 ] as const

@@ -85,7 +85,9 @@ export function MobileMenu({ children }: { children: ReactNode }) {
   const t = useTranslations('Nav')
 
   return (
-    <div className="md:hidden">
+    // `lg`, not `md`: the paired half of the desktop row's `hidden lg:flex`.
+    // See `Header`, which carries the measurement that chose it.
+    <div className="lg:hidden">
       <button
         ref={triggerRef}
         type="button"

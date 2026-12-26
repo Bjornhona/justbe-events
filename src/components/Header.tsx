@@ -2,13 +2,15 @@ import { getTranslations } from 'next-intl/server'
 import Logo from '@/components/Logo'
 import { Link } from '@/i18n/routing'
 import { heroState } from '@/lib/hero'
+import { hasProcess } from '@/components/sections/Process'
+import { hasWork } from '@/components/sections/Work'
 import { resolveTheme } from '@/lib/theme'
 import { getSiteSettings } from '@/sanity/lib/queries'
 import { HeaderShell } from './header/HeaderShell'
 import { LocaleSwitcher } from './header/LocaleSwitcher'
 import { MobileMenu } from './header/MobileMenu'
 import { ThemeToggle } from './header/ThemeToggle'
-import { SECTIONS } from './header/sections'
+import { SECTIONS, type SectionKey } from './header/sections'
 
 /**
  * Server Component. The four client islands underneath it are the scroll
@@ -20,9 +22,19 @@ import { SECTIONS } from './header/sections'
  * change to this file only.
  */
 export default async function Header() {
-  const [t, settings] = await Promise.all([
+  const [t, tSections, settings, process, work] = await Promise.all([
     getTranslations('Nav'),
+    // The menu's labels. Not a `Nav` copy of them — see `header/sections.ts`.
+    getTranslations('Sections'),
     getSiteSettings(),
+    // Both are free on the home page: each is the same deduped query its own
+    // section issues, so this adds no round trip there. On the legal routes —
+    // which share this layout and this header — `hasWork` is one extra request,
+    // and it is the price of the links being honest everywhere. The menu points
+    // home from those pages, so whether a section exists is just as much a
+    // question there as it is here.
+    hasProcess(),
+    hasWork(),
   ])
 
   // Whether the home page's hero is the full-bleed `overlay` — in which case
@@ -41,15 +53,41 @@ export default async function Header() {
   // no-flash script and then by the toggle itself. See `lib/theme.ts`.
   const defaultTheme = resolveTheme(settings?.defaultTheme)
 
+  /**
+   * Which of the five sections will be in the page at all.
+   *
+   * Written out in full rather than as a list of the conditional ones, so the
+   * three that always render say so and the claim can be checked against the
+   * section: `Positioning` has a catalogue fallback and no empty state,
+   * `Pillars`' three names are hardcoded, and `Contact` is a form. The two that
+   * move are asked with the sections' own predicates — the same question each
+   * component asks itself before returning null, which is what stops the menu
+   * and the page disagreeing about what exists. `page.tsx` asks the same two,
+   * for the band alternation.
+   *
+   * A link to a section that did not render would scroll nowhere: the fragment
+   * has no element, so the browser stays put and the menu closes on a visitor
+   * who pressed something and got nothing.
+   */
+  const present: Record<SectionKey, boolean> = {
+    about: true,
+    services: true,
+    process,
+    projects: work,
+    contact: true,
+  }
+
   // `{pathname: '/', hash}` rather than a bare `#services`: the header also
   // renders on the legal pages, where those sections do not exist and a bare
   // fragment would be a link that visibly does nothing. This form scrolls when
   // already home, and navigates home first when it isn't.
-  const links = SECTIONS.map((section) => ({
-    key: section.id,
-    href: { pathname: '/', hash: section.id } as const,
-    label: t(section.key),
-  }))
+  const links = SECTIONS.filter((section) => present[section.key]).map(
+    (section) => ({
+      key: section.id,
+      href: { pathname: '/', hash: section.id } as const,
+      label: tSections(section.key),
+    }),
+  )
 
   return (
     <HeaderShell overImage={overImage}>
@@ -63,8 +101,21 @@ export default async function Header() {
         <Logo className="w-28 sm:w-32" />
       </Link>
 
-      {/* Desktop */}
-      <div className="hidden items-center gap-8 md:flex">
+      {/* Desktop.
+          `lg` (1024px) and not `md` (768px), and the breakpoint is a
+          measurement rather than a preference. Measured in the browser, in the
+          production build, with the real faces loaded: the Spanish row — the
+          128px wordmark, the 24px gap, and a 680px group holding five labels,
+          ES / EN and the theme icon — wants 832px. `md` gives it 720px (768
+          less the 24px side padding, twice), so the row wrapped onto two lines.
+          It first fits at an 880px viewport; `lg` is the first step past that
+          and leaves 144px spare. English wants 754px and is never the
+          constraint — Spanish sets this breakpoint, as it sets the type.
+          A wrapped header is worse than the menu at this width, so the two
+          links that pushed it over take the whole row into the hamburger
+          instead. The `lg:hidden` on `MobileMenu` below is the other half of
+          this pair and has to move with it. */}
+      <div className="hidden items-center gap-8 lg:flex">
         <nav aria-label={t('primary')}>
           <ul className="flex items-center gap-8 text-sm font-medium">
             {links.map((link) => (
