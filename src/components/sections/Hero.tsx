@@ -2,7 +2,7 @@ import Image from 'next/image'
 import { getLocale, getTranslations } from 'next-intl/server'
 import type { ReactNode } from 'react'
 
-import { Link } from '@/i18n/routing'
+import Button from '@/components/Button'
 import HeroMedia from '@/components/sections/HeroMedia'
 import HeroText from '@/components/sections/HeroText'
 import { heroState } from '@/lib/hero'
@@ -368,84 +368,29 @@ export default async function Hero() {
           // comment above.
           showDot={state !== 'bands'}
           cta={
-            // ── THE ONE FILLED BUTTON ON THE PAGE ───────────────────────────
+            // ── THE ONE FILLED BUTTON ON THE PAGE, AND NOW A SHARED ONE ─────
             // It used to be a text link with a wiping underline, which is the
             // right affordance for an inline link and the wrong one for the
             // page's primary action: on the photograph it was a word in paper
             // type among four other blocks of paper type, and the thing you
             // were meant to press was the only thing with no edge.
             //
-            // A FILLED surface rather than an outlined one, and exactly one of
-            // them — see `--color-on-brand` in `globals.css`. The underline
-            // wipe is gone with it: the hover state is now the surface, and a
-            // second moving part under a filled button reads as two controls.
+            // The surface, the type, the hover sweep, the press and the focus
+            // ring all live in `components/Button.tsx` now — this and the
+            // contact form's submit are the same component, so the two can no
+            // longer drift. `Button` has no `'use client'`, which is what lets
+            // this stay an async Server Component.
             //
-            // ── IT IS THE SAME BUTTON IN ALL THREE STATES AND BOTH THEMES ───
-            // The old link had to be coloured per ground — jb-700 on paper,
-            // paper over the photograph — because type IS the control when
-            // there is no surface. A filled button carries its own ground, so
-            // `bg-jb-500` / `text-on-brand` holds everywhere and neither value
-            // inverts. Only the focus ring still has to know where it is: it is
-            // drawn on the GROUND, outside the button, and that ground is paper
-            // in two states and a photograph in the third.
-            //
-            // `min-h-11` is 44px, the pointer-target floor, and it is a floor
-            // rather than the height: `text-body` plus `py-3` already measures
-            // 51px, so the only thing this catches is a translation or a type
-            // step that shrinks the label. `inline-flex` is what lets it apply
-            // at all — `min-height` on an inline box does nothing.
-            <Link
+            // `onImage` is the only thing the hero still has to say, and it
+            // says it about the GROUND rather than the button: the focus ring
+            // is drawn outside the fill, and in this one state that ground is a
+            // photograph rather than paper. See `Button`.
+            <Button
               href={{ pathname: '/', hash: 'section-contact' }}
-              // The page's primary action. `"brand"` rather than `""` because
-              // this button is FILLED with jb-500: the cursor ring's default
-              // teal would be invisible on it, so it switches to the same
-              // `--color-on-brand` near-black the label already uses. See
-              // `CursorDot`.
-              data-cursor="brand"
-              className={[
-                'bg-jb-500 text-on-brand text-body inline-flex min-h-11 items-center justify-center rounded-sm px-8 py-3 font-semibold tracking-wide',
-                // HOVER. One step up the ramp, not down: the type on it is
-                // near-black, so lightening the surface raises the contrast
-                // (6.88:1 → 8.01:1) where darkening would cut it. jb-400 is a
-                // value in both themes, so unlike `ContactForm`'s submit — which
-                // sits on jb-700 and therefore needs a `dark:hover:` — this is
-                // one rule for both.
-                'transition-[background-color] hover:bg-jb-400 motion-reduce:transition-none',
-                // FOCUS. 2px at a 2px offset, so the ring is separated from the
-                // fill by a strip of the ground rather than sitting on the
-                // brand colour, where a teal ring would be invisible.
-                //
-                // Note the transition above is `background-color` and NOT the
-                // `transition-colors` the rest of the site writes. In Tailwind
-                // v4 that shorthand includes `outline-color`, and the outline
-                // is `currentColor` until `:focus-visible` matches — so the
-                // ring did not appear, it faded in from the near-black label
-                // colour over 150ms. Measured mid-transition at #3d403f. A
-                // focus indicator has to be there the instant focus is, and
-                // the background is the only colour this button animates.
-                'focus-visible:outline-2 focus-visible:outline-offset-2',
-                // And the ring's colour is the one thing that still branches on
-                // the ground, for the reason the scrim comments give: over the
-                // photograph the ring has to be light, and the scrim does not
-                // invert, so the light colour is `paper` on the light theme and
-                // `ink` on the dark one — the same pair `tone="paper"` uses.
-                //
-                // ── NOT `outline-jb-700`, WHICH IS THE SITE'S FOCUS COLOUR ───
-                // Every other control writes that, and every other control is
-                // neutral. This one is filled with the brand step, and under
-                // `.dark` jb-700 maps ONTO jb-500 — so the ring came out the
-                // same teal as the button, separated from it by 2px of ground.
-                // It cleared 1.4.11 against that ground and still read as a
-                // decorative double border rather than as focus. The ink role
-                // has no such collision and is the stronger ring in both
-                // themes: ~13:1 on light paper, 14.12:1 on dark.
-                overlay
-                  ? 'focus-visible:outline-paper dark:focus-visible:outline-ink'
-                  : 'focus-visible:outline-ink',
-              ].join(' ')}
+              onImage={overlay}
             >
               {t('cta')}
-            </Link>
+            </Button>
           }
         />
       </div>

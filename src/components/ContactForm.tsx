@@ -4,6 +4,7 @@ import { useId, useRef, useState, type FormEvent } from 'react'
 import { useTranslations } from 'next-intl'
 
 import { Link } from '@/i18n/routing'
+import Button from '@/components/Button'
 import {
   EMPTY_CONTACT,
   EVENT_TYPES,
@@ -676,43 +677,24 @@ export default function ContactForm() {
       )}
 
       <div className="mt-8 flex items-center gap-4">
-        <button
-          type="submit"
-          disabled={pending}
-          // DROPPED WHILE THE SUBMIT IS IN FLIGHT, because the attribute means
-          // "this can be pressed" and for those few hundred milliseconds it
-          // cannot. The button already says so twice over — `disabled`,
-          // `cursor-not-allowed` and the 60% opacity below — and a trailing dot
-          // that opened a ring around it anyway would be the one thing on
-          // screen still offering a click. Same rule that keeps `data-cursor`
-          // off Work's project cards: the ring is a promise, so it only goes
-          // where the promise is good.
-          //
-          // `"brand"` because this button is a filled teal SURFACE (jb-700,
-          // which `.dark` maps onto jb-500), so a teal ring on it would be
-          // invisible and the ring switches to `--color-on-brand`. That is
-          // deliberately NOT the button's own `text-paper` label colour: the
-          // ring is drawn on the fill, not type that has to clear AA against
-          // it. See `CursorDot`.
-          data-cursor={pending ? undefined : 'brand'}
-          // The one place in the codebase that uses jb-700 as a SURFACE rather
-          // than as the link colour, which matters because `.dark` maps jb-700
-          // onto the brand step: this button is #0b7470 on the light theme and
-          // #0fb5ae on the dark one.
-          //
-          // `text-paper` and not `text-white` — a literal white would be 2.3:1
-          // on the brand teal. paper inverts to the deep teal, so the label is
-          // 5.29:1 on the light theme and 6.06:1 on the dark one with nothing
-          // to switch.
-          //
-          // The hover is the exception the swap forces. Going a step DARKER is
-          // right under a dark base and wrong under a bright one: jb-800 behind
-          // a `text-paper` that has itself gone dark measures 2.04:1, so on the
-          // dark theme the hover goes lighter instead (jb-400, 7.07:1).
-          className="bg-jb-700 text-small text-paper rounded-sm px-8 py-3 font-semibold tracking-wide transition-colors hover:bg-jb-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-jb-700 disabled:cursor-not-allowed disabled:opacity-60 dark:hover:bg-jb-400"
-        >
+        {/* The same component as the hero's CTA — surface, type, hover sweep,
+            press, focus ring and the `data-cursor="brand"` the cursor reads all
+            live in `components/Button.tsx` now.
+
+            THE SENDING AND DISABLED STATES STAY HERE, because they are this
+            form's business and not the button's: `pending` is what swaps the
+            label and what `Button` turns into `disabled`. `Button` reads that
+            one prop and suppresses the animation at the source — it does not
+            render the band at all and drops the arrow's hover class — so
+            nothing moves while the submission is in flight.
+
+            The surface changed on the way: this button was jb-700 with a
+            `text-paper` label and a `dark:hover:` to survive `.dark` mapping
+            jb-700 onto the brand step. It is jb-500 with `text-on-brand` in
+            both themes now, measured at 6.88:1. See `Button`. */}
+        <Button type="submit" disabled={pending}>
           {pending ? t('submitting') : t('submit')}
-        </button>
+        </Button>
 
         {/* The disabled button already says "Enviando…", but a disabled control
             is skipped by some screen readers, so the state is mirrored into a

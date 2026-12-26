@@ -190,6 +190,38 @@
 
   --text-small: 0.8125rem;
   --text-small--line-height: 1.5;
+
+  /* THE BRAND BUTTON'S HOVER SWEEP — see `components/Button.tsx`.
+   *
+   * A band of lighter teal crossing the button once, left to right. Registered
+   * as a theme animation rather than written as an arbitrary value because it
+   * is named in two places that have to agree: the utility on the band element,
+   * and the reduced-motion rule further down this file.
+   *
+   * 600ms and LINEAR, and the timing function is the part that was wrong first.
+   * With `ease-out` the band covered most of its travel in the opening third:
+   * the bright core entered the button at ~40ms and had left the right-hand
+   * edge by ~200ms, so a 600ms animation read as a 200ms flick followed by
+   * 400ms of nothing. The band is the full width of the button, so its core is
+   * only ON the button for the middle part of the travel — easing that part
+   * unevenly is what shortens it. Linear spends the 600ms crossing.
+   *
+   * ONE PASS, NOT A TRANSITION. The band rests at `-100%` (off the left edge)
+   * and the animation is applied on hover, so it plays to the end and the band
+   * leaves on the right. A transition would reverse on unhover and slide the
+   * band back out the way it came, which reads as a pendulum rather than a
+   * sweep. Re-hovering replays it, because removing and re-adding the animation
+   * property restarts it. */
+  --animate-sweep: sweep 600ms linear;
+
+  @keyframes sweep {
+    from {
+      translate: -100% 0;
+    }
+    to {
+      translate: 100% 0;
+    }
+  }
 }
 
 /* Aliases onto the two self-hosted faces. The raw variables on the right are
@@ -396,5 +428,18 @@ html {
 
   [data-process-number] {
     color: var(--color-jb-600) !important;
+  }
+
+  /* The brand button's hover sweep, stopped at the source.
+   *
+   * `Button` already writes the band as `motion-safe:group-hover:animate-sweep`
+   * plus `motion-reduce:hidden`, so this changes nothing today. It is here
+   * because the animation is a NAMED, reusable utility: the moment
+   * `animate-sweep` is written somewhere that forgets the `motion-safe:` or the
+   * `motion-reduce:`, the preference would be ignored, and a rule keyed off the
+   * animation itself cannot be forgotten. Every other reduced-motion guarantee
+   * on this page works the same way — see the notes above. */
+  .animate-sweep {
+    animation: none !important;
   }
 }
