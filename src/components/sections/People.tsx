@@ -27,6 +27,19 @@ import { teamQuery, type TeamMember, type TeamQueryResult } from '@/sanity/lib/q
  * ragged out is the thing that makes a team section look unfinished, and a
  * one-line role is what the grid is for.
  *
+ * ── THE ONE CONTENT SECTION WITH NO `heading` ─────────────────────────────
+ * Every other band passes `Section` a title in the shared label style. This one
+ * does not, and "Quiénes somos" sits on `Positioning` instead — the band where
+ * the company answers that question about itself. Here the answer is a person,
+ * her name is already the heading, and a label above it would be announcing
+ * her. So the <h2> below stays an <h2>: it IS this section's title, not a
+ * sub-heading of one.
+ *
+ * That holds for the founder layout AND the grid. With two or more people a
+ * title would have something to label and may well be worth adding — it would
+ * be `Sections.about` moving down here, not a second copy of it, because two
+ * bands cannot both be "who we are".
+ *
  * ── CONSENT IS NOT CHECKED HERE ───────────────────────────────────────────
  * There is no `consentGranted` in this file, and there must not be. `teamQuery`
  * filters the documents, so anybody who has not agreed in writing is not in

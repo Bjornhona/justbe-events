@@ -20,10 +20,17 @@ import { getSiteSettings } from '@/sanity/lib/queries'
  * `id` is not in `SECTIONS` — this is not a nav target. It carries one anyway
  * because `Section` needs it, and because a stable fragment is useful to link
  * to from outside.
+ *
+ * ── "QUIÉNES SOMOS" TITLES THIS BAND, NOT `People` ─────────────────────────
+ * Both could take the name, and this one has it: the introduction is the
+ * company answering who it is, and `People` is one person answering for
+ * herself — her name is already the heading of that band, and a label above it
+ * would be announcing her. `Section` renders the title; see `SectionHeading`.
  */
 export default async function Positioning({ tone }: { tone: LightTone }) {
-  const [t, requestedLocale, settings] = await Promise.all([
+  const [t, tSections, requestedLocale, settings] = await Promise.all([
     getTranslations('Positioning'),
+    getTranslations('Sections'),
     getLocale(),
     getSiteSettings(),
   ])
@@ -36,7 +43,11 @@ export default async function Positioning({ tone }: { tone: LightTone }) {
   const illustration = aboutImageUrl(settings?.aboutImage)
 
   return (
-    <Section id="posicionamiento" tone={tone}>
+    <Section
+      id="posicionamiento"
+      tone={tone}
+      heading={tSections('about')}
+    >
       <Reveal>
         {/* Left-aligned to the content grid, not offset into the right-hand
             columns. The offset was asymmetry with nothing on the other side of

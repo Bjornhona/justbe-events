@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react'
 
+import Reveal from '@/components/Reveal'
+
 /**
  * Server Component. The wrapper every landing-page section uses, so the rhythm
  * of the page is set in one file rather than re-typed per section.
@@ -69,10 +71,66 @@ const TONE_BG = {
  */
 export type LightTone = 'paper' | 'alt'
 
+/**
+ * THE SECTION TITLE, AND WHY IT IS A PROP HERE RATHER THAN MARKUP THERE.
+ *
+ * Every content section on the page opens with the same label in the same place.
+ * "The same" is the requirement, not a coincidence, so it is rendered from one
+ * file — a title typed into six section components is six chances for one of
+ * them to drift a size, a colour or a margin, and nothing in the page would
+ * complain. This is the same argument the tone alternation makes in `page.tsx`:
+ * a property shared across sections does not belong inside any one of them.
+ *
+ * ── WHY A SMALL LABEL AND NOT DISPLAY TYPE ────────────────────────────────
+ * The sections' own content is already display type at `--text-h2` — the pillar
+ * names, the project titles, the founder's name — so a section title at that
+ * size would put two 72px lines in one band with nothing to choose between
+ * them. At `--text-h3` it would be a heading visibly smaller than its own
+ * children. So it is the page's existing label style instead: 13px Satoshi,
+ * semibold, tracked, uppercase, `ink-muted` — the same style `Forbes` sets its
+ * eyebrow in and `Contact` sets "O escríbenos" in. No new type style enters the
+ * system, and the display type stays the loudest thing on the band.
+ *
+ * `text-ink-muted` measures 5.93:1 on `paper` and 5.16:1 on `paper-alt` in the
+ * light theme, and 5.62:1 / 4.55:1 in the dark one — AA at 13px on all four
+ * grounds, with the alt band in the dark theme the tight one (see the token's
+ * own note in globals.css, which is why `--color-paper-alt` cannot be lifted
+ * further without lifting `--color-ink-muted` too).
+ *
+ * ── NOT FOR tone="dark" ───────────────────────────────────────────────────
+ * `ink-muted` is mixed for the page ground and is unusable on the interrupting
+ * band in BOTH themes — it inverts with the band and stays just as invisible,
+ * exactly as the note above says of `text-ink`. Neither dark section has a
+ * title and neither should: `Philosophy` is one phrase alone in the band and
+ * `Numbers` is four figures, and a label over either would be furniture on the
+ * one part of the page whose job is to have none. A dark section that ever
+ * does want one needs `text-paper/70` (7.79:1) and a reason.
+ *
+ * ── THE REVEAL IS ITS OWN ─────────────────────────────────────────────────
+ * Wrapped here rather than folded into the section's content reveal, because
+ * four of the six sections put a grid on `Reveal` and stagger its direct
+ * children — a title inside one of those would become a grid cell and a member
+ * of the stagger. The two reveals trigger within a few pixels of each other, so
+ * the title and the content still arrive as one movement.
+ *
+ * `mb-12` is on the container, not the <h2>: the gap belongs to the block, and
+ * a margin on the text would be free to collapse out through it.
+ */
+function SectionHeading({ children }: { children: ReactNode }) {
+  return (
+    <Reveal className="mb-12">
+      <h2 className="text-small text-ink-muted font-sans font-semibold tracking-widest uppercase">
+        {children}
+      </h2>
+    </Reveal>
+  )
+}
+
 export default function Section({
   id,
   tone = 'paper',
   padding = 'standard',
+  heading,
   className,
   children,
 }: {
@@ -80,6 +138,12 @@ export default function Section({
   tone?: keyof typeof TONE_BG
   /** `tall` is 1.5x the standard rhythm — the hero uses the same multiple. */
   padding?: 'standard' | 'tall'
+  /**
+   * The section's title. Every content section passes one and renders it
+   * nowhere else — see `SectionHeading` for the style, and for why the two dark
+   * sections pass none.
+   */
+  heading?: string
   className?: string
   children: ReactNode
 }) {
@@ -103,6 +167,7 @@ export default function Section({
             : 'py-[clamp(7rem,18vh,14rem)]',
         ].join(' ')}
       >
+        {heading && <SectionHeading>{heading}</SectionHeading>}
         {children}
       </div>
     </section>

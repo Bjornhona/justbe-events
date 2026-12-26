@@ -20,10 +20,18 @@ const LINK_CLASS =
  * easier for someone briefing an event, and an address is easier for someone
  * who already knows what they want to say. Neither is the fallback for the
  * other, which is why both are always on screen.
+ *
+ * ── THE HEADING MOVED, IT WAS NOT ADDED ───────────────────────────────────
+ * "Cuéntanos tu evento" was an <h2> at `--text-h2` in this file. It is now the
+ * `heading` every section passes to `Section`, in the label style they all
+ * share — so the string is the same string and the page has one title style
+ * rather than five labels and one display heading. The catalogue key moved with
+ * it: `Contact.heading` is gone and `Sections.contact` is where it lives.
  */
 export default async function Contact({ tone }: { tone: LightTone }) {
-  const [t, settings] = await Promise.all([
+  const [t, tSections, settings] = await Promise.all([
     getTranslations('Contact'),
+    getTranslations('Sections'),
     // Matches Footer and Pillars: plain `client.fetch` with `revalidate`,
     // because `sanityFetch` needs <SanityLive /> mounted in the layout and it
     // is not.
@@ -41,12 +49,13 @@ export default async function Contact({ tone }: { tone: LightTone }) {
   const phone = settings?.showPhonePublicly ? settings.phone : null
 
   return (
-    <Section id="section-contact" tone={tone}>
+    <Section id="section-contact" tone={tone} heading={tSections('contact')}>
       <Reveal>
-        <h2 className="font-display text-h2 text-ink max-w-[16ch] font-light text-balance">
+        <h2 className="font-display text-h2 text-jb-600 font-light">
           {t('heading')}
         </h2>
-
+        {/* No `mt-12` any more: the gap under the title is `SectionHeading`'s,
+            so leaving it here would have counted it twice. */}
         <div className="mt-12 grid gap-12 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] md:gap-16">
           <div>
             {/* Owns this column; the details beside it are deliberately not

@@ -1,4 +1,4 @@
-import { getLocale } from 'next-intl/server'
+import { getLocale, getTranslations } from 'next-intl/server'
 
 import Reveal from '@/components/Reveal'
 import Section, { type LightTone } from '@/components/Section'
@@ -26,16 +26,20 @@ import { getSiteSettings, type ProcessStep } from '@/sanity/lib/queries'
  * The number sits in its own track on desktop and above the title on mobile,
  * which is two positions for one element — the same shape as the hero's dot,
  * and solved the same way: one element, written once, placed by the grid. It
- * stays outside the <h2> so a screen reader announces "Escuchamos" and not
- * "zero one Escuchamos", and it is `aria-hidden` because the order it encodes
- * is already carried by the list itself.
+ * stays outside the step's heading so a screen reader announces "Escuchamos"
+ * and not "zero one Escuchamos", and it is `aria-hidden` because the order it
+ * encodes is already carried by the list itself.
  *
  * `<ol>`, not a stack of <article>s: these are ordered steps, and the ordering
  * is the content. `Reveal` is the list so the rows stay its direct children
  * and stagger one after another — see `Reveal`.
  */
 export default async function Process({ tone }: { tone: LightTone }) {
-  const [requestedLocale, steps] = await Promise.all([getLocale(), processSteps()])
+  const [tSections, requestedLocale, steps] = await Promise.all([
+    getTranslations('Sections'),
+    getLocale(),
+    processSteps(),
+  ])
 
   // Narrowed rather than cast — see `Pillars`.
   const locale: Locale = requestedLocale === 'en' ? 'en' : 'es'
@@ -45,7 +49,13 @@ export default async function Process({ tone }: { tone: LightTone }) {
   if (steps.length === 0) return null
 
   return (
-    <Section id="proceso" tone={tone}>
+    // The title is rendered by `Section`, which puts it ABOVE `ProcessThread`
+    // rather than inside it — and that is not only tidiness. The thread measures
+    // its track from its own wrapper (`offsetWithin`, in `ProcessThread`), so an
+    // element added inside that wrapper is an element the measurement has to
+    // step over. Outside it, the track still runs from the first number's centre
+    // to the last's and the title cannot move it.
+    <Section id="proceso" tone={tone} heading={tSections('process')}>
       {/* The thread runs behind the numbers and lights them as it passes. It is
           a Client Component and these rows are not: they are handed to it as
           children, so every translated title and body is still rendered here on
@@ -68,14 +78,16 @@ export default async function Process({ tone }: { tone: LightTone }) {
                   `Positioning` uses and lines up with the band above it rather
                   than with its own number. */}
               <div className="mt-4 md:col-span-8 md:col-start-3 md:mt-0">
-                {/* An <h2>, like the project titles in `Work` and the pillar
-                    names in `Pillars`: these are siblings in the page's outline,
-                    not sub-headings of the section before them. `text-h3`
+                {/* An <h3>, like the project titles in `Work` and the pillar
+                    names in `Pillars`: the section's own title is the <h2> now
+                    (see `Section`), and these nest under it. `text-h3`
                     visually, because the number is the display element in this
-                    row and two things at `--text-h2` would compete. */}
-                <h2 className="font-display text-h3 text-ink font-light text-balance">
+                    row and two things at `--text-h2` would compete — the size
+                    is unchanged by the demotion, since it never came from the
+                    tag. */}
+                <h3 className="font-display text-h3 text-ink font-light text-balance">
                   {pickLocale(step.title, locale)}
-                </h2>
+                </h3>
                 <p className="text-body text-ink-muted mt-3 max-w-prose text-pretty">
                   {pickLocale(step.body, locale)}
                 </p>

@@ -3,14 +3,21 @@
     "primary": "Main navigation",
     "mobile": "Main navigation (mobile)",
     "home": "B Events, back to top",
-    "services": "Services",
-    "projects": "Work",
+    "services": "What we do",
+    "projects": "Projects",
     "contact": "Contact",
     "openMenu": "Open the menu",
     "closeMenu": "Close the menu",
     "language": "Language",
     "theme": "Dark theme",
     "skipToContent": "Skip to content"
+  },
+  "Sections": {
+    "about": "Who we are",
+    "services": "What we do",
+    "process": "How we work",
+    "projects": "Projects",
+    "contact": "Contact"
   },
   "Hero": {
     "tagline": "No matter when, no matter where, <accent>just</accent> matters who and why",

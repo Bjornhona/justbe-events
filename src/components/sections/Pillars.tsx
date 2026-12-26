@@ -43,8 +43,9 @@ const PILLARS = ['imagine', 'build', 'live'] as const satisfies readonly Pillar[
  * three names are fixed.
  */
 export default async function Pillars({ tone }: { tone: LightTone }) {
-  const [t, requestedLocale, services] = await Promise.all([
+  const [t, tSections, requestedLocale, services] = await Promise.all([
     getTranslations('Pillars'),
+    getTranslations('Sections'),
     getLocale(),
     // Matches Footer: plain `client.fetch` with `revalidate`, because
     // `sanityFetch` needs <SanityLive /> mounted in the layout and it is not.
@@ -61,7 +62,11 @@ export default async function Pillars({ tone }: { tone: LightTone }) {
   const locale: Locale = requestedLocale === 'en' ? 'en' : 'es'
 
   return (
-    <Section id="section-services" tone={tone}>
+    <Section
+      id="section-services"
+      tone={tone}
+      heading={tSections('services')}
+    >
       {/* The grid is on `Reveal` so the three columns are its direct children
           and can be staggered individually — see `Reveal`. */}
       <Reveal stagger className="grid gap-16 md:grid-cols-3 md:gap-0">
@@ -125,10 +130,18 @@ export default async function Pillars({ tone }: { tone: LightTone }) {
                     colour at all. The lift lives in the `.dark` block in
                     globals.css, not here, because `Process` numbers its steps in
                     the same teal for the same reason and the two should not
-                    drift. Nothing on this element needs a `dark:`. */}
-                <h2 className="font-display text-h2 text-jb-600 font-light">
+                    drift. Nothing on this element needs a `dark:`.
+
+                    AN <h3> AT `--text-h2`, and the mismatch is the point: the
+                    section's own title is the <h2> now (see `Section`), so
+                    these three are its children in the outline and nest under
+                    it. The SIZE is unchanged — `text-h2` is a step on the type
+                    scale, not a tag — so nothing moves on screen and a screen
+                    reader stops announcing three peers of the page's other
+                    section titles. Same change in `Work` and `Process`. */}
+                <h3 className="font-display text-h2 text-jb-600 font-light">
                   {t(`${pillar}.name`)}
-                </h2>
+                </h3>
                 <p className="text-body text-ink-muted mt-3">
                   {t(`${pillar}.description`)}
                 </p>

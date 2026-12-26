@@ -1,5 +1,5 @@
 import Image from 'next/image'
-import { getLocale } from 'next-intl/server'
+import { getLocale, getTranslations } from 'next-intl/server'
 
 import Reveal from '@/components/Reveal'
 import Section, { type LightTone } from '@/components/Section'
@@ -27,7 +27,8 @@ const MAX_CARDS = 4
  * suggested it — hence no hover lift and no modal either.
  */
 export default async function Work({ tone }: { tone: LightTone }) {
-  const [requestedLocale, projects] = await Promise.all([
+  const [tSections, requestedLocale, projects] = await Promise.all([
+    getTranslations('Sections'),
     getLocale(),
     featuredProjects(),
   ])
@@ -40,7 +41,11 @@ export default async function Work({ tone }: { tone: LightTone }) {
   if (projects.length === 0) return null
 
   return (
-    <Section id="section-projects" tone={tone}>
+    <Section
+      id="section-projects"
+      tone={tone}
+      heading={tSections('projects')}
+    >
       {/* TWO EQUAL COLUMNS on desktop, one below md.
           This was a 12-column grid with cards alternating 7 and 5 spans, and
           the asymmetry was the point — until the cards grew photographs. A
@@ -155,10 +160,15 @@ export default async function Work({ tone }: { tone: LightTone }) {
                       in the dataset, so the case is recorded rather than
                       re-measured. If a long title ever strands a word again,
                       the lever is a smaller step for card headings, not a
-                      wrapping hint here. */}
-                  <h2 className="font-display text-h2 text-ink font-light text-balance">
+                      wrapping hint here.
+
+                      An <h3> at `--text-h2`: the section's own title is the
+                      <h2> now (see `Section`) and the cards nest under it. The
+                      size is a step on the type scale and did not come from the
+                      tag, so nothing above changes. */}
+                  <h3 className="font-display text-h2 text-ink font-light text-balance">
                     {pickLocale(project.eventType, locale)}
-                  </h2>
+                  </h3>
 
                   {meta !== '' && (
                     <p className="text-small text-ink-muted mt-2">{meta}</p>

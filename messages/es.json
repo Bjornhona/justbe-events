@@ -3,7 +3,7 @@
     "primary": "Navegación principal",
     "mobile": "Navegación principal (móvil)",
     "home": "B Events, ir al inicio",
-    "services": "Servicios",
+    "services": "Qué hacemos",
     "projects": "Proyectos",
     "contact": "Contacto",
     "openMenu": "Abrir el menú",
@@ -11,6 +11,13 @@
     "language": "Idioma",
     "theme": "Tema oscuro",
     "skipToContent": "Saltar al contenido"
+  },
+  "Sections": {
+    "about": "Quiénes somos",
+    "services": "Qué hacemos",
+    "process": "Cómo trabajamos",
+    "projects": "Proyectos",
+    "contact": "Contacto"
   },
   "Hero": {
     "tagline": "No importa cuándo, no importa dónde, <accent>solo</accent> importa quién y por qué",
