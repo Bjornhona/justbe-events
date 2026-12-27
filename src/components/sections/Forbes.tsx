@@ -79,7 +79,7 @@ export default async function Forbes({ tone }: { tone: LightTone }) {
                 language or the other. The display type and the eyebrow above
                 already mark this as quoted. */}
             <blockquote cite={sourceUrl} className="mt-6">
-              <p className="font-display text-h2 text-ink font-light text-pretty">
+              <p className="font-display text-h2 text-ink text-pretty">
                 {quote}
               </p>
             </blockquote>

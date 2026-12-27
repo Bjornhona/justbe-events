@@ -257,15 +257,31 @@ export function ProcessThread({
             // would run through the copy and connect nothing — the steps are
             // already in one column and already in order.
             //
-            // The font classes are here for one reason: `ch` is the advance
-            // width of "0" in the element's own font, so `left-[calc(1ch-0.02em)]`
-            // is the centre of a two-digit tabular number — one digit across,
-            // less the one unit of `--text-h2`'s -0.02em tracking that sits
-            // between them. That puts the thread in the gap between the "0" and
-            // the "1" and keeps it there from the 36px floor to the 72px
-            // ceiling, with no second clamp and nothing to re-measure. The
-            // classes must stay in step with the number's own below.
-            className="font-display text-h2 pointer-events-none absolute -z-10 hidden w-px font-light tabular-nums md:block left-[calc(1ch-0.02em)]"
+            // The offset is the centre of a two-digit tabular number — one
+            // digit across, less the one unit of `--text-h2`'s -0.02em tracking
+            // that sits between them. In `em`, so it rides `--text-h2` from the
+            // 36px floor to the 72px ceiling with no second clamp and nothing to
+            // re-measure; `text-h2` is therefore load bearing here, not
+            // decoration.
+            //
+            // ── WHY 0.58em AND NOT 1ch ────────────────────────────────────────
+            // This read `calc(1ch - 0.02em)`, which was the same statement in
+            // the font's own units and is no longer true of the font. `ch` is
+            // the advance of "0" as the face draws it BY DEFAULT, and Bodoni
+            // Moda's default figures are proportional: "0" is 0.6195em while
+            // "1" is 0.4345em. `tabular-nums` is what makes the numbers line up
+            // in a column, and under it every digit is 0.58em — but Chrome
+            // computes `ch` from the default glyph and ignores the feature, so
+            // `1ch` overshot the gap by 0.04em (2.8px at the ceiling). Measured
+            // in the browser: with these classes the boundary between "0" and
+            // "1" falls at 0.5601em, which is 0.58 - 0.02 exactly.
+            //
+            // So the number is the face's TABULAR digit advance. Re-measure it
+            // if the display face changes again — `font-display` and
+            // `tabular-nums` below no longer feed the arithmetic, but they keep
+            // this element's box identical to the number's own, which is what
+            // makes the two comparable at all.
+            className="font-display text-h2 pointer-events-none absolute -z-10 hidden w-px tabular-nums md:block left-[calc(0.58em-0.02em)]"
             style={{ top: box?.top ?? 0, height: box?.height ?? 0 }}
           >
             {/* Unfilled. The same hairline every border on the site uses, and
@@ -356,7 +372,7 @@ export function StepNumber({ index }: { index: number }) {
         // middle of the paragraph next door rather than the middle of the
         // number. With `self-start` the box is the line box, which is the thing
         // the thread has to run through.
-        'font-display text-h2 leading-none font-light tabular-nums md:col-span-2 md:self-start',
+        'font-display text-h2 leading-none tabular-nums md:col-span-2 md:self-start',
         // 500ms is the lift — long enough to read as a change of state rather
         // than a step, short enough that a number is not still warming up while
         // the fill is two rows past it. Written out, not built from a constant:

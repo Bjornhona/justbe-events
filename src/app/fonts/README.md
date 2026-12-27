@@ -1,3 +1,18 @@
+# Fonts
+
+Only **Satoshi** is a local file now. The display face, **Bodoni Moda**, comes
+through `next/font/google`, which downloads it at build time and serves it from
+our own origin — there is nothing to vendor here for it, and nothing to keep in
+step. See `index.ts`, which is the one place either face is configured.
+
+Clash Display was the display face until Bodoni Moda replaced it. Its woff2
+files and its ITF Free Font License were deleted in the same commit, because
+nothing imported them any more; `git log` has them if they are ever wanted back.
+
+The notes below are Fontshare's own, kept for the Satoshi download.
+
+---
+
 # Installing Webfonts
 Follow these simple Steps.
 
@@ -40,43 +55,3 @@ wght 900.0
 
 Available axes:
 'wght' (range from 300.0 to 900.0
-
-
-
-# Installing Webfonts
-Follow these simple Steps.
-
-## 1.
-Put `clash-display/` Folder into a Folder called `fonts/`.
-
-## 2.
-Put `clash-display.css` into your `css/` Folder.
-
-## 3. (Optional)
-You may adapt the `url('path')` in `clash-display.css` depends on your Website Filesystem.
-
-## 4.
-Import `clash-display.css` at the top of you main Stylesheet.
-
-```
-@import url('clash-display.css');
-```
-
-## 5.
-You are now ready to use the following Rules in your CSS to specify each Font Style:
-```
-font-family: ClashDisplay-Extralight;
-font-family: ClashDisplay-Light;
-font-family: ClashDisplay-Regular;
-font-family: ClashDisplay-Medium;
-font-family: ClashDisplay-Semibold;
-font-family: ClashDisplay-Bold;
-font-family: ClashDisplay-Variable;
-
-```
-## 6. (Optional)
-Use `font-variation-settings` rule to controll axes of variable fonts:
-wght 700.0
-
-Available axes:
-'wght' (range from 200.0 to 700.0

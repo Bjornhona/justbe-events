@@ -3,7 +3,7 @@ import { NextIntlClientProvider, hasLocale } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { routing } from "@/i18n/routing";
-import { clashDisplay, satoshi } from "@/app/fonts";
+import { bodoniModa, satoshi } from "@/app/fonts";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import SmoothScroll from "@/components/SmoothScroll";
@@ -69,7 +69,7 @@ export default async function LocaleLayout({
       // JSX. Without this React calls that a hydration error and recovers by
       // re-rendering — which would undo the correction and flash the page.
       suppressHydrationWarning
-      className={`${satoshi.variable} ${clashDisplay.variable} h-full antialiased ${themeClass(theme)}`}
+      className={`${satoshi.variable} ${bodoniModa.variable} h-full antialiased ${themeClass(theme)}`}
     >
       <head>
         {/* Blocking, inline, and first. It runs while the parser is still

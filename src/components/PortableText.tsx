@@ -115,12 +115,12 @@ function buildComponents(locale: Locale): PortableTextComponents {
       // `first:mt-0` so a body that opens on a heading does not push itself
       // away from the page title above it.
       h2: ({ children }) => (
-        <h2 className="font-display text-h2 text-ink mt-16 mb-4 max-w-[24ch] font-light text-balance first:mt-0">
+        <h2 className="font-display text-h2 text-ink mt-16 mb-4 max-w-[24ch] text-balance first:mt-0">
           {children}
         </h2>
       ),
       h3: ({ children }) => (
-        <h3 className="font-display text-h3 text-ink mt-10 mb-3 font-medium first:mt-0">
+        <h3 className="font-sans text-h3 text-ink mt-10 mb-3 font-medium first:mt-0">
           {children}
         </h3>
       ),

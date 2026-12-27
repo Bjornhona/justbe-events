@@ -166,7 +166,7 @@ export default async function Work({ tone }: { tone: LightTone }) {
                       <h2> now (see `Section`) and the cards nest under it. The
                       size is a step on the type scale and did not come from the
                       tag, so nothing above changes. */}
-                  <h3 className="font-display text-h2 text-ink font-light text-balance">
+                  <h3 className="font-display text-h2 text-ink text-balance">
                     {pickLocale(project.eventType, locale)}
                   </h3>
 

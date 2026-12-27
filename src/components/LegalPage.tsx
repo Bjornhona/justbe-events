@@ -120,7 +120,7 @@ export default async function LegalPage({
     // than a layout.
     <article className="mx-auto max-w-2xl px-4 pt-18 sm:px-6">
       <div className="py-[clamp(4rem,10vh,7rem)]">
-        <h1 className="font-display text-h2 text-ink font-light text-balance">
+        <h1 className="font-display text-h2 text-ink text-balance">
           {title}
         </h1>
 

@@ -250,7 +250,7 @@ export default function ContactForm() {
         // ground rather than under it.
         className="border-jb-500 bg-jb-50/60 rounded-sm border-l-2 p-6 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-jb-700 dark:bg-jb-500/10"
       >
-        <h3 className="font-display text-h3 text-ink font-medium">
+        <h3 className="font-sans text-h3 text-ink font-medium">
           {t('successTitle')}
         </h3>
         <p className="text-body text-ink-body mt-2">{t('successBody')}</p>

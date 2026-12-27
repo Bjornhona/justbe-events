@@ -1,10 +1,10 @@
 import Image from 'next/image'
 import { getLocale, getTranslations } from 'next-intl/server'
-import type { ReactNode } from 'react'
 
 import Button from '@/components/Button'
 import HeroMedia from '@/components/sections/HeroMedia'
 import HeroText from '@/components/sections/HeroText'
+import { accentClass, withAccent, type AccentGround } from '@/lib/accent'
 import { heroState } from '@/lib/hero'
 import { imageSource, urlFor } from '@/sanity/lib/image'
 import { pickLocaleOrNull, type Locale } from '@/sanity/lib/locale'
@@ -46,10 +46,13 @@ import { getSiteSettings } from '@/sanity/lib/queries'
  *
  * Both paths can carry the accent, by different means. The catalogue string
  * marks its word with an `<accent>` tag and `t.rich` turns it into the span;
- * a Studio string wraps the word in asterisks and `withAccent` below turns it
- * into the same span. One word, one colour, two spellings — because a `string`
- * field in Sanity cannot hold markup, and the Studio is not the place to teach
- * anyone a tag.
+ * a Studio string wraps the word in asterisks and `withAccent` turns it into
+ * the same span. One word, one mark, two spellings — because a `string` field
+ * in Sanity cannot hold markup, and the Studio is not the place to teach anyone
+ * a tag. Both now come from `lib/accent.tsx`, which is shared with the two
+ * other bands that carry an accent and holds the colour decision for each
+ * ground; the only thing this file still says about it is WHICH ground the
+ * hero is on, which is the one thing only this file knows.
  *
  * Which word it is matters, which is why neither spelling is a split on a word
  * index: it is "just" in English and "solo" in Spanish, mid-sentence in both.
@@ -65,54 +68,6 @@ import { getSiteSettings } from '@/sanity/lib/queries'
  * `min-h-svh` rather than `min-h-screen`: on mobile Safari `100vh` includes the
  * retracting URL bar, which pushes the scroll cue below the fold on load.
  */
-
-/**
- * One asterisk-wrapped word, as the accent span.
- *
- * `*imposible*` → the same `text-jb-500` span the `<accent>` tag produces in
- * the catalogue, so the two sources render identically and there is only one
- * accent colour in the codebase.
- *
- * Deliberately not Markdown and deliberately not a parser. `split` on a
- * capturing group hands back alternating plain and marked runs — even indices
- * outside the asterisks, odd indices inside them — which is the entire grammar:
- * no nesting, no escaping, no other syntax. A string with no asterisks comes
- * back as a single run and is returned as the plain string it was, so the
- * common case does not allocate an array of spans or change a single byte of
- * what `HeroText` receives. An unclosed asterisk matches nothing and renders as
- * itself, which is the honest failure: a stray `*` on the page is a typo
- * somebody can see and fix, where silently eating it is not.
- *
- * `[^*]+` keeps a marked run free of asterisks, so the match cannot span from
- * one word's opening marker to the next word's. It can still hold a space —
- * `*dos palabras*` is two accented words — and the splitter handles that
- * exactly as it handles the two words of a translated `<accent>` tag.
- *
- * ── THE SPLITTER KEEPS THE MARKED WORD WHOLE ──────────────────────────────
- * This is not an accident, and it is worth knowing where it is enforced. The
- * accent is its own `Segment`, so `toWords` in `lib/lines.ts` emits it as one
- * word and the probe lays it out in one box. A word only breaks if the browser
- * breaks inside it, and `measureLines` refuses to return a measurement where
- * any word produced two client rects — the heading fades in whole instead of
- * rebuilding a line that would be clipped. The punctuation case is covered by
- * the same machinery: `aunque parezca *imposible*,` leaves the comma as a
- * separate run with no whitespace before it, and two adjacent inline boxes with
- * nothing between them give the browser no break opportunity at all.
- */
-function withAccent(claim: string): ReactNode {
-  const runs = claim.split(/\*([^*]+)\*/)
-  if (runs.length === 1) return claim
-
-  return runs.map((run, index) =>
-    index % 2 === 1 ? (
-      <span key={index} className="text-jb-500">
-        {run}
-      </span>
-    ) : (
-      run
-    ),
-  )
-}
 
 export default async function Hero() {
   const [t, requestedLocale, settings] = await Promise.all([
@@ -139,6 +94,13 @@ export default async function Hero() {
   const videoSrc = settings?.heroVideoUrl ?? null
   const state = heroState(settings)
   const overlay = state === 'overlay'
+
+  // Which ground the accented word is read on, which is the only thing this
+  // file decides about it — `lib/accent.tsx` holds what each ground means.
+  // `overlay` puts the headline on the photograph and its scrim; the other two
+  // states put it on `bg-paper`, where the brand teal is 2.40:1 and the link
+  // teal is 5.29:1. That difference is the reason this is a variable at all.
+  const ground: AccentGround = overlay ? 'photo' : 'page'
 
   return (
     <section
@@ -352,17 +314,17 @@ export default async function Hero() {
         <HeroText
           tagline={
             claim
-              ? withAccent(claim)
+              ? withAccent(claim, ground)
               : t.rich('tagline', {
                   accent: (chunks) => (
-                    <span className="text-jb-500">{chunks}</span>
+                    <span className={accentClass(ground)}>{chunks}</span>
                   ),
                 })
           }
           lead={lead ?? t('lead')}
           // Paper type over the photograph; ink on paper in the other two. The
-          // accent word keeps `text-jb-500` in both — it is 6.06:1 on ink-deep
-          // (see `Section`) and it is the brand colour, so it does not invert.
+          // accent word is NOT one colour across both any more — see `ground`
+          // above and `lib/accent.tsx`.
           tone={overlay ? 'paper' : 'ink'}
           // The dot belongs to every state that is not `bands` — see the file
           // comment above.

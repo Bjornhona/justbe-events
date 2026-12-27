@@ -157,14 +157,31 @@
    * ceiling at ~1600px, and a steeper slope would stop desktop type growing
    * several hundred px earlier, which is the opposite of the intent.
    *
-   * TRACKING. The display steps are negative because Clash Display is a wide
-   * face with a tall x-height: at the same px it reads larger and looser than
-   * the Cormorant it replaced, and at 11rem the default spacing opens visible
-   * gaps between letters. Nothing below h2 needs it; at body size Satoshi is
-   * already spaced correctly. */
+   * ── THE 28px FLOOR, AND WHY IT IS A PROPERTY OF THESE STEPS ──────────────
+   * `--font-display` is Bodoni Moda, a Didone: its hairlines are a fraction of
+   * the thickness of its stems, and below roughly 28px they stop resolving —
+   * the thin strokes drop out, the letter looks broken rather than fine, and on
+   * a non-retina screen it is worse. So the display face is used at 28px and
+   * up, and nowhere else.
+   *
+   * The three steps below are where that rule is kept. `--text-hero`,
+   * `--text-display` and `--text-h2` all floor at 52px, 52px and 36px — past
+   * the limit at every viewport, phones included. `--text-h3` floors at 22px
+   * and does NOT reach 28px until a 1273px viewport, which is why nothing
+   * rendered at `--text-h3` carries `font-display` any more: it is a Satoshi
+   * step now. If a step is ever added between h3 and h2, this is the number it
+   * has to clear before it may be set in the display face.
+   *
+   * TRACKING. Negative, in the two amounts the brief asks for: -0.03em on the
+   * hero and -0.02em on the titles. A Didone's uppercase and its ball terminals
+   * sit on generous sidebearings designed for text sizes, so at 36px and above
+   * the default spacing reads loose; the hero takes the extra 0.01em because it
+   * is the largest string on the site and the one where the gaps are most
+   * visible. Nothing below h2 is tracked — at body size Satoshi is already
+   * spaced correctly, and the display face is not there to be tightened. */
   --text-display: clamp(3.25rem, 11vw, 11rem);
   --text-display--line-height: 1.02;
-  --text-display--letter-spacing: -0.03em;
+  --text-display--letter-spacing: -0.02em;
 
   /* The hero headline, and nothing else. It is a step of its own rather than a
    * one-off arbitrary value on the element, so it keeps the leading and
@@ -245,13 +262,15 @@
 }
 
 /* Aliases onto the two self-hosted faces. The raw variables on the right are
- * emitted by next/font/local — see `src/app/fonts/index.ts`, which explains why
- * the names differ on the two sides. No `--font-mono`: nothing on the site sets
- * `font-mono`, so Tailwind's default stack is left in place rather than loading
- * a third family for no one. */
+ * emitted by next/font — see `src/app/fonts/index.ts`, which explains why the
+ * names differ on the two sides. Both are self-hosted; Bodoni Moda comes
+ * through `next/font/google`, which downloads at build time and serves from our
+ * origin, so neither face is a third-party request. No `--font-mono`: nothing
+ * on the site sets `font-mono`, so Tailwind's default stack is left in place
+ * rather than loading a third family for no one. */
 @theme inline {
   --font-sans: var(--font-satoshi);
-  --font-display: var(--font-clash);
+  --font-display: var(--font-bodoni);
 }
 
 /* The `dark:` variant. Keyed off a class on <html> and NOT off

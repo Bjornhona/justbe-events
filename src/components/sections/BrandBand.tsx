@@ -2,6 +2,7 @@ import { getLocale } from 'next-intl/server'
 
 import Reveal from '@/components/Reveal'
 import Section from '@/components/Section'
+import { withAccent } from '@/lib/accent'
 import { pickLocaleOrNull, type Locale } from '@/sanity/lib/locale'
 import { getSiteSettings } from '@/sanity/lib/queries'
 
@@ -61,6 +62,10 @@ export default async function BrandBand() {
         {/* No colour utility: `tone="brand"` sets `text-on-brand` on the
             section, because the ground and the type are a fixed pair and
             splitting them across two files is how one of them gets forgotten.
+            The accent obeys the same rule — `ground="brand"` is the one ground
+            where `withAccent` adds no colour at all and the starred word is
+            marked by the display italic alone, because there is no teal that
+            reads as an accent on teal. See `lib/accent.tsx`.
 
             No measure cap either, unlike `Philosophy`'s `28ch`. That one is a
             phrase of two or three lines and wants a column; this is one line of
@@ -70,8 +75,8 @@ export default async function BrandBand() {
             `text-balance` is what makes it wrap evenly when it does, which on a
             375px phone is always: `--text-h2` still bottoms out at 36px there.
             If a phrase ever needs more than two lines it is not this band. */}
-        <p className="font-display text-h2 text-center font-light text-balance">
-          {brandBand}
+        <p className="font-display text-h2 text-center text-balance">
+          {withAccent(brandBand, 'brand')}
         </p>
       </Reveal>
     </Section>

@@ -51,7 +51,7 @@ export default async function Contact({ tone }: { tone: LightTone }) {
   return (
     <Section id="section-contact" tone={tone} heading={tSections('contact')}>
       <Reveal>
-        <h2 className="font-display text-h2 text-jb-600 font-light">
+        <h2 className="font-display text-h2 text-jb-600">
           {t('heading')}
         </h2>
         {/* No `mt-12` any more: the gap under the title is `SectionHeading`'s,

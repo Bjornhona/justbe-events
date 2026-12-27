@@ -57,11 +57,15 @@ import { measureLines, toSegments, type Line, type Segment } from '@/lib/lines'
  * same reason: it has nothing to fade, the masks are still holding every line.
  *
  * ── THE FONT COMES FIRST ──────────────────────────────────────────────────
- * Nothing is measured until Clash Display itself has settled: breaks taken in
+ * Nothing is measured until Bodoni Moda itself has settled: breaks taken in
  * the metric-adjusted fallback are not the same breaks, and once frozen into a
- * mask they are wrong for good. See `faceSettled` and `FONT_TIMEOUT`, which
- * together guarantee that the only breaks this component freezes are ones it
- * measured in the face the heading is actually read in.
+ * mask they are wrong for good. That matters more with a Didone than it did
+ * with Clash Display, because the gap between the face and its fallback is
+ * wider: Bodoni's zero is 0.62em against Arial's 0.56em, so the fallback sets
+ * the same string noticeably shorter and rags it differently. See
+ * `whenHeadlineFaceLoaded` and `FONT_TIMEOUT`, which together guarantee that
+ * the only breaks this component freezes are ones it measured in the face the
+ * heading is actually read in.
  *
  * ── REDUCED MOTION ────────────────────────────────────────────────────────
  * Not splitting at all: the heading renders as the plain <h1> it was
@@ -80,15 +84,16 @@ const LINE_STAGGER = 0.08
 const HEAD_START = 0.2
 
 /**
- * How long to wait for Clash Display before giving up on the split entirely.
+ * How long to wait for Bodoni Moda before giving up on the split entirely.
  *
  * The measurement has to happen in the face the heading will be read in.
  * `next/font` preloads the woff2 and `adjustFontFallback` keeps the fallback
  * metrically close, but close is not the same, and `display: swap` means the
- * fallback is what is on screen until the file lands. Measured: with a cold
- * cache and the woff2 held back, the tagline rags to FIVE lines in adjusted
- * Arial and four in Clash. Split early and the reveal plays on breaks that are
- * wrong, then snaps when the real face arrives.
+ * fallback is what is on screen until the file lands. Measured when the face
+ * was Clash Display: with a cold cache and the woff2 held back, the tagline
+ * ragged to FIVE lines in adjusted Arial and four in the real face. Split early
+ * and the reveal plays on breaks that are wrong, then snaps when the real face
+ * arrives.
  *
  * So this is not a "measure with whatever we have" timeout. If the face has not
  * settled by now, the heading is revealed WITHOUT being split — one fade, no
@@ -96,10 +101,10 @@ const HEAD_START = 0.2
  * component ever freezes are ones it measured in the real face.
  *
  * 2.5s because the thing it is really guarding against is a woff2 that never
- * arrives at all. The file is 29KB and preloaded, so on any working connection
- * it wins this race long before hydration; a hero that waits is better than a
- * hero that lies, and a hero that fades in whole is better than one that never
- * appears.
+ * arrives at all. The latin cut is 15KB and preloaded, so on any working
+ * connection it wins this race long before hydration; a hero that waits is
+ * better than a hero that lies, and a hero that fades in whole is better than
+ * one that never appears.
  */
 const FONT_TIMEOUT = 2500
 
@@ -116,7 +121,7 @@ const FONT_TIMEOUT = 2500
  * the <h1> afterwards.
  */
 const HEADLINE_CLASS =
-  'font-display text-hero text-center font-light text-balance md:text-left'
+  'font-display text-hero text-center text-balance md:text-left'
 
 const LEAD_CLASS =
   'text-body mx-auto mt-8 max-w-[46ch] text-center md:mx-0 md:text-left'
@@ -153,34 +158,41 @@ const TONE = {
  * The mask. `overflow-hidden` is the whole effect — the line is clipped to its
  * own box and rises into it.
  *
- * `leading-[1.2]` with the negative margin is not a style choice, it is what
- * keeps the clip off the glyphs. Clash Display's content box is 1.14em — ascent
- * 0.89 plus descent 0.25, measured off the woff2 — and `--text-hero` sets a line
- * height of 1.02, tighter than the font's own ink, so the ink hangs 0.06em out
- * of the line box at each end. The Spanish copy survives that by a hair:
- * "quién y por qué" inks down to 1.00em of a 1.02em box, 2.4px of clearance at
- * the hero's 120px. An accented capital does not — "Á" inks to 0.851em of
- * ascent, 0.02em above the same box — and one word of new copy is all it would
- * take. So the mask does not depend on the margin being there.
+ * `leading-[1.6]` with the negative margin is not a style choice, it is what
+ * keeps the clip off the glyphs, and the numbers are the FACE's, so they moved
+ * when the face did. Bodoni Moda's content box is 1.53em — ascent 1.13 plus
+ * descent 0.40, measured in the browser off the real woff2 — against Clash
+ * Display's 1.14em. `--text-hero` sets a line height of 1.02, far tighter than
+ * that, so the content box hangs well out of the line box at each end and a
+ * 1.2em mask would now cut the type in half.
  *
- * Each line gets a 1.2em box instead, which contains the whole content box, and
- * 0.09em comes back off the top and the bottom ((1.2 - 1.02) / 2) so the line
- * still occupies exactly 1.02em. Measured against the unsplit heading: total
- * height within 0.07px and every baseline within 0.25px at 1440, which is
- * LayoutUnit rounding rather than slack in the arithmetic.
+ * Each line gets a 1.6em box instead, which contains the whole 1.53em content
+ * box with 0.035em of half-leading to spare at each end, and 0.29em comes back
+ * off the top and the bottom ((1.6 - 1.02) / 2) so the line still occupies
+ * exactly 1.02em. The rule is the same one the old numbers followed: the box
+ * contains the font's content box, not merely its worst observed ink, so no
+ * word of new copy can reach past it. For the record the worst Spanish ink is
+ * 1.24em — "Á" inks 0.977em above the baseline and "ÑgjpqyÁ" 0.264em below —
+ * which the content box clears by 0.29em.
  *
- * The same trick horizontally, with 0.06em: a stretched flex item's content
- * width is unchanged by padding plus matching negative margin, so the measured
- * line still fits, and the clip edge moves outside the side bearings — which
- * `--text-hero`'s -0.03em tracking pulls in tight at the end of a full line.
+ * The same trick horizontally, with 0.25em, which is up from 0.06em and up for
+ * a reason the accent introduced: a stretched flex item's content width is
+ * unchanged by padding plus matching negative margin, so the measured line
+ * still fits, and the clip edge moves outside the side bearings. The widest
+ * overhang in the roman is 0.068em; in the ITALIC that `withAccent` now sets
+ * the starred word in, Bodoni's swung "f" reaches 0.195em to the left of its
+ * advance and 0.142em to the right of it. Add the 0.03em that `--text-hero`'s
+ * negative tracking takes off the end of the box and the worst case is 0.21em,
+ * so 0.25em clears it. A starred word ending in that letter at the end of a
+ * line is exactly the case this stops clipping.
  *
  * The taller box costs the hidden state nothing, because `y: 110%` is a
  * percentage of the line's own box and grows with it: a hidden line sits
- * 1.32em down with its ink starting 0.07em below that, well clear of a clip
- * edge at 1.2em.
+ * 1.76em down with its ink starting 0.19em below that, well clear of a clip
+ * edge at 1.6em.
  */
 const MASK_CLASS =
-  'block overflow-hidden leading-[1.2] my-[-0.09em] px-[0.06em] mx-[-0.06em]'
+  'block overflow-hidden leading-[1.6] my-[-0.29em] px-[0.25em] mx-[-0.25em]'
 
 /** The lead and the CTA. A fade, with no rise under it — the lines are the
  *  movement, and a second direction competes with them. */
@@ -259,8 +271,8 @@ function headlineFaceLoaded(headline: HTMLElement) {
 /**
  * The heading's first font family, in the two shapes the Font Loading API
  * wants it: quoted as the computed value had it, for the `check()`/`load()`
- * shorthand — one of these faces is named "clashDisplay Fallback" and a family
- * with a space in it has to stay quoted — and bare, for comparing against
+ * shorthand — "Bodoni Moda" has a space in it and has to stay quoted, as did
+ * the fallback Next generates beside it — and bare, for comparing against
  * `FontFace.family`, which is never quoted.
  */
 function headlineFont(headline: HTMLElement) {
@@ -342,20 +354,22 @@ type Split =
  * ── GEOMETRY, MEASURED OFF THE FACE ───────────────────────────────────────
  * `text-hero` on the dot itself, so every `em` is a fraction of the headline's
  * own clamped size and the circle tracks the type from 52px to 120px without a
- * second clamp. Both numbers come from Clash Display at wght 300, measured
- * with `TextMetrics` at 100px rather than guessed:
+ * second clamp. Both numbers are properties of the display face, so both were
+ * re-measured when it changed — Bodoni Moda at 400, read with `TextMetrics` in
+ * the browser rather than guessed:
  *
- *   0.5em    the x-height. 'x' inks to 0.491em and the round 'o' to 0.501em —
+ *   0.47em   the x-height. 'x' inks to 0.460em and the round 'o' to 0.4695em —
  *            a circle is a round glyph, so it takes the overshoot and matches
- *            the lowercase it sits beside.
- *   0.2em    one space. The face's space advance is 0.195em. It is a margin
- *            rather than a real space on purpose: a space is a break
- *            opportunity, and the dot would be free to wrap onto a line of its
- *            own. `toWords` clears the preceding word's own `spaceAfter` for
- *            the same reason.
+ *            the lowercase it sits beside. Clash Display's was 0.50em; a Didone
+ *            has the smaller x-height of the two, and the dot shrank with it.
+ *   0.25em   one space. The face's space advance is 0.250em, against Clash's
+ *            0.195em. It is a margin rather than a real space on purpose: a
+ *            space is a break opportunity, and the dot would be free to wrap
+ *            onto a line of its own. `toWords` clears the preceding word's own
+ *            `spaceAfter` for the same reason.
  */
 const DOT_CLASS =
-  'bg-jb-500 text-hero ml-[0.2em] inline-block size-[0.5em] rounded-full align-baseline'
+  'bg-jb-500 text-hero ml-[0.25em] inline-block size-[0.47em] rounded-full align-baseline'
 
 /** The dot as the splitter sees it: an element, no text. */
 const DOT_SEGMENT: Segment = {
@@ -513,12 +527,12 @@ export default function HeroText({
 
       <motion.div data-reveal="" initial="hidden" animate={ready ? 'shown' : 'hidden'}>
         {/* NO max-width HERE, ON PURPOSE — do not reinstate one.
-            A `ch` constraint cannot bind on this element. Clash Display's zero
-            glyph is 0.681em at wght 300, so at the 1440px hero size (the
-            7.5rem cap = 120px) a single `ch` is ~82px: even 12ch computes to
-            ~981px, and anything loose enough to look reasonable in the source
-            is wider than the 1104px content box (max-w-6xl 1152px less the
-            48px of px-6) and therefore dead code. The container is the measure
+            A `ch` constraint cannot bind on this element. Bodoni Moda's zero
+            glyph is 0.6195em at 400, so at the 1440px hero size (the 7.5rem
+            cap = 120px) a single `ch` is ~74px: even 14ch computes to ~1041px,
+            and anything loose enough to look reasonable in the source is wider
+            than the 1104px content box (max-w-6xl 1152px less the 48px of
+            px-6) and therefore dead code. The container is the measure
             instead.
 
             Measured, not assumed: `--text-hero` rags this to four lines at

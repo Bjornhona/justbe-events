@@ -78,7 +78,7 @@ export default async function Numbers() {
                 this measures 7.79:1 on --color-ink-deep, so the label reads as
                 secondary without dropping below AA at 13px. */}
             <dt className="text-small text-paper/70 mt-3">{t(key)}</dt>
-            <dd className="font-display text-h2 text-paper font-light">
+            <dd className="font-display text-h2 text-paper">
               {format.number(value)}
             </dd>
           </div>

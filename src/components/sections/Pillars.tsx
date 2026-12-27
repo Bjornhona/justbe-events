@@ -139,7 +139,7 @@ export default async function Pillars({ tone }: { tone: LightTone }) {
                     scale, not a tag — so nothing moves on screen and a screen
                     reader stops announcing three peers of the page's other
                     section titles. Same change in `Work` and `Process`. */}
-                <h3 className="font-display text-h2 text-jb-600 font-light">
+                <h3 className="font-display text-h2 text-jb-600">
                   {t(`${pillar}.name`)}
                 </h3>
                 <p className="text-body text-ink-muted mt-3">

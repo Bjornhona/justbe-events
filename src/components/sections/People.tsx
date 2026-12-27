@@ -119,7 +119,7 @@ function Founder({ member, locale }: { member: TeamMember; locale: Locale }) {
             : 'md:col-span-8'
         }
       >
-        <h2 className="font-display text-h2 text-ink font-light text-balance">
+        <h2 className="font-display text-h2 text-ink text-balance">
           {member.name}
         </h2>
         <p className="text-small text-ink-muted mt-3 font-sans tracking-[0.18em] uppercase">
@@ -170,7 +170,7 @@ function Team({
                 className="mb-5 aspect-square w-full object-cover"
               />
             )}
-            <h2 className="font-display text-h3 text-ink font-light text-balance">
+            <h2 className="font-sans text-h3 text-ink font-medium text-balance">
               {member.name}
             </h2>
             <p className="text-small text-ink-muted mt-2">

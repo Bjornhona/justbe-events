@@ -27,7 +27,7 @@ export const siteSettings = defineType({
       type: 'localeString',
       group: 'brand',
       description:
-        'El titular de la portada. Rodea con asteriscos la palabra que quieras en turquesa: aunque parezca *imposible*. Una sola palabra, o dos; el resto va en negro.',
+        'El titular de la portada. Rodea con asteriscos la palabra que quieras destacar: aunque parezca *imposible*. Sale en cursiva y en turquesa. Una sola palabra, o dos; el resto, normal.',
       initialValue: {en: 'No matter when, no matter where, just matters who and why'},
     }),
 
@@ -47,7 +47,8 @@ export const siteSettings = defineType({
       title: 'Filosofía',
       type: 'localeString',
       group: 'brand',
-      description: 'La frase de la franja oscura.',
+      description:
+        'La frase de la franja oscura. Los asteriscos funcionan igual que en el Claim: *una palabra* sale en cursiva y en turquesa.',
     }),
     // La franja turquesa, encima del formulario. Misma regla que `philosophy`
     // y que todas las demás franjas: nunca estuvo escrita en el código, así que
@@ -58,7 +59,7 @@ export const siteSettings = defineType({
       type: 'localeString',
       group: 'brand',
       description:
-        'La frase sobre fondo turquesa, encima del formulario. Vacía, la franja no aparece.',
+        'La frase sobre fondo turquesa, encima del formulario. Los asteriscos funcionan igual que en el Claim, pero aquí *una palabra* sale solo en cursiva: sobre el turquesa no hay otro turquesa que destaque. Vacía, la franja no aparece.',
     }),
     defineField({
       name: 'about',

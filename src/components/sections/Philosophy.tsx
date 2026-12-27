@@ -2,6 +2,7 @@ import { getLocale } from 'next-intl/server'
 
 import Reveal from '@/components/Reveal'
 import Section from '@/components/Section'
+import { withAccent } from '@/lib/accent'
 import { pickLocaleOrNull, type Locale } from '@/sanity/lib/locale'
 import { getSiteSettings } from '@/sanity/lib/queries'
 
@@ -28,6 +29,13 @@ import { getSiteSettings } from '@/sanity/lib/queries'
  * right: there is a single element in the band, so there is no column edge for
  * it to align to and nothing above or below it to line up with. `text-paper`
  * and the measure are the two rules every dark section follows — see `Section`.
+ *
+ * ── THE PHRASE CAN CARRY AN ACCENT ────────────────────────────────────────
+ * Same asterisk convention as the claim: `*una palabra*` sets that word in the
+ * display italic and in the band's accent teal. `ground="dark"` is the whole of
+ * what this file has to say about it — this is `tone="dark"`, the one ground
+ * where the teal cannot follow the page, and `lib/accent.tsx` carries the pair
+ * and the figures. A phrase with no asterisks in it is unchanged.
  */
 export default async function Philosophy() {
   const [requestedLocale, settings] = await Promise.all([
@@ -48,14 +56,23 @@ export default async function Philosophy() {
     // a full screen, the space is also what stops the two reading as one block.
     <Section id="filosofia" tone="dark" padding="tall">
       <Reveal>
-        {/* `28ch` is a measure for a phrase, not for prose: at `--text-h2` the
-            line is 36–72px, so a cap wide enough to be comfortable in body copy
-            would never bind. Clash Display's zero is 0.681em, which puts 28ch
-            at roughly 690px of the 1104px content box at the top of the clamp —
-            two or three lines of display type, centred, which is the shape this
-            band is for. */}
-        <p className="font-display text-h2 text-paper mx-auto max-w-[28ch] text-center font-light text-balance">
-          {philosophy}
+        {/* `28ch` is a measure for a phrase, not for prose — and it is a GUARD
+            rather than the active measure, which is worth writing down because
+            the comment here used to imply otherwise. Bodoni Moda's zero is
+            0.6195em, so 28ch is 17.35em: at the 72px ceiling that is 1249px
+            against the content box's 1104px, and at the 36px floor it is 624px
+            against a 343px box on a 375px phone. The container binds at both
+            ends. Between them `--text-h2` is 5.5vw and both terms scale with
+            the viewport, so the cap tracks the container to within a few per
+            cent and never meaningfully folds the line either.
+
+            It stays because it is the statement of intent — this band is two or
+            three lines of display type, centred, not a column of prose — and
+            because it is what would catch a future type scale that outgrew the
+            container. `text-balance` is what actually makes the phrase wrap
+            evenly. */}
+        <p className="font-display text-h2 text-paper mx-auto max-w-[28ch] text-center text-balance">
+          {withAccent(philosophy, 'dark')}
         </p>
       </Reveal>
     </Section>
