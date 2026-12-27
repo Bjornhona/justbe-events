@@ -21,11 +21,26 @@ import { Link } from '@/i18n/routing'
  * returned to its resting position off the left edge.
  *
  * ── WHAT IT TOOK FROM WHICH BUTTON ────────────────────────────────────────
- * Shape, corners and type come from the form's submit (`text-small`, `px-8`,
- * `py-3`, `rounded-sm`, `font-semibold tracking-wide`). The fill and the focus
- * ring come from the hero's. So the hero's label steps down from `text-body` to
- * `text-small` and the form's surface steps up from jb-700 to jb-500 — in both
- * cases the shared value won, rather than one button keeping a private one.
+ * Shape and type come from the form's submit (`text-small`, `px-8`, `py-3`,
+ * `font-semibold tracking-wide`). The fill and the focus ring come from the
+ * hero's. So the hero's label steps down from `text-body` to `text-small` and
+ * the form's surface steps up from jb-700 to jb-500 — in both cases the shared
+ * value won, rather than one button keeping a private one.
+ *
+ * ── CORNERS COME FROM NEITHER ANY MORE ────────────────────────────────────
+ * Both buttons were `rounded-sm`. The button is square now, and so is every
+ * other box on the site: the form's fields and its checkbox, the two panels,
+ * the article images, and every focus ring that used to round its own corners
+ * to match what it was drawn around.
+ *
+ * `rounded-full` survives in exactly three places, and all three are round
+ * THINGS rather than rounded boxes — the cursor dot, its hover ring, and the
+ * full stop that closes the hero's headline. The logo's mark is an SVG
+ * <circle> and was never a radius at all.
+ *
+ * Nothing else about this button moved: the fill, the hover sweep, the press
+ * and the focus ring are untouched, and every contrast figure below still
+ * holds, because a corner radius is not a colour.
  *
  * ── THE FILL IS THE SAME IN BOTH THEMES, AND THAT IS A FIX ────────────────
  * `bg-jb-500` with `text-on-brand`, measured at 6.88:1. The form's submit used
@@ -97,7 +112,7 @@ const SWEEP =
  * the ring. `inline-flex` is what lets `min-height` apply at all, and it is
  * also required here — the hero renders this inside a <p>.
  *
- * `overflow-hidden` clips the band to the rounded rect. It does NOT clip the
+ * `overflow-hidden` clips the band to the button's box. It does NOT clip the
  * focus ring: `outline` is painted outside the border box and is not subject to
  * the element's own overflow.
  *
@@ -107,7 +122,7 @@ const SWEEP =
  * either.
  */
 const SHELL = [
-  'group relative isolate inline-flex min-h-13 items-center justify-center gap-2 overflow-hidden rounded-sm px-8 py-3',
+  'group relative isolate inline-flex min-h-13 items-center justify-center gap-2 overflow-hidden px-8 py-3',
   'text-small font-semibold tracking-wide',
   'bg-jb-500 text-on-brand',
   // REDUCED MOTION IS A COLOUR CHANGE AND NOTHING ELSE. The band is removed

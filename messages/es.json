@@ -9,6 +9,13 @@
     "theme": "Tema oscuro",
     "skipToContent": "Saltar al contenido"
   },
+  "Menu": {
+    "about": "Nosotros",
+    "services": "Servicios",
+    "process": "Proceso",
+    "projects": "Proyectos",
+    "contact": "Contacto"
+  },
   "Sections": {
     "about": "Quiénes somos",
     "services": "Qué hacemos",

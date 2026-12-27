@@ -26,7 +26,7 @@ export default function NotFound() {
         <p className="text-ink-muted">This page does not exist</p>
         <Link
           href="/"
-          className="mt-2 rounded-xs text-sm font-medium text-jb-700 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-jb-700"
+          className="mt-2 text-sm font-medium text-jb-700 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-jb-700"
         >
           B Events
         </Link>

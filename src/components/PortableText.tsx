@@ -100,7 +100,7 @@ function linkKind(href: string): 'external' | 'internal' | 'handoff' {
 }
 
 const LINK_CLASS =
-  'text-jb-700 rounded-xs underline underline-offset-4 hover:no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-jb-700'
+  'text-jb-700 underline underline-offset-4 hover:no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-jb-700'
 
 // --- components -----------------------------------------------------------
 
@@ -224,7 +224,7 @@ function buildComponents(locale: Locale): PortableTextComponents {
               width={1400}
               height={933}
               sizes="(min-width: 768px) 65ch, 100vw"
-              className="h-auto w-full rounded-sm"
+              className="h-auto w-full"
             />
             {alt !== '' && (
               <figcaption className="text-small text-ink-muted mt-2">

@@ -90,7 +90,7 @@ export function ThemeToggle({ defaultTheme }: { defaultTheme: Theme }) {
       // without the icon growing larger than the type beside it. The colour is
       // `currentColor`, so the header's own ink/paper inversion over the hero
       // image carries the icon with it.
-      className="flex items-center justify-center rounded-xs p-1 transition-opacity hover:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-current"
+      className="flex items-center justify-center p-1 transition-opacity hover:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-current"
     >
       {/* Decorative: the button's accessible name is the aria-label, and an
           icon that announced itself as well would be read twice. */}

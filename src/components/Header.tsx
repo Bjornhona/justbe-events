@@ -10,7 +10,7 @@ import { HeaderShell } from './header/HeaderShell'
 import { LocaleSwitcher } from './header/LocaleSwitcher'
 import { MobileMenu } from './header/MobileMenu'
 import { ThemeToggle } from './header/ThemeToggle'
-import { SECTIONS, type SectionKey } from './header/sections'
+import { MENU_LABEL_CLASS, SECTIONS, type SectionKey } from './header/sections'
 
 /**
  * Server Component. The four client islands underneath it are the scroll
@@ -22,10 +22,12 @@ import { SECTIONS, type SectionKey } from './header/sections'
  * change to this file only.
  */
 export default async function Header() {
-  const [t, tSections, settings, process, work] = await Promise.all([
+  const [t, tMenu, settings, process, work] = await Promise.all([
     getTranslations('Nav'),
-    // The menu's labels. Not a `Nav` copy of them — see `header/sections.ts`.
-    getTranslations('Sections'),
+    // The menu's labels, which are NOT the sections' titles — `Menu` is short
+    // because the desktop row is 12px tracked capitals. See `header/sections.ts`,
+    // which carries the argument for the two catalogues existing at all.
+    getTranslations('Menu'),
     getSiteSettings(),
     // Both are free on the home page: each is the same deduped query its own
     // section issues, so this adds no round trip there. On the legal routes —
@@ -85,7 +87,7 @@ export default async function Header() {
     (section) => ({
       key: section.id,
       href: { pathname: '/', hash: section.id } as const,
-      label: tSections(section.key),
+      label: tMenu(section.key),
     }),
   )
 
@@ -97,7 +99,7 @@ export default async function Header() {
         // The trailing dot grows over this. `data-cursor` marks every
         // pressable thing on the site and nothing else — see `CursorDot`.
         data-cursor=""
-        className="rounded-xs text-lg font-semibold tracking-tight focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-current"
+        className="text-lg font-semibold tracking-tight focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-current"
       >
         {/* The link keeps its own aria-label, which is the logo's accessible
             name — the SVG itself is aria-hidden. */}
@@ -106,27 +108,33 @@ export default async function Header() {
 
       {/* Desktop.
           `lg` (1024px) and not `md` (768px), and the breakpoint is a
-          measurement rather than a preference. Measured in the browser, in the
-          production build, with the real faces loaded: the Spanish row — the
-          128px wordmark, the 24px gap, and a 680px group holding five labels,
-          ES / EN and the theme icon — wants 832px. `md` gives it 720px (768
-          less the 24px side padding, twice), so the row wrapped onto two lines.
-          It first fits at an 880px viewport; `lg` is the first step past that
-          and leaves 144px spare. English wants 754px and is never the
-          constraint — Spanish sets this breakpoint, as it sets the type.
-          A wrapped header is worse than the menu at this width, so the two
-          links that pushed it over take the whole row into the hamburger
-          instead. The `lg:hidden` on `MobileMenu` below is the other half of
-          this pair and has to move with it. */}
+          measurement rather than a preference. RE-MEASURED after the labels
+          became 12px tracked capitals, because every number here is a
+          consequence of the type: the Spanish row — the 128px wordmark, the
+          24px gap, and a 667px group holding five labels, ES / EN and the theme
+          icon — wants 819px, and first fits at an 867px viewport. `md` gives it
+          720px, so the row would still wrap there. `lg` is the first step past
+          867 and now leaves 205px spare, against 144px before.
+
+          The group barely moved — 680px to 667px — and that is worth knowing
+          rather than assuming: the shorter words and the smaller size give back
+          almost exactly what 0.18em of tracking takes. Do not read "the labels
+          got shorter" as "the header has room now".
+
+          English wants 724px and is never the constraint — Spanish sets this
+          breakpoint, as it sets the type. A wrapped header is worse than the
+          menu at this width, so the two links that pushed it over take the
+          whole row into the hamburger instead. The `lg:hidden` on `MobileMenu`
+          below is the other half of this pair and has to move with it. */}
       <div className="hidden items-center gap-8 lg:flex">
         <nav aria-label={t('primary')}>
-          <ul className="flex items-center gap-8 text-sm font-medium">
+          <ul className={`flex items-center gap-8 ${MENU_LABEL_CLASS}`}>
             {links.map((link) => (
               <li key={link.key}>
                 <Link
                   href={link.href}
                   data-cursor=""
-                  className="rounded-xs transition-opacity hover:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-current"
+                  className="transition-opacity hover:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-current"
                 >
                   {link.label}
                 </Link>
@@ -152,7 +160,7 @@ export default async function Header() {
                   // narrow desktop WINDOW is still a mouse, and `(hover: none)`
                   // is what actually decides whether there is a dot at all.
                   data-cursor=""
-                  className="rounded-xs text-3xl font-semibold tracking-tight focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-jb-700"
+                  className="text-3xl font-semibold tracking-tight focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-jb-700"
                 >
                   {link.label}
                 </Link>

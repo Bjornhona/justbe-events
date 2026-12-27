@@ -10,7 +10,7 @@ import {
 } from '@/sanity/lib/queries'
 
 const LINK_CLASS =
-  'rounded-xs underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-jb-700'
+  'underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-jb-700'
 
 /**
  * Server Component. The end of the page and the point of it — `contact` is

@@ -15,7 +15,7 @@ const LEGAL_LINKS = [
 ] as const
 
 const LINK_CLASS =
-  'rounded-xs underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-jb-700'
+  'underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-jb-700'
 
 /**
  * Server Component — no client JavaScript at all.
@@ -81,7 +81,7 @@ export default async function Footer() {
               }}
               aria-label={t('backToTop')}
               data-cursor=""
-              className="mb-6 inline-block rounded-xs transition-opacity hover:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-jb-700"
+              className="mb-6 inline-block transition-opacity hover:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-jb-700"
             >
               <Logo variant="mark" className="w-10" />
             </Link>

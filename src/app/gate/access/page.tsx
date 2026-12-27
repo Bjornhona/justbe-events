@@ -35,7 +35,7 @@ export default async function GateAccessPage({ searchParams }: PageProps<'/gate/
           required
           aria-invalid={failed || undefined}
           aria-describedby={failed ? 'password-error' : undefined}
-          className={`mt-1.5 w-full rounded-sm border bg-white px-3 py-2.5 text-sm text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-jb-700 ${
+          className={`mt-1.5 w-full border bg-white px-3 py-2.5 text-sm text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-jb-700 ${
             // Colour is not the only signal: the field also gets `aria-invalid`
             // and the written message below it.
             failed ? 'border-red-700' : 'border-line'
@@ -48,7 +48,7 @@ export default async function GateAccessPage({ searchParams }: PageProps<'/gate/
         )}
         <button
           type="submit"
-          className="mt-6 w-full rounded-sm bg-jb-700 px-8 py-3 text-sm font-semibold tracking-wide text-white transition-colors hover:bg-jb-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-jb-700"
+          className="mt-6 w-full bg-jb-700 px-8 py-3 text-sm font-semibold tracking-wide text-white transition-colors hover:bg-jb-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-jb-700"
         >
           Entrar
         </button>

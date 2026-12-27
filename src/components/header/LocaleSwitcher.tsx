@@ -3,6 +3,7 @@
 import { useLocale, useTranslations } from 'next-intl'
 
 import { Link, usePathname, routing } from '@/i18n/routing'
+import { MENU_LABEL_CLASS } from './sections'
 
 const LOCALE_LABELS: Record<string, string> = {
   es: 'ES',
@@ -27,7 +28,7 @@ export function LocaleSwitcher() {
     <div
       role="group"
       aria-label={t('language')}
-      className="flex items-center gap-1 text-sm font-medium"
+      className={`flex items-center gap-1 ${MENU_LABEL_CLASS}`}
     >
       {routing.locales.map((locale, index) => {
         const label = LOCALE_LABELS[locale] ?? locale.toUpperCase()
@@ -55,7 +56,7 @@ export function LocaleSwitcher() {
                 // deliberately gets no `data-cursor`: the dot grows over the
                 // language you can switch to, not the one you are in.
                 data-cursor=""
-                className="rounded-xs opacity-60 transition-opacity hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-current"
+                className="opacity-60 transition-opacity hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-current"
               >
                 {label}
               </Link>

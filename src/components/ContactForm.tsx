@@ -248,7 +248,7 @@ export default function ContactForm() {
         // a value, not a role, so it does not invert. On the dark theme the
         // same gesture is the brand step at 10%: a teal cast over the page
         // ground rather than under it.
-        className="border-jb-500 bg-jb-50/60 rounded-sm border-l-2 p-6 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-jb-700 dark:bg-jb-500/10"
+        className="border-jb-500 bg-jb-50/60 border-l-2 p-6 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-jb-700 dark:bg-jb-500/10"
       >
         <h3 className="font-sans text-h3 text-ink font-medium">
           {t('successTitle')}
@@ -262,7 +262,7 @@ export default function ContactForm() {
             setFormError(null)
           }}
           data-cursor=""
-          className="text-small text-jb-700 mt-6 rounded-xs font-semibold tracking-wide underline underline-offset-4 hover:no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-jb-700"
+          className="text-small text-jb-700 mt-6 font-semibold tracking-wide underline underline-offset-4 hover:no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-jb-700"
         >
           {t('successAgain')}
         </button>
@@ -595,7 +595,7 @@ export default function ContactForm() {
             // form at 16px, which is where a 44px ring drawn around it is worth
             // the most. See `CursorDot`.
             data-cursor=""
-            className="accent-jb-600 mt-1 h-4 w-4 shrink-0 rounded-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-jb-700"
+            className="accent-jb-600 mt-1 h-4 w-4 shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-jb-700"
           />
 
           <div>
@@ -608,7 +608,7 @@ export default function ContactForm() {
                   <Link
                     href="/privacy"
                     data-cursor=""
-                    className="text-jb-700 rounded-xs font-medium underline underline-offset-4 hover:no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-jb-700"
+                    className="text-jb-700 font-medium underline underline-offset-4 hover:no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-jb-700"
                   >
                     {chunks}
                   </Link>
@@ -648,7 +648,7 @@ export default function ContactForm() {
           // `inputClass`. The panel is a red tint on a light ground and has to
           // become a red cast on a dark one, or it is a pale box with
           // `text-red-900` sitting invisibly inside it.
-          className="text-small mt-6 rounded-sm border-l-2 border-red-700 bg-red-50 p-4 text-red-900 dark:border-red-400 dark:bg-red-950/40 dark:text-red-200"
+          className="text-small mt-6 border-l-2 border-red-700 bg-red-50 p-4 text-red-900 dark:border-red-400 dark:bg-red-950/40 dark:text-red-200"
         >
           {/* The heading is only shown for the validation case. "Revisa los
               campos marcados" is a fragment and needs the framing; the other
@@ -666,7 +666,7 @@ export default function ContactForm() {
                 <a
                   href={`mailto:${CONTACT_EMAIL}`}
                   data-cursor=""
-                  className="rounded-xs font-medium underline underline-offset-4 hover:no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700 dark:focus-visible:outline-red-400"
+                  className="font-medium underline underline-offset-4 hover:no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700 dark:focus-visible:outline-red-400"
                 >
                   {chunks}
                 </a>
@@ -733,7 +733,7 @@ function inputClass(invalid: boolean) {
     // the page behind it is a rectangle of border. On the dark theme the same
     // lift has to go the other way — white would be a hole punched in the page
     // — so it reads `paper-alt`, which is already "the ground, one step off".
-    'w-full rounded-sm border bg-white px-3 py-2.5 text-body text-ink dark:bg-paper-alt',
+    'w-full border bg-white px-3 py-2.5 text-body text-ink dark:bg-paper-alt',
     'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-jb-700',
     'disabled:cursor-not-allowed disabled:opacity-60',
     // Colour is not the only signal: the field also gets `aria-invalid` and a
