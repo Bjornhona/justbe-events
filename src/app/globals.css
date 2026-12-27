@@ -54,7 +54,7 @@
    * which is what makes a non-flipping role possible at all.
    *
    * `on-brand` cannot be `text-ink`: that is page ink, it inverts with the
-   * theme, and on the dark theme it would put #f2f5f4 on a mid-teal at 2.0:1.
+   * theme, and on the dark theme it would put #edeae2 on a mid-teal at 2.12:1.
    * A near-black rather than pure #000, so it carries the same warmth the ink
    * neutrals do at this darkness.
    *
@@ -87,7 +87,7 @@
    *
    * CONTRAST, EACH AGAINST THE GROUND IT ACTUALLY SITS ON:
    *   --color-bronze-500 on --color-paper   3.28:1  light theme
-   *   --color-bronze-400 on --color-paper   7.48:1  dark theme
+   *   --color-bronze-400 on --color-paper   8.55:1  dark theme
    *
    * Both clear the 3:1 that WCAG 1.4.11 asks of a non-text graphic. The thread
    * is arguably exempt from that anyway — the steps are a numbered <ol> and the
@@ -101,7 +101,7 @@
    * not lighten it back without re-measuring.
    *
    * ON THE 400: lifted rather than darkened, because on the dark theme the
-   * ground moves the other way. 7.48:1 is well past the bar, which is the right
+   * ground moves the other way. 8.55:1 is well past the bar, which is the right
    * side to have margin on — a hairline on a dark ground is the easier case and
    * the accent can afford to stay warm there. */
   --color-bronze-500: #b18043;
@@ -120,7 +120,7 @@
    * brand colour can land without competing with anything. Sits at the dark end
    * of the ramp above — close to jb-950, pulled slightly greener and lighter.
    *
-   * IT INVERTS. On the dark theme this becomes #faf8f5 — see the `.dark` block
+   * IT INVERTS. On the dark theme this becomes #edeae2 — see the `.dark` block
    * below, which explains why, and `Section`, which explains what that means for
    * anything written on it. Every figure below is the light theme's.
    *
@@ -308,78 +308,110 @@
  * source order: moved above it, `color-scheme` would come out light on a dark
  * page and every native control would render for the wrong ground.
  *
- * CONTRAST, MEASURED ON --color-paper (#0b2927):
- *   --color-ink        14.12:1
- *   --color-line        1.44:1  a hairline, and only ever a border
- *   --color-ink-body   10.08:1
- *   --color-ink-muted   5.62:1  — 4.55:1 on paper-alt, see the token below
- *   --color-jb-500      6.06:1  links, accents, the brand dot
+ * ── IT IS A DEEPER GREEN, NOT A NEAR-BLACK ────────────────────────────────
+ * The whole ramp was taken down roughly six points of L* in one move: the page
+ * ground from #0b2927 to #071c1b and the band from #113a36 to #0e2f2c. The hue
+ * is unchanged and deliberately so — this is the same dark teal the light
+ * theme's interrupting band is painted in, so the dark theme reads as the
+ * brand at night rather than as a generic dark mode. A near-black was the
+ * alternative and was not taken; `docs/nocturne-black.md` keeps those values
+ * if it is ever wanted.
+ *
+ * Going DOWN buys contrast everywhere at once, so every figure in this block
+ * improved and none of them had to be traded. The two numbers that were tight
+ * before are the ones worth naming: `--color-ink-muted` on the alt band went
+ * 4.55:1 → 5.23:1, and the hairline on the alt band went 4.5 → 9.5 points of
+ * L*. The old block warned that paper-alt could not be lifted without lifting
+ * ink-muted with it; the constraint is gone because the band moved the other
+ * way.
+ *
+ * CONTRAST, MEASURED ON --color-paper (#071c1b):
+ *   --color-ink        14.67:1
+ *   --color-ink-body   11.38:1
+ *   --color-ink-muted   6.42:1  — 5.23:1 on paper-alt, see the token below
+ *   --color-jb-500      6.92:1  links, accents, the brand dot
+ *   --color-bronze-500  8.55:1  the process thread, via bronze-400 below
+ *   --color-line        1.67:1  a hairline, and only ever a border
  */
 .dark {
   color-scheme: dark;
 
-  --color-paper: #0b2927;
+  --color-paper: #071c1b;
 
-  /* THE BAND STEP, AND WHY IT STOPS HERE. Alternating tone is the only thing
-   * separating one section from the next, so the paper/paper-alt step has to be
-   * legible as an edge in both themes. It was #0e3330, which is 4.3 points of
-   * L* off the ground — against 3.8 on the light theme, so on paper it looked
-   * like parity and on screen it was not: the step sits at the bottom of the
-   * ramp where equal L* buys far less visible separation. Lifted to 7.2, which
-   * reads as the light theme's edge does.
+  /* THE BAND STEP. Alternating tone is one of the two things separating one
+   * section from the next — the hairline further down this file is the other,
+   * and it is new — so the paper/paper-alt step has to be legible as an edge in
+   * both themes.
    *
-   * It stops at #113a36 rather than going further, and the limit is set by the
-   * type on the band, not by taste. Measured on this value:
+   * 8.4 points of L* off the ground, against 7.2 before and 3.8 on the light
+   * theme. The step sits at the bottom of the ramp where equal L* buys less
+   * visible separation than it does at the top, which is why the dark theme's
+   * number is more than twice the light theme's and still reads as the same
+   * edge. Measured on this value:
    *
-   *   --color-ink-muted  4.55:1  meta and labels — AA, with 0.05 to spare
-   *   --color-jb-500     4.90:1  links, which resolve to jb-500 on this theme
-   *   --color-ink-body   8.06:1
-   *   --color-ink       11.38:1
+   *   --color-ink-muted  5.23:1  meta and labels — AA with real margin now
+   *   --color-jb-500     5.64:1  links, which resolve to jb-500 on this theme
+   *   --color-ink-body   9.28:1
+   *   --color-ink       11.95:1
    *
-   * One more step to #123c38 takes ink-muted to 4.42:1 and fails AA for normal
-   * text — on `Work`'s city/year meta and `People`'s roles, which are exactly
-   * the small grey type that lands on an alt band. Going lighter means lifting
-   * `--color-ink-muted` in the same commit, not on its own. */
-  --color-paper-alt: #113a36;
-  --color-ink: #f2f5f4;
+   * The binding constraint is still `--color-ink-muted`, which lands on this
+   * band as `Work`'s city/year meta and `People`'s roles. It now has 0.73 of
+   * headroom rather than 0.05, so this is the step that may move; it is the one
+   * to re-measure if it does. */
+  --color-paper-alt: #0e2f2c;
+
+  /* Warmer than the #f2f5f4 it replaces, and that is the one change in this
+   * block that is not about contrast. A cool near-white on a green ground reads
+   * as a screen; this is the cream the light theme already uses for `paper`
+   * (#faf8f5) pulled a little further warm, so the two themes are made of the
+   * same two colours in opposite roles. 14.67:1 on the ground. */
+  --color-ink: #edeae2;
+
   --color-ink-body: #c7d2d0;
   --color-ink-muted: #8da09d;
 
-  /* FOLLOWS THE BAND. This was #1b3b38, picked against the old paper-alt; with
-   * the band lifted it landed 0.8 points of L* off it and the rules drawn ON an
-   * alt band disappeared — the footer's divider and every form field's border,
-   * both of which sit on paper-alt here. Lifted to keep the relationship the
-   * light theme has, where the hairline is 8.3 off paper and 4.6 off alt:
+  /* FOLLOWS THE BAND, and it now has two jobs rather than one: the rules drawn
+   * ON a surface — the footer's divider, every form field's border — and the
+   * new rule drawn BETWEEN two sections (see the `[data-ground]` rule below).
+   * The second one is why this value matters more than it used to.
    *
-   *   vs --color-paper      11.7  L*
-   *   vs --color-paper-alt   4.5  L*
+   *   vs --color-paper      17.9  L*
+   *   vs --color-paper-alt   9.5  L*
    *
-   * Firmer on paper than the light theme's 8.3, which is the direction to err
-   * in — a hairline that is slightly present on the ground is a hairline, and
-   * one that vanishes on the band is nothing. Still only ever a border: at
-   * 1.44:1 on the ground there is no size at which this is type. */
-  --color-line: #1e4440;
+   * Both are firmer than the light theme's 8.4 / 4.6, which is the right
+   * direction to err in at this end of the ramp: a hairline that is slightly
+   * present is a hairline, and one that vanishes is nothing. The alt figure is
+   * the one that moved — it was 4.5 and the divider on an alt band was close to
+   * invisible. Still only ever a border: at 1.67:1 on the ground there is no
+   * size at which this is type. */
+  --color-line: #1f4541;
 
   /* THE INTERRUPTION INVERTS. `--color-ink-deep` is not "the dark colour", it
    * is the ground of the one band whose job is to interrupt the page — and a
    * dark band on a dark page interrupts nothing. So here it becomes a band of
    * light, and because `--color-paper` has flipped in the same breath, the
    * `text-paper on bg-ink-deep` that every dark section already writes keeps
-   * its 14.6:1 in both themes with nothing to change. See `Section`. */
-  --color-ink-deep: #faf8f5;
+   * its 14.6:1 in both themes with nothing to change. See `Section`.
+   *
+   * It is `--color-ink`'s value rather than the light theme's `paper`, so the
+   * band is the same cream as the type around it. Written out rather than
+   * `var(--color-ink)`: this is a coincidence of two roles landing on one
+   * colour, not a mapping, and aliasing it would make a later change to either
+   * one silently move the other. */
+  --color-ink-deep: #edeae2;
 
   /* THE TWO TEXT TEALS COLLAPSE ONTO THE BRAND. jb-500 is the brand step and
-   * is unchanged in both themes — it is 6.06:1 on this ground, which is the
-   * same figure it measures on the old dark band.
+   * is unchanged in both themes — 6.92:1 on this ground, up from 6.06:1 on the
+   * ground it replaces.
    *
-   * jb-700 is the AA-safe link colour on light paper and 2.5:1 here, so the
+   * jb-700 is the AA-safe link colour on light paper and 3.15:1 here, so the
    * link role moves to the brand step. Every `text-jb-700` and
    * `outline-jb-700` in the codebase is a link, a focus ring or a required-
    * field asterisk, and all of them follow this one line. The one place that
    * uses jb-700 as a SURFACE — the submit button — reads `text-paper` rather
    * than white precisely so it survives the swap; see `ContactForm`.
    *
-   * jb-600 is the pillar-name and step-number teal. It measures 4.07:1 here,
+   * jb-600 is the pillar-name and step-number teal. It measures 4.57:1 here,
    * better than the 3.64:1 it has on light paper, so this is not a contrast
    * fix: a mid-teal heading on a teal ground shares the ground's hue and stops
    * reading as brand colour at all. See `Pillars`.
@@ -391,7 +423,7 @@
 
   /* The bronze role, mapped the same way and for the same reason: `bronze-500`
    * is the name every component writes, and on this ground it would be the
-   * wrong half of the pair. 3.28:1 on light paper becomes 7.48:1 on dark.
+   * wrong half of the pair. 3.28:1 on light paper becomes 8.55:1 on dark.
    * Nothing that uses it needs a `dark:`. */
   --color-bronze-500: var(--color-bronze-400);
 }
@@ -399,6 +431,47 @@
 body {
   background: var(--color-paper);
   color: var(--color-ink);
+}
+
+/* ── THE RULE BETWEEN TWO SECTIONS ─────────────────────────────────────────
+ * One hairline, drawn only where two sections that share the PAGE GROUND meet.
+ *
+ * Alternating `paper` / `paper-alt` used to be the only thing separating one
+ * section from the next, and the step is small by design — 3.8 points of L* on
+ * the light theme. That is enough when the eye has a long scroll to adjust to
+ * it and not much when two bands meet mid-screen, which is the boundary this
+ * rule marks. It also covers the one case `page.tsx` documents and cannot fix
+ * from there: with `Philosophy` empty and the hero on paper, `Positioning` can
+ * land `paper` directly below a `paper` hero, and that comment says outright
+ * that the boundary "wants a rule or the hero's own closing edge, not a tone".
+ * This is the rule.
+ *
+ * ── WHY `data-ground` AND NOT A `border-t` ON EACH SECTION ────────────────
+ * Whether a boundary needs a line is a fact about the PAIR, and neither half
+ * can see the other: a section does not know its neighbours (that is the whole
+ * reason `page.tsx` owns the alternation), and a `border-t` written into a
+ * component would be drawn whatever came above it. An adjacent-sibling selector
+ * is the only spelling that asks the right question, and it asks it once.
+ *
+ * So every section declares what KIND of ground it is painted on, and the rule
+ * falls out:
+ *
+ *   data-ground="page"  `paper` or `paper-alt` — the alternation
+ *   data-ground="own"   the section brings a ground of its own
+ *
+ * A line appears only between two `page` sections, which is exactly "except
+ * next to the phrase band and the teal band" — and, for the same reason and
+ * without naming it, except next to `Numbers`, the hero's photo-overlay state,
+ * or any future band. A section that brings its own ground IS the separation;
+ * a rule beside it would be furniture on the one part of the page whose job is
+ * to interrupt. `Section` and `Hero` are the two places the attribute is set.
+ *
+ * Unlayered, so it beats the layered utilities, and `--color-line` is the same
+ * hairline every border on the site uses — 8.4 points of L* off paper on the
+ * light theme and 17.9 on the dark one. It costs 1px of height at a boundary
+ * that is already static, so there is nothing here to shift. */
+[data-ground='page'] + [data-ground='page'] {
+  border-top: 1px solid var(--color-line);
 }
 
 /* The header is fixed, so an anchor link would otherwise scroll the section

@@ -19,20 +19,21 @@ Run N1 to N7 in order. One prompt, one diff, one commit, then `/clear`.
 
 ## N1 — Dark colours
 
-In `.dark`, move from green to near-black:
+In `.dark`, keep the green and make it deeper:
 
 | Token | Value |
 | --- | --- |
-| `--color-paper` | `#0a0c0e` |
-| `--color-paper-alt` | `#15191c` |
+| `--color-paper` | `#071c1b` |
+| `--color-paper-alt` | `#0e2f2c` |
 | `--color-ink` | `#edeae2` |
-| `--color-ink-body` | `#cfccc4` |
-| `--color-ink-muted` | `#96948e` |
-| `--color-line` | `#2a2e31` |
+| `--color-ink-body` | `#c7d2d0` |
+| `--color-ink-muted` | `#8da09d` |
+| `--color-line` | `#1f4541` |
 | `--color-ink-deep` | `#edeae2` |
 
 Add a 1px `--color-line` rule between neighbouring sections in both themes, except next to the phrase
-band and the teal band. Leave the light theme's colours as they are. Look for hardcoded greens.
+band and the teal band. Leave the light theme's colours as they are. Look for hardcoded colours
+that don't follow the tokens.
 
 **Done when:** all text passes 4.5:1, neighbouring sections are easy to tell apart, and the form, its
 error messages, the open mobile menu and the footer are all readable.

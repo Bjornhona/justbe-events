@@ -31,8 +31,8 @@ import type { ReactNode } from 'react'
  *
  *   `page`   `bg-paper` — the hero with no photograph behind it, in its `bare`
  *            and `bands` states. jb-700 on #faf8f5 is 5.29:1, and in the dark
- *            theme it resolves to jb-500 on #0b2927, which is 6.06:1. One class,
- *            no `dark:`, and the same colour the site's links already use.
+ *            theme it resolves to jb-500 on #071c1b, which is 6.92:1. One
+ *            class, no `dark:`, and the same colour the site's links use.
  *            NOT jb-500, which is what this used to be in every state: 2.40:1
  *            on paper, under the 3:1 bar at any size.
  *
@@ -45,7 +45,7 @@ import type { ReactNode } from 'react'
  *   `dark`   `bg-ink-deep`, the interrupting band — `Philosophy`. This is the
  *            one ground where the teal cannot follow the page, and `Section`
  *            has the rule written out: jb-400 is 7.05:1 on the light theme's
- *            dark band, and jb-800 is 7.26:1 on the dark theme's light one.
+ *            dark band, and jb-800 is 6.40:1 on the dark theme's light one.
  *            jb-700 is 2.75:1 here and fails at every size, which is why the
  *            `page` answer cannot be reused.
  *

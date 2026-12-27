@@ -104,6 +104,16 @@ export default async function Hero() {
 
   return (
     <section
+      // The hero takes part in the hairline between neighbouring sections, and
+      // it is the one element where which side it is on depends on the state.
+      // `bands` and `bare` are `bg-paper` — the page's own ground — so if
+      // `Philosophy` is empty and `Positioning` comes out `paper`, that
+      // boundary is two paper sections meeting and gets the rule. `overlay` is
+      // a photograph running full bleed, which is a ground of its own and needs
+      // no help being told apart from what follows. See the `[data-ground]`
+      // rule in globals.css, and `Section`, which answers the same question for
+      // the four tones.
+      data-ground={overlay ? 'own' : 'page'}
       className={
         {
           // ── BANDS ──────────────────────────────────────────────────────────

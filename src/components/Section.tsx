@@ -8,8 +8,10 @@ import Reveal from '@/components/Reveal'
  *
  * Two elements on purpose: the <section> carries the background so it runs
  * full-bleed edge to edge, and the inner <div> holds the content to a readable
- * measure. Alternating `tone` is what separates one section from the next —
- * there are no rules or borders between them.
+ * measure. Alternating `tone` is what separates one section from the next, and
+ * since N1 a 1px hairline backs it up wherever two sections share the page
+ * ground — see `TONE_GROUND` below and the `[data-ground]` rule in globals.css.
+ * Neither is written per section: a boundary is a fact about a pair.
  *
  * `max-w-6xl` is 72rem in Tailwind v4 and matches the header's inner container,
  * so section content lines up with the wordmark and nav above it.
@@ -37,8 +39,8 @@ import Reveal from '@/components/Reveal'
  *   TEXT     `text-paper`, dimmed with an opacity modifier for secondary copy.
  *            It needs no `dark:` of its own, and that is the whole trick:
  *            `--color-paper` and `--color-ink-deep` swap together, so the pair
- *            measures 14.6:1 on the light theme and 14.8:1 on the dark one.
- *            `text-paper/70` is 7.79:1 and 5.70:1 respectively — secondary and
+ *            measures 14.56:1 on the light theme and 14.67:1 on the dark one.
+ *            `text-paper/70` is 7.79:1 and 6.01:1 respectively — secondary and
  *            still AA at 13px either way. `text-ink` and `text-ink-muted` are
  *            mixed for the page ground and are unusable here in BOTH themes:
  *            they invert with the band and stay just as invisible on it.
@@ -48,12 +50,12 @@ import Reveal from '@/components/Reveal'
  *            follow the page. On the dark band jb-400 is 7.05:1 and the
  *            `text-jb-700` used everywhere else is 2.75:1 — failing at every
  *            size, with no large-text exemption to fall back on. On the light
- *            band the inversion runs the other way: jb-400 drops to 2.2:1 and
- *            jb-800 is 7.25:1. Note that jb-700 is NOT the answer on the light
- *            band — it maps to jb-500 under `.dark` and measures 2.46:1 there.
+ *            band the inversion runs the other way: jb-400 drops to 1.82:1 and
+ *            jb-800 is 6.40:1. Note that jb-700 is NOT the answer on the light
+ *            band — it maps to jb-500 under `.dark` and measures 2.12:1 there.
  *
- * There is no accent in a dark section today; this is written down so the
- * first one that needs a link does not have to re-derive it.
+ * `Philosophy`'s accented word is this pair, via `ground="dark"` in
+ * `lib/accent.tsx`; that file carries the same two figures.
  *
  * ── tone="brand" IS THE ONE TONE THAT DOES NOT MOVE ───────────────────────
  * The turquoise band above the contact form. Everything above is about tones
@@ -80,6 +82,26 @@ const TONE_CLASS = {
   alt: 'bg-paper-alt',
   dark: 'bg-ink-deep',
   brand: 'bg-brand-ground text-on-brand',
+} as const
+
+/**
+ * Which KIND of ground each tone paints, which is the only thing the hairline
+ * between two sections needs to know. The rule itself is one selector in
+ * globals.css and the reasoning is there; this is the half of it that lives
+ * with the tones, so a fifth tone cannot be added without answering the
+ * question.
+ *
+ * `paper` and `alt` are the page's own alternation, so two of them meeting is a
+ * boundary the reader has to be shown. `dark` and `brand` bring a ground of
+ * their own, so the boundary is already loud and a rule beside it would be
+ * furniture — which is what "except next to the phrase band and the teal band"
+ * asks for, stated as a property rather than as a list of section names.
+ */
+const TONE_GROUND = {
+  paper: 'page',
+  alt: 'page',
+  dark: 'own',
+  brand: 'own',
 } as const
 
 /**
@@ -114,10 +136,11 @@ export type LightTone = 'paper' | 'alt'
  * system, and the display type stays the loudest thing on the band.
  *
  * `text-ink-muted` measures 5.93:1 on `paper` and 5.16:1 on `paper-alt` in the
- * light theme, and 5.62:1 / 4.55:1 in the dark one — AA at 13px on all four
- * grounds, with the alt band in the dark theme the tight one (see the token's
- * own note in globals.css, which is why `--color-paper-alt` cannot be lifted
- * further without lifting `--color-ink-muted` too).
+ * light theme, and 6.42:1 / 5.23:1 in the dark one — AA at 13px on all four
+ * grounds. The dark theme's alt band used to be the tight one at 4.55:1 and is
+ * no longer: it gained most of a point when the whole dark ramp went deeper.
+ * It is still the tightest of the four, so it is the one to re-measure if
+ * `--color-paper-alt` ever moves back up.
  *
  * ── NOT FOR tone="dark", NOR FOR tone="brand" ────────────────────────────
  * `ink-muted` is mixed for the page ground and is unusable on the interrupting
@@ -126,7 +149,8 @@ export type LightTone = 'paper' | 'alt'
  * title and neither should: `Philosophy` is one phrase alone in the band and
  * `Numbers` is four figures, and a label over either would be furniture on the
  * one part of the page whose job is to have none. A dark section that ever
- * does want one needs `text-paper/70` (7.79:1) and a reason.
+ * does want one needs `text-paper/70` (7.79:1 light, 6.01:1 dark) and a
+ * reason.
  *
  * `brand` is the same answer and then some. `ink-muted` measures 2.28:1 on the
  * teal in the light theme and 1.09:1 in the dark one — it inverts and the band
@@ -178,6 +202,7 @@ export default function Section({
   return (
     <section
       id={id}
+      data-ground={TONE_GROUND[tone]}
       className={[TONE_CLASS[tone], className].filter(Boolean).join(' ')}
     >
       {/* The page's vertical rhythm, set once. The empty space is the effect,
