@@ -91,20 +91,28 @@ export default async function Header() {
     }),
   )
 
+  // The wordmark, written once and rendered twice: here in the top bar, and
+  // again inside the open mobile overlay, which is opaque and covers this one.
+  // Built as a variable rather than a second copy of the markup so the two
+  // cannot drift — see the `brand` prop in `MobileMenu`.
+  const brand = (
+    <Link
+      href={{ pathname: '/', hash: '#main' }}
+      aria-label={t('home')}
+      // The trailing dot grows over this. `data-cursor` marks every
+      // pressable thing on the site and nothing else — see `CursorDot`.
+      data-cursor=""
+      className="text-lg font-semibold tracking-tight focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-current"
+    >
+      {/* The link keeps its own aria-label, which is the logo's accessible
+          name — the SVG itself is aria-hidden. */}
+      <Logo className="w-28 sm:w-32" />
+    </Link>
+  )
+
   return (
     <HeaderShell overImage={overImage}>
-      <Link
-        href={{pathname: "/", hash: "#main"}}
-        aria-label={t('home')}
-        // The trailing dot grows over this. `data-cursor` marks every
-        // pressable thing on the site and nothing else — see `CursorDot`.
-        data-cursor=""
-        className="text-lg font-semibold tracking-tight focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-current"
-      >
-        {/* The link keeps its own aria-label, which is the logo's accessible
-            name — the SVG itself is aria-hidden. */}
-        <Logo className="w-28 sm:w-32" />
-      </Link>
+      {brand}
 
       {/* Desktop.
           `lg` (1024px) and not `md` (768px), and the breakpoint is a
@@ -149,18 +157,40 @@ export default async function Header() {
       {/* Mobile. The same links again, rendered on the server and handed to the
           overlay as children. The two navs carry different aria-labels so
           assistive tech does not announce two identical landmarks. */}
-      <MobileMenu>
+      <MobileMenu brand={brand}>
         <nav aria-label={t('mobile')}>
-          <ul className="flex flex-col gap-6">
+          {/* THE DISPLAY FACE, AND WHY IT IS ALLOWED HERE.
+              40px clears the 28px floor the Didone is held to by a wide margin
+              — see the note on the display steps in globals.css. It is written
+              as an arbitrary size rather than taken from the scale because none
+              of the steps is 40px: `--text-h3` tops out at 32 and `--text-h2`
+              floors at 36 and then grows with the viewport, which is exactly
+              what a fixed overlay does not want. An arbitrary size carries no
+              leading or tracking of its own, so both are stated: `leading-tight`
+              because 40px display type set at the body's 1.6 would rag apart,
+              and the h2 step's -0.02em because that is the tracking every other
+              title on the site at this scale already has.
+
+              Normal case, not the capitals of the desktop row: this is the one
+              place the menu is the page rather than a strip above it, and the
+              labels are reading size here.
+
+              `gap-1` rather than the old `gap-6`: at 40px with tight leading
+              the lines carry their own rhythm, and six units of space between
+              them read as six separate buttons rather than one list. */}
+          <ul className="flex flex-col gap-1">
             {links.map((link) => (
-              <li key={link.key}>
+              // `data-menu-item` is the stagger: one rule, `nth-child` delays,
+              // and no JavaScript. See `@keyframes menu-rise` in globals.css,
+              // which also explains why the animation cannot live in Motion.
+              <li key={link.key} data-menu-item="">
                 <Link
                   href={link.href}
                   // Tagged even though the overlay only exists below `lg`: a
                   // narrow desktop WINDOW is still a mouse, and `(hover: none)`
                   // is what actually decides whether there is a dot at all.
                   data-cursor=""
-                  className="text-3xl font-semibold tracking-tight focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-jb-700"
+                  className="font-display inline-block py-1 text-[2.5rem] leading-tight tracking-[-0.02em] transition-opacity hover:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-jb-700"
                 >
                   {link.label}
                 </Link>
@@ -168,10 +198,18 @@ export default async function Header() {
             ))}
           </ul>
         </nav>
+
         {/* The same pair as the desktop row, in the same order and the same
             type scale — the overlay is where both live on a phone, because the
-            collapsed header is the wordmark and the burger and nothing else. */}
-        <div className="flex items-center gap-8">
+            collapsed header is the wordmark and the word "Menú" and nothing
+            else.
+
+            The rule above them is the brief's, and it is the page's own
+            `--color-line` so it is the same hairline that separates two
+            sections and draws every form field's border. It also does the
+            grouping the old `gap-10` was doing by distance alone: the links are
+            the menu, these two are the settings. */}
+        <div className="border-line mt-10 flex items-center gap-8 border-t pt-8">
           <LocaleSwitcher />
           <ThemeToggle defaultTheme={defaultTheme} />
         </div>

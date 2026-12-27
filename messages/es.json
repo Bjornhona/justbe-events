@@ -3,8 +3,8 @@
     "primary": "Navegación principal",
     "mobile": "Navegación principal (móvil)",
     "home": "B Events, ir al inicio",
-    "openMenu": "Abrir el menú",
-    "closeMenu": "Cerrar el menú",
+    "menu": "Menú",
+    "close": "Cerrar",
     "language": "Idioma",
     "theme": "Tema oscuro",
     "skipToContent": "Saltar al contenido"

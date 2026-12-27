@@ -433,6 +433,51 @@ body {
   color: var(--color-ink);
 }
 
+/* ── THE MOBILE MENU'S LINKS, ARRIVING ─────────────────────────────────────
+ * Each link rises 12px and fades, 60ms after the one above it.
+ *
+ * ── WHY CSS AND NOT MOTION ────────────────────────────────────────────────
+ * The links are Server Components. `MobileMenu` is a client island that takes
+ * them as opaque `children` precisely so the labels and the locale switcher
+ * stay on the server — see that file. Motion cannot stagger children it cannot
+ * see, and cloning them to attach variants is the thing the component is built
+ * to avoid. An `nth-child` delay needs nothing from JavaScript, costs nothing
+ * in the bundle, and handles a list whose length changes with the dataset:
+ * `Process` and `Work` remove their own links, so this is three, four or five
+ * items depending on what Barbara has published.
+ *
+ * ── THE TIMING ────────────────────────────────────────────────────────────
+ * 250ms each, 60ms apart. The fifth and last starts at 240ms and lands at
+ * 490ms, which is the whole sequence inside the half second the brief asks
+ * for. Six delays are written out so a sixth link would still be covered; past
+ * that the rule simply stops staggering rather than running long, which is the
+ * right way to fail.
+ *
+ * ── REDUCED MOTION ────────────────────────────────────────────────────────
+ * `opacity: 0` lives ONLY in the keyframe's `from`, never in the element's own
+ * rule. So when the media query below switches the animation off, the resting
+ * state is already the visible one and the links are simply there — no
+ * `!important` override needed, and no window in which they are invisible.
+ * This is the opposite construction to `[data-reveal]`, which IS server-
+ * rendered at `opacity: 0` and therefore does need the override further down. */
+@keyframes menu-rise {
+  from {
+    opacity: 0;
+    translate: 0 12px;
+  }
+}
+
+[data-menu-item] {
+  animation: menu-rise 250ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+[data-menu-item]:nth-child(1) { animation-delay: 0ms }
+[data-menu-item]:nth-child(2) { animation-delay: 60ms }
+[data-menu-item]:nth-child(3) { animation-delay: 120ms }
+[data-menu-item]:nth-child(4) { animation-delay: 180ms }
+[data-menu-item]:nth-child(5) { animation-delay: 240ms }
+[data-menu-item]:nth-child(6) { animation-delay: 300ms }
+
 /* ── THE RULE BETWEEN TWO SECTIONS ─────────────────────────────────────────
  * One hairline, drawn only where two sections that share the PAGE GROUND meet.
  *
@@ -553,5 +598,13 @@ html {
    * on this page works the same way — see the notes above. */
   .animate-sweep {
     animation: none !important;
+  }
+
+  /* The mobile menu's links, simply there. Switching the animation off is the
+     whole fix and needs no companion override, because the resting state is
+     already the visible one — `opacity: 0` is in the keyframe and nowhere
+     else. See the note at `@keyframes menu-rise`. */
+  [data-menu-item] {
+    animation: none;
   }
 }
