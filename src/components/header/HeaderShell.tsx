@@ -107,13 +107,23 @@ export function HeaderShell({
        * `aria-hidden` and `absolute inset-0`: it is a surface, with nothing in
        * it to read and no box of its own to contribute. The content below is
        * `relative` so it paints over this rather than under it — the blur makes
-       * this a stacking context, so DOM order alone would not be enough. */}
+       * this a stacking context, so DOM order alone would not be enough.
+       *
+       * `header-glass` rather than `bg-paper/95 backdrop-blur-sm`: 75% paper
+       * and a 12px blur, with a solid fallback where `backdrop-filter` is
+       * unsupported and where the visitor has asked for reduced transparency.
+       * It is one class in globals.css because those two fallbacks are
+       * conditional rules that have to beat the first one on source order —
+       * that file carries the reasoning and the contrast figures. It is applied
+       * ONLY in the solid branch, so it never has to out-specify
+       * `bg-transparent`, which is a layered utility it would silently win
+       * against. */}
       <div
         aria-hidden="true"
         className={[
           'absolute inset-0',
           'transition-colors duration-300 ease-out motion-reduce:transition-none',
-          solid ? 'bg-paper/95 backdrop-blur-sm' : 'bg-transparent',
+          solid ? 'header-glass' : 'bg-transparent',
         ].join(' ')}
       />
 

@@ -68,9 +68,19 @@ export default function Logo({
         focusable="false"
         className={className}
       >
+        {/* THE MARK DOES NOT THEME, AND THAT IS THE FIX.
+            jb-500 is the one step of the ramp `.dark` leaves alone and
+            `--color-on-brand` does not flip either — see the pairing's note in
+            globals.css — so the disc is the same object in both themes, which
+            is what a mark has to be.
+            It read `--color-ink` before, which is PAGE ink: #2c2725 on the teal
+            on the light theme, and #edeae2 on the same teal on the dark one at
+            2.12:1, where the B dissolved into its own background. The B is type
+            on a filled brand surface, which is the one thing `on-brand` names;
+            on jb-500 it measures 6.93:1. */}
         <circle cx="50" cy="50" r="50" fill="var(--color-jb-500)" />
         <g transform={MARK_TRANSFORM}>
-          <path d={B_PATH} fill="var(--color-ink)" />
+          <path d={B_PATH} fill="var(--color-on-brand)" />
         </g>
       </svg>
     )

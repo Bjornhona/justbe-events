@@ -478,6 +478,74 @@ body {
 [data-menu-item]:nth-child(5) { animation-delay: 240ms }
 [data-menu-item]:nth-child(6) { animation-delay: 300ms }
 
+/* ── THE HEADER'S GLASS, AND THE TWO WAYS IT IS NOT GLASS ──────────────────
+ * The scrolled header's ground: `--color-paper` at 75% with a 12px background
+ * blur, so the page reads through it as colour and movement rather than as
+ * content. Applied to `HeaderShell`'s separate background LAYER, never to the
+ * <header> — a backdrop filter makes an element the containing block for its
+ * fixed descendants, which traps the mobile menu's `fixed inset-0` overlay in
+ * a 4.5rem strip. The long version of that is in `HeaderShell`.
+ *
+ * ── WHY THIS IS CSS AND NOT `bg-paper/75 backdrop-blur-md` ────────────────
+ * Two conditions have to turn the translucency off, and both are media/support
+ * queries whose precedence against a utility is decided by Tailwind's internal
+ * sort order rather than by anything written here. One class with three rules
+ * in source order is a thing that can be read and predicted.
+ *
+ * ── SOLID IS THE RESTING STATE ────────────────────────────────────────────
+ * The opaque background is the base rule and the translucency is opted INTO
+ * inside `@supports`, rather than the reverse. A browser without
+ * `backdrop-filter` would otherwise get 75% paper with nothing blurred behind
+ * it — the header labels over raw page content, which is the one state the
+ * contrast figures below do not cover. Same construction as `menu-rise`: the
+ * resting state is the safe one, so nothing has to be overridden back.
+ *
+ * `prefers-reduced-transparency` is the visitor asking for exactly this, and
+ * it comes LAST so it wins on source order. It is deliberately not folded into
+ * the `@supports` query as `not (prefers-reduced-transparency: reduce)`: an
+ * unknown media feature evaluates to false, and negating it stays false, so
+ * every browser that does not implement the feature — Firefox, today — would
+ * lose the glass instead of keeping it.
+ *
+ * ── CONTRAST, WHICH IS WHAT CHOSE 75% ─────────────────────────────────────
+ * The labels are 12px `currentColor` (see `MENU_LABEL_CLASS`), so the bar is
+ * 4.5:1, and the ground is now whatever is scrolling behind. Measured by
+ * compositing each band's flat colour under 75% paper — the blur only mixes
+ * neighbouring pixels, so a flat worst case is the conservative one:
+ *
+ *   LIGHT, `text-ink` on 75% #faf8f5 over…
+ *     --color-ink-deep (the dark band)        8.33:1   ← the worst case
+ *     --color-brand-ground (the teal band)   11.06:1
+ *     a black photographic frame               7.62:1
+ *   DARK, `text-ink` on 75% #071c1b over…
+ *     --color-ink-deep (which inverts, #edeae2) 7.09:1
+ *     a white photographic frame                6.58:1
+ *
+ * The hero photograph is in that list because the glass can be over it: the
+ * header turns solid at 80px of scroll and the hero is a full screen tall. The
+ * floor is 6.58:1, so 75% has ~1.5x of headroom at its worst point; if the
+ * paper step is ever lowered, these are the two photographic figures to
+ * re-measure first, because they are the ones with no band colour to help. */
+.header-glass {
+  background-color: var(--color-paper);
+}
+
+@supports ((backdrop-filter: blur(12px)) or (-webkit-backdrop-filter: blur(12px))) {
+  .header-glass {
+    background-color: color-mix(in srgb, var(--color-paper) 75%, transparent);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .header-glass {
+    background-color: var(--color-paper);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
 /* ── THE RULE BETWEEN TWO SECTIONS ─────────────────────────────────────────
  * One hairline, drawn only where two sections that share the PAGE GROUND meet.
  *

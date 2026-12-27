@@ -21,11 +21,15 @@ import { Link } from '@/i18n/routing'
  * returned to its resting position off the left edge.
  *
  * ── WHAT IT TOOK FROM WHICH BUTTON ────────────────────────────────────────
- * Shape and type come from the form's submit (`text-small`, `px-8`, `py-3`,
- * `font-semibold tracking-wide`). The fill and the focus ring come from the
- * hero's. So the hero's label steps down from `text-body` to `text-small` and
- * the form's surface steps up from jb-700 to jb-500 — in both cases the shared
- * value won, rather than one button keeping a private one.
+ * Shape and type come from the form's submit (`text-small`, `px-8`, `py-3`).
+ * The fill and the focus ring come from the hero's. So the hero's label steps
+ * down from `text-body` to `text-small` and the form's surface steps up from
+ * jb-700 to jb-500 — in both cases the shared value won, rather than one button
+ * keeping a private one.
+ *
+ * The LABEL has since left both of them. It was `font-semibold tracking-wide`,
+ * which is sentence-case Satoshi at a weight nothing else on the page uses; it
+ * is the menu's small spaced capitals now, at 13px and weight 500. See `SHELL`.
  *
  * ── CORNERS COME FROM NEITHER ANY MORE ────────────────────────────────────
  * Both buttons were `rounded-sm`. The button is square now, and so is every
@@ -123,7 +127,25 @@ const SWEEP =
  */
 const SHELL = [
   'group relative isolate inline-flex min-h-13 items-center justify-center gap-2 overflow-hidden px-8 py-3',
-  'text-small font-semibold tracking-wide',
+  // THE LABEL IS THE MENU'S TYPE — see `MENU_LABEL_CLASS` in
+  // `header/sections.ts`, which is the same Satoshi, the same `uppercase` and
+  // the same 0.18em. Two deliberate differences: 13px rather than 12px and
+  // weight 500 rather than 400, because this is a control rather than
+  // navigation and reads at arm's length from the menu, never beside it.
+  //
+  // WRITTEN OUT RATHER THAN COMPOSED FROM THAT CONSTANT. Spreading it and
+  // appending `text-small font-medium` would leave `text-xs`/`text-small` and
+  // `font-normal`/`font-medium` fighting, and Tailwind resolves a conflict
+  // like that by the order the utilities appear in the generated stylesheet,
+  // not the order they appear in the string — so which size won would be a
+  // property of the build. Two values are duplicated; neither is a decision
+  // this file is free to make differently, and the comment is the link.
+  //
+  // THE HEIGHT DOES NOT MOVE, which the brief asks for explicitly. `text-small`
+  // is unchanged, so the line box is still 19.5px and `min-h-13` (52px) is
+  // still what sets the height — the padding never reached it. `uppercase` and
+  // the tracking only change the label's WIDTH.
+  'font-sans text-small font-medium tracking-[0.18em] uppercase',
   'bg-jb-500 text-on-brand',
   // REDUCED MOTION IS A COLOUR CHANGE AND NOTHING ELSE. The band is removed
   // (`motion-reduce:hidden` above), the arrow does not move and the press does
@@ -248,8 +270,8 @@ export default function Button({
  * pointer is there, the band having crossed once and gone.
  *
  * `strokeWidth` 2 rather than the 1.5 the site's other icons use: those are
- * `size-4` on body type, this is `size-3.5` beside a semibold label, and 1.5
- * units on a 24-unit grid at 14px renders under a pixel and reads as grey.
+ * `size-4` on body type, this is `size-3.5` beside a 13px label, and 1.5 units
+ * on a 24-unit grid at 14px renders under a pixel and reads as grey.
  */
 function Arrow({ animated }: { animated: boolean }) {
   return (

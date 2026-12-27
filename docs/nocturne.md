@@ -1,62 +1,55 @@
 # Nocturne
 
-Branch: `nocturne`, created from `main` after the shared button and T3 are merged.
+Branch: `nocturne`. This file is the only plan for this branch. Ignore `docs/nocturne-black.md`.
 
-Run N1 to N7 in order. One prompt, one diff, one commit, then `/clear`.
+## Where we are
+
+- [x] Shared button, Tiffany band (T3), sliding phrases (M1)
+- [x] N1 Dark colours and section lines
+- [x] N2 Font
+- [x] Square corners and short menu labels
+- [x] Mobile menu
+- [ ] **S1 Small polish**
+- [ ] N3 Hero entrance and scroll
+- [ ] N4 Projects
+- [ ] N5 Services
+- [ ] N6 Sliding phrases, adjusted to the new look
+- [ ] N7 About text
+
+One step at a time: run it, look at it, commit, push, `/clear`.
 
 ## Rules for every step
 
+- Do only the step you were asked for. Show the diff and wait for approval before committing.
+- After approval, tick the step in the list above and include that in the same commit.
 - Keep all texts, Sanity data, the logo, the contact form and the menu as they are.
-- Teal is the main accent wherever the reference design uses gold. The bronze stays on the process
-  thread only.
+- Don't change the button's colours, shape, size or hover effect. S1 changes its label only.
+- Teal is the main accent. The bronze stays on the process thread only.
+- Boxes have square corners. Only the cursor, the hero dot and the B mark are round.
+- "Menu style" means `MENU_LABEL_CLASS`: Satoshi, 12px, uppercase, wide spacing.
 - Reduce Motion: everything is in its final place, with no movement.
 - Without JavaScript, all text and photos are visible.
 - Lenis, the cursor ring and all five menu links must still work.
 - Check es and en, both themes, at 375, 1024 and 1440. No horizontal scrollbar, no layout shift.
-- Show the diff before committing.
 
 ---
 
-## N1 — Dark colours
+## S1 — Small polish
 
-In `.dark`, keep the green and make it deeper:
+**Glass header.** At the top of the page the header stays transparent over the hero. Once scrolled, it
+becomes frosted glass: `--color-paper` at about 75% with a 12px background blur, and a thin
+`--color-line` rule below. Put the blur on the header's separate background layer, never on the header
+itself, because that breaks the mobile menu. Use a solid background if the browser doesn't support
+blur or the visitor asks for reduced transparency. The open mobile menu stays solid.
 
-| Token | Value |
-| --- | --- |
-| `--color-paper` | `#071c1b` |
-| `--color-paper-alt` | `#0e2f2c` |
-| `--color-ink` | `#edeae2` |
-| `--color-ink-body` | `#c7d2d0` |
-| `--color-ink-muted` | `#8da09d` |
-| `--color-line` | `#1f4541` |
-| `--color-ink-deep` | `#edeae2` |
+**Button text.** The hero and form button labels use the menu style, at 13px and weight 500. Keep the
+button exactly the same height, with the arrow and light sweep unchanged.
 
-Add a 1px `--color-line` rule between neighbouring sections in both themes, except next to the phrase
-band and the teal band. Leave the light theme's colours as they are. Look for hardcoded colours
-that don't follow the tokens.
+**Footer logo.** The small round B mark looks the same in both themes: `jb-500` background, the B in
+`--color-on-brand`. If it is no longer a circle, make it one again.
 
-**Done when:** all text passes 4.5:1, neighbouring sections are easy to tell apart, and the form, its
-error messages, the open mobile menu and the footer are all readable.
-
----
-
-## N2 — Font
-
-Replace Clash Display with **Bodoni Moda**, normal and italic, through `next/font/google` so it is
-self-hosted. Point `--font-display` at it. Remove the Clash files if nothing uses them.
-
-- Weight 400. Letter spacing -0.03em in the hero, -0.02em in titles. Line height about 1.
-- Use it at 28px and above only. Anything smaller that uses the display font today, such as the
-  process step titles, changes to Satoshi 500.
-- Satoshi stays for everything else.
-- `withAccent()` also sets the starred word in italic. It must work in the hero, the phrase band and
-  the teal band.
-- Accent colour: `jb-500` over the hero photo, inherited on the teal band, and `jb-700` elsewhere,
-  which `.dark` already maps to a lighter teal. On the phrase band, use a teal that passes 3:1 on its
-  background in both themes.
-
-**Done when:** line breaks look right in both languages, accents (í, ú, ñ) aren't cut off, and a phrase
-without asterisks looks normal, with no asterisk ever printed on the page.
+**Done when:** menu labels pass 4.5:1 while light, dark and teal sections scroll behind the glass, in
+both themes (raise the 75% if they don't), and the mobile menu still covers the whole screen when opened mid-page.
 
 ---
 
@@ -72,10 +65,20 @@ Replace the current hero entrance. Don't stack both.
 - The photo slowly zooms from 1.08 to about 1.15 and moves slower than the page.
 - The headline, sub-text and button fade out before they reach the header.
 
-Only `transform` and `opacity` animate. The button can be clicked for as long as it is visible.
+Only `transform` and `opacity` animate. Fade the button through a wrapper, not on the button itself. It
+can be clicked for as long as it is visible.
 
-**Done when:** the headline is in the HTML, the mask cuts off no accents or descenders, and scrolling
-back up restores everything.
+**The sliding phrase** is already in the hero. Keep the order photo, phrase, dark gradient, headline,
+and fade the phrase out together with the headline.
+
+**Menu contrast.** The header labels only just pass over the photo (4.86:1 desktop, 4.95:1 mobile).
+Darken the top of the gradient slightly so both reach 6:1, also while the photo moves.
+
+**Known bug to fix here.** Without JavaScript the h1 stays at opacity 0, because it is a grandchild of
+`[data-reveal]` and the `<noscript>` rule doesn't reach it.
+
+**Done when:** the headline is in the HTML and visible with JavaScript off, the mask cuts off no
+accents or descenders, and scrolling back up restores everything.
 
 ---
 
@@ -85,7 +88,7 @@ back up restores everything.
 the right column starts lower, and there is plenty of space between projects. On mobile, one column.
 
 **Under each photo:** a small teal number in italic (I, II, III, IV), the project name in the display
-font at about 30px, the city and year in small spaced capitals, then the existing text.
+font at about 30px, the city and year in the menu style, then the existing text.
 
 **As each photo enters the screen, once, about 1.2s:** it uncovers from bottom to top while the image
 settles from scale 1.25 to 1.
@@ -123,11 +126,12 @@ On mobile: rows only, no hover effect and no photo.
 
 ## N6 — Sliding phrases
 
-Run M1 from `docs/brand-motion.md`, with these changes:
+They already work. Change only this:
 
-- Use `--font-display` in italic, weight 600, not Clash Display. Bodoni's thin lines disappear at 400.
-- In the hero, the order is photo, phrase, dark gradient, headline. The phrase must work together with
-  the photo movement from N3 and fade out with the headline.
+- Use `--font-display` in italic, weight 600. Download that weight, so the browser doesn't fake it.
+- Check that the hero phrase is subtle but visible, and that the headline is still the easiest thing
+  to read.
+- Check that the phrase behind the process section doesn't make the steps harder to read.
 
 ---
 
