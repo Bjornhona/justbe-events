@@ -54,20 +54,42 @@ import Reveal from '@/components/Reveal'
  *
  * There is no accent in a dark section today; this is written down so the
  * first one that needs a link does not have to re-derive it.
+ *
+ * ── tone="brand" IS THE ONE TONE THAT DOES NOT MOVE ───────────────────────
+ * The turquoise band above the contact form. Everything above is about tones
+ * whose values swap with the theme; this one does not, in either direction —
+ * `--color-brand-ground` and `--color-on-brand` are both absent from the
+ * `.dark` block on purpose, so the band renders identically in both themes and
+ * reads as the brand rather than as part of the page. The reasoning is written
+ * out at the tokens in globals.css; the short version is that a band which
+ * changed with the theme would be a section, and this is a logo.
+ *
+ * It is also the only tone that sets its own TYPE colour. Every other tone
+ * paints the ground and leaves the text to the section, because page ink is a
+ * role that already tracks the ground — but `on-brand` is not a role, it is the
+ * other half of a fixed pair, and a `brand` section that forgot to write it
+ * would put inverting page ink on a non-inverting teal (2.0:1 on the dark
+ * theme). So the pairing is applied here, once, and a section using this tone
+ * needs no colour utility of its own. Black on teal measures 6.93:1.
+ *
+ * Like `dark`, it takes NO part in the automatic alternation in `page.tsx` —
+ * see `LightTone` below. It is placed deliberately or not at all.
  */
-const TONE_BG = {
+const TONE_CLASS = {
   paper: 'bg-paper',
   alt: 'bg-paper-alt',
   dark: 'bg-ink-deep',
+  brand: 'bg-brand-ground text-on-brand',
 } as const
 
 /**
  * The two tones that take part in the page's alternation, which is why they are
- * named apart from `dark`: a section on the light ground does not choose its own
- * tone any more, it is handed one by `page.tsx`, and only these two are ever
- * handed out. `dark` is excluded on purpose — the interrupting band is a
- * property of the section (see below), not a position in a sequence, so a
- * section that is dark says so itself and is skipped by the alternation.
+ * named apart from `dark` and `brand`: a section on the light ground does not
+ * choose its own tone any more, it is handed one by `page.tsx`, and only these
+ * two are ever handed out. The other two are excluded on purpose — the
+ * interrupting band and the brand band are properties of the section (see
+ * above), not positions in a sequence, so a section that is one of them says so
+ * itself and is skipped by the alternation.
  */
 export type LightTone = 'paper' | 'alt'
 
@@ -97,7 +119,7 @@ export type LightTone = 'paper' | 'alt'
  * own note in globals.css, which is why `--color-paper-alt` cannot be lifted
  * further without lifting `--color-ink-muted` too).
  *
- * ── NOT FOR tone="dark" ───────────────────────────────────────────────────
+ * ── NOT FOR tone="dark", NOR FOR tone="brand" ────────────────────────────
  * `ink-muted` is mixed for the page ground and is unusable on the interrupting
  * band in BOTH themes — it inverts with the band and stays just as invisible,
  * exactly as the note above says of `text-ink`. Neither dark section has a
@@ -105,6 +127,12 @@ export type LightTone = 'paper' | 'alt'
  * `Numbers` is four figures, and a label over either would be furniture on the
  * one part of the page whose job is to have none. A dark section that ever
  * does want one needs `text-paper/70` (7.79:1) and a reason.
+ *
+ * `brand` is the same answer and then some. `ink-muted` measures 2.28:1 on the
+ * teal in the light theme and 1.09:1 in the dark one — it inverts and the band
+ * does not, so it is worse there than on the interrupting band, where at least
+ * the two move together. And the band is one line by definition: a label above
+ * it would be naming a section, which is exactly what it is not. It passes none.
  *
  * ── THE REVEAL IS ITS OWN ─────────────────────────────────────────────────
  * Wrapped here rather than folded into the section's content reveal, because
@@ -135,7 +163,7 @@ export default function Section({
   children,
 }: {
   id: string
-  tone?: keyof typeof TONE_BG
+  tone?: keyof typeof TONE_CLASS
   /** `tall` is 1.5x the standard rhythm — the hero uses the same multiple. */
   padding?: 'standard' | 'tall'
   /**
@@ -150,7 +178,7 @@ export default function Section({
   return (
     <section
       id={id}
-      className={[TONE_BG[tone], className].filter(Boolean).join(' ')}
+      className={[TONE_CLASS[tone], className].filter(Boolean).join(' ')}
     >
       {/* The page's vertical rhythm, set once. The empty space is the effect,
           not a side-effect of something else growing — if a section looks too

@@ -34,26 +34,46 @@
   --color-jb-900: #104b49;
   --color-jb-950: #032e2c;
 
-  /* TYPE ON A FILLED BRAND SURFACE. The hero's CTA is the only filled button on
-   * the page, and `bg-jb-500` is a value rather than a role — it is the brand
-   * step and it is the same #0fb5ae in both themes (see the `.dark` block, which
-   * remaps jb-700 and jb-600 onto it and leaves the 500 alone). So the type on
-   * it cannot be `text-ink`: that is page ink, it inverts with the theme, and on
-   * the dark theme it would put #f2f5f4 on a mid-teal at 2.0:1.
+  /* ── THE FILLED BRAND SURFACE, AND THE TYPE ON IT ─────────────────────────
+   * Two names for one pairing. `brand-ground` is the teal a large filled area
+   * is painted in; `on-brand` is the only type colour that may sit on it.
    *
-   * This is therefore DELIBERATELY NOT OVERRIDDEN IN `.dark`. One value, both
-   * themes — which is only correct because the ground it sits on is also one
-   * value in both themes. A near-black rather than pure #000 so it carries the
-   * same warmth the ink neutrals do at this darkness.
+   * NEITHER FLIPS IN `.dark`, AND THAT IS THE WHOLE POINT. Every other colour
+   * in this file is a role whose value swaps with the theme, so a component
+   * written against it changes with the page. These two do not swap, so a band
+   * painted in them is IDENTICAL in both themes — it stops reading as part of
+   * the page and starts reading as the brand, which is what the brief asks the
+   * turquoise band above the contact form to do. If you are here because the
+   * band "looks wrong on the dark theme": it is meant to look like that on both.
+   * Do not add a `.dark` override, and do not alias either name onto a role.
    *
-   * CONTRAST, against the two grounds this ever lands on:
-   *   --color-jb-500   6.88:1  the resting button
-   *   --color-jb-400   8.01:1  hover, in both themes — jb-400 does not invert
+   * `brand-ground` is `var(--color-jb-500)` rather than a second copy of
+   * #0fb5ae: it is a mapping, not a value, and should move if the brand ever
+   * does. jb-500 is the one step of the ramp the `.dark` block leaves alone
+   * (see it: jb-700 and jb-600 are remapped onto it and the 500 is untouched),
+   * which is what makes a non-flipping role possible at all.
    *
-   * Both clear AA for normal text with room to spare, so the button does not
-   * depend on its 17px size. Not available to anything else: there is no other
-   * filled brand surface, and if one is ever added it has to be `jb-500` for
-   * these figures to hold. */
+   * `on-brand` cannot be `text-ink`: that is page ink, it inverts with the
+   * theme, and on the dark theme it would put #f2f5f4 on a mid-teal at 2.0:1.
+   * A near-black rather than pure #000, so it carries the same warmth the ink
+   * neutrals do at this darkness.
+   *
+   * CONTRAST, against the three grounds this ever lands on:
+   *   --color-jb-500   6.93:1  the resting CTA, and the brand band
+   *   --color-jb-400   8.01:1  the CTA on hover — jb-400 does not invert either
+   *
+   * Clears AA for normal text with room to spare, in both themes, so neither
+   * the button nor the band depends on its size for the figure to hold.
+   *
+   * TWO FILLED BRAND SURFACES, AND THERE SHOULD NOT BE A THIRD WITHOUT A
+   * REASON: the CTA (`Button`) and the brand band above the contact form
+   * (`Section`'s `tone="brand"`). They do not write the ground the same way —
+   * `Button` is `bg-jb-500`, the band is `bg-brand-ground` — and that is not an
+   * oversight to tidy up. The button is a control painted in a step of the ramp;
+   * the band is the mark, and naming its ground is what records that the value
+   * must not be themed. Same colour, two different claims about it. Both pair
+   * with `text-on-brand`, which is the part that cannot vary. */
+  --color-brand-ground: var(--color-jb-500);
   --color-on-brand: #171a19;
 
   /* THE BRONZE ACCENT — one warm note against the teal, and ONE PLACE ONLY:

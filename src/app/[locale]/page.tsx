@@ -1,4 +1,5 @@
 import type { LightTone } from '@/components/Section'
+import BrandBand from '@/components/sections/BrandBand'
 import Contact from '@/components/sections/Contact'
 import Forbes, { hasPress } from '@/components/sections/Forbes'
 import Hero from '@/components/sections/Hero'
@@ -14,9 +15,15 @@ import Work, { hasWork } from '@/components/sections/Work'
  * The sections on the light ground, in page order — and the only thing this
  * list is for is deciding which of them is `paper` and which is `alt`.
  *
- * `Hero`, `Philosophy`, `Numbers` and `Contact` are deliberately absent. The
- * first three bring their own ground and take no part in the alternation; the
- * last one is the anchor the alternation is measured from. See below.
+ * `Hero`, `Philosophy`, `Numbers`, `BrandBand` and `Contact` are deliberately
+ * absent. The first four bring their own ground and take no part in the
+ * alternation; the last one is the anchor the alternation is measured from. See
+ * below.
+ *
+ * `BrandBand` is the cleanest case of why that matters: it sits between the last
+ * light section and `Contact`, and it can be empty. If it were in this list,
+ * switching it on or off would flip the tone of every section above it. It is
+ * not, so the page either side of it is unchanged whether it renders or not.
  */
 const LIGHT_SECTIONS = [
   'positioning',
@@ -107,6 +114,12 @@ function alternateUpFrom(
  * `People` is last before the contact form on purpose: the page ends on the
  * person you would be writing to.
  *
+ * `BrandBand` goes between that and `Contacto`, and it is a third kind of band
+ * again — not the page ground, and not the interruption either. It is the one
+ * element that is identical in both themes, so it reads as the mark rather than
+ * as a section, and it is placed where the page stops talking and asks. See
+ * `BrandBand` and the brand tokens in globals.css.
+ *
  * ── THE TONES ─────────────────────────────────────────────────────────────
  * Assigned here rather than per section, over the sections that actually render
  * — see `alternateUpFrom`, which is where the reasoning is. Nothing below picks
@@ -154,6 +167,7 @@ export default async function Home() {
       <Numbers />
       <Forbes tone={tone.press} />
       <People tone={tone.people} />
+      <BrandBand />
       <Contact tone="paper" />
     </>
   )

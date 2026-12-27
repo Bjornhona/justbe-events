@@ -49,6 +49,17 @@ export const siteSettings = defineType({
       group: 'brand',
       description: 'La frase de la franja oscura.',
     }),
+    // La franja turquesa, encima del formulario. Misma regla que `philosophy`
+    // y que todas las demás franjas: nunca estuvo escrita en el código, así que
+    // no hay texto al que volver — vacía, la franja no aparece.
+    defineField({
+      name: 'brandBand',
+      title: 'Franja de marca',
+      type: 'localeString',
+      group: 'brand',
+      description:
+        'La frase sobre fondo turquesa, encima del formulario. Vacía, la franja no aparece.',
+    }),
     defineField({
       name: 'about',
       title: 'Presentación',

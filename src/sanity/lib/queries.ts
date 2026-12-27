@@ -103,6 +103,8 @@ export type SiteSettingsQueryResult = {
   heroLead?: Maybe<LocaleString>
   /** The phrase on the dark band. Empty means no band — see `Philosophy`. */
   philosophy?: Maybe<LocaleString>
+  /** The phrase on the turquoise band. Empty means no band — see `BrandBand`. */
+  brandBand?: Maybe<LocaleString>
   /** The company's standing introduction — see `Positioning`. */
   about?: Maybe<LocaleText>
   /** Optional. Absent means the introduction runs full measure, not a gap. */
@@ -161,6 +163,7 @@ export const siteSettingsQuery = defineQuery(`
     tagline,
     heroLead,
     philosophy,
+    brandBand,
     about,
     aboutImage { ${IMAGE_FIELDS} },
     defaultTheme,
