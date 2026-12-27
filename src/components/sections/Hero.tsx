@@ -1,8 +1,8 @@
-import Image from 'next/image'
 import { getLocale, getTranslations } from 'next-intl/server'
 
 import Button from '@/components/Button'
 import HeroMedia from '@/components/sections/HeroMedia'
+import HeroPhoto from '@/components/sections/HeroPhoto'
 import HeroText from '@/components/sections/HeroText'
 import { accentClass, withAccent, type AccentGround } from '@/lib/accent'
 import { heroState } from '@/lib/hero'
@@ -184,17 +184,20 @@ export default async function Hero() {
 
       {overlay && imageSrc && (
         <>
-          {/* `fill` + `object-cover`, so the framing is CSS's and the
-              hotspot's. `priority`: in this state the photograph is the page's
-              LCP element by a wide margin. */}
-          <Image
-            src={imageSrc}
-            alt=""
-            fill
-            priority
-            sizes="100vw"
-            className="-z-10 object-cover"
-          />
+          {/* ── THE LAYER ORDER ──────────────────────────────────────────────
+              Bottom to top: photograph → scrim → type. The photograph is its
+              own component because it is scroll-linked — it zooms and lags as
+              the hero leaves — and the scrim is NOT: these three layers are
+              pinned to the section, so the strip they make safe for the header
+              and for the headline stays safe whatever the image underneath is
+              doing. See `HeroPhoto`.
+
+              `docs/nocturne.md` asks for a sliding phrase between the
+              photograph and the scrim. It is not built yet (M1 in
+              `docs/brand-motion.md` is ticked in the plan and absent from the
+              code), and when it is, it goes HERE — after `HeroPhoto`, before
+              the three layers below — and fades out with the headline. */}
+          <HeroPhoto src={imageSrc} />
 
           {/* ── THE SCRIM ────────────────────────────────────────────────────
               Three layers, and each one answers a different failure. All are
@@ -241,14 +244,66 @@ export default async function Hero() {
             className="pointer-events-none absolute inset-0 -z-10 bg-linear-to-t from-ink-deep/85 from-0% via-ink-deep/65 via-38% to-transparent to-70% dark:from-jb-950/85 dark:via-jb-950/65"
           />
 
-          {/* 2. THE HEAD, where the header is. ink-deep at 45% falling to
-                 nothing by 160px — a little past the 72px header, so the strip
+          {/* 2. THE HEAD, where the header is. ink-deep at 60% falling to
+                 nothing by 180px — a little past the 72px header, so the strip
                  is covered and the gradient's own edge is not visible as a
                  line. This is the layer that buys the no-top-padding decision
-                 above; remove it and the wordmark is on bare photograph. */}
+                 above; remove it and the wordmark is on bare photograph.
+
+                 ── 45%/160px → 60%/180px, AND WHAT IT IS WORTH ───────────────
+                 The menu labels are 12px uppercase tracked 0.18em
+                 (`MENU_LABEL_CLASS`) — the smallest type on the page, and the
+                 worst thing to leave sitting on the 4.5:1 bar. `nocturne.md`
+                 asks for 6:1, having measured 4.86:1 on desktop and 4.95:1 on
+                 mobile.
+
+                 Two scrim layers reach the header: this one and the flat 10%
+                 wash below. The labels sit at the header's vertical centre,
+                 36px of its 72px, so the scrim they are read through is
+
+                   α(36)     = top · (1 − 36 / reach)
+                   effective = 1 − (1 − 0.10)(1 − α(36))
+
+                 which goes 0.414 → 0.532 across this change.
+
+                 MEASURED, on the photograph currently in the Studio, by
+                 hiding the header and sampling the ground the labels sit on —
+                 worst (lightest) pixel in the label band, against
+                 `--color-paper`:
+
+                   desktop   7.40:1  →  8.47:1
+                   mobile   10.51:1  →  11.28:1
+
+                 So the 4.86/4.95 figures in the plan do not reproduce against
+                 this image — it is darker under the header than whatever was
+                 measured — and the 6:1 was already being met. The change is
+                 therefore headroom rather than a fix: it is what keeps a
+                 LIGHTER photograph passing, which is the only version of this
+                 that can regress without anyone noticing. The bound is still
+                 not unconditional — against a pure-white frame the composite
+                 goes 2.36:1 → 3.26:1 and fails either way — but a frame that
+                 white under the header takes the wordmark with it and is not a
+                 photograph anyone would choose here.
+
+                 The reach moves with the alpha rather than the alpha alone:
+                 60% falling over the original 160px would be a harder edge
+                 than 180px leaves, and the edge is the thing this layer must
+                 not show. 180px is still well inside the top gradient's old
+                 brief — the middle of the photograph is untouched.
+
+                 ── "ALSO WHILE THE PHOTO MOVES" ──────────────────────────────
+                 The photograph now zooms and lags (see `HeroPhoto`), so a
+                 different part of it passes under the header as the hero
+                 leaves. This layer does not move with it — it is pinned to the
+                 section — and the window where that matters is small: the
+                 header turns to glass at `window.scrollY > 80`
+                 (`HeaderShell`), by which point the zoom has travelled 8% of
+                 its range, scale 1.086 and a lag of 0.3% of the height. The
+                 frame under the labels has not meaningfully changed before the
+                 labels have stopped being read on it. */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 -z-10 bg-linear-to-b from-ink-deep/45 from-0% to-transparent to-[160px] dark:from-jb-950/45"
+            className="pointer-events-none absolute inset-0 -z-10 bg-linear-to-b from-ink-deep/60 from-0% to-transparent to-[180px] dark:from-jb-950/60"
           />
 
           {/* 3. THE WASH. A flat 10% over everything, which the two gradients

@@ -5,13 +5,22 @@ import { Children, isValidElement, type ElementType, type ReactNode } from 'reac
 
 /**
  * Nearly all the motion on the site. Content fades in and rises as it enters
- * the viewport, once — no hover animations and no parallax.
+ * the viewport, once — no hover animations.
  *
- * ONE THING IS NOT A REVEAL: the thread behind the process numbers, which is
- * scroll-linked because what it reports is the scroll position. That is the
- * only exception and it argues its own case in `sections/ProcessThread.tsx`.
- * Anything else that wants to follow the scroll belongs here first, as a
- * reveal, and has to say why a reveal will not do.
+ * THREE THINGS ARE NOT REVEALS, all of them scroll-linked, and each argues its
+ * own case where it lives:
+ *
+ *   - the thread behind the process numbers, which reports the scroll position
+ *     and so has to follow it (`sections/ProcessThread.tsx`)
+ *   - the hero's photograph, which zooms and lags as the hero leaves
+ *     (`sections/HeroPhoto.tsx`) — the one parallax on the site
+ *   - the hero's text stack, which fades out on the way to the header
+ *     (`sections/HeroText.tsx`)
+ *
+ * The last two are both the hero LEAVING, which is the general shape of the
+ * exception: a reveal is an arrival, and it happens once. Anything else that
+ * wants to follow the scroll belongs here first, as a reveal, and has to say
+ * why a reveal will not do.
  *
  * `whileInView` replaces the hand-rolled IntersectionObserver this used to run.
  * `viewport.margin` is the same -10% that held the reveal until the element was
@@ -85,16 +94,23 @@ const STAGGER = 0.09
  * Both `translate` and `transform` are reset: Motion writes `transform`,
  * Tailwind v4 animates `translate`, and this file has been through both.
  *
- * `[data-line]` is the hero's split headline, whose moving parts are
- * grandchildren of the container rather than direct children — see
- * `sections/HeroText.tsx`. It is listed by its own attribute rather than
- * widening this to `[data-reveal] *`, and the reason is a general one, not the
- * one it used to be: this rule resets `transform`, and any descendant that
- * holds a transform as its RESTING state — the CTA's underline used to be
- * `scale-x-0` until hover, before it became a filled button — would be pinned
- * open by a blanket reset. Enumerating the moving parts is what keeps that from
- * being a trap for the next one. Same reasoning as the reduced-motion rule in
- * `globals.css`, which carries the same selector list.
+ * `[data-headline]` and `[data-line]` are the hero's heading and the lines
+ * inside it, whose moving parts are grandchildren of the container rather than
+ * direct children — see `sections/HeroText.tsx`. They are listed by their own
+ * attributes rather than widening this to `[data-reveal] *`, and the reason is
+ * a general one, not the one it used to be: this rule resets `transform`, and
+ * any descendant that holds a transform as its RESTING state — the CTA's
+ * underline used to be `scale-x-0` until hover, before it became a filled
+ * button — would be pinned open by a blanket reset. Enumerating the moving
+ * parts is what keeps that from being a trap for the next one. Same reasoning
+ * as the reduced-motion rule in `globals.css`, which carries the same selector
+ * list.
+ *
+ * `[data-headline]` was the trap: it is the box the lines live in, it carries
+ * its own `variants` and therefore its own server-rendered `opacity: 0`, and it
+ * was missed when `[data-line]` was added — so with scripting off the whole
+ * headline stayed invisible while everything around it came back. Adding a
+ * moving part here means adding it in `globals.css` too.
  */
 export function RevealFallback() {
   return (
@@ -102,7 +118,7 @@ export function RevealFallback() {
       data-reveal-fallback=""
       dangerouslySetInnerHTML={{
         __html:
-          '<style>[data-reveal],[data-reveal] > *,[data-line]{opacity:1!important;translate:none!important;transform:none!important}noscript[data-reveal-fallback]{display:none}</style>',
+          '<style>[data-reveal],[data-reveal] > *,[data-headline],[data-line]{opacity:1!important;translate:none!important;transform:none!important}noscript[data-reveal-fallback]{display:none}</style>',
       }}
     />
   )

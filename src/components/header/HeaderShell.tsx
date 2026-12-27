@@ -73,9 +73,12 @@ export function HeaderShell({
             // photograph, where ink disappears into any dark frame.
             //
             // `text-paper` is only safe there because the hero paints a top
-            // gradient — ink-deep at 45% for the first 160px — precisely so
-            // this strip has a known ground. The two are a pair: changing one
-            // without the other breaks the wordmark. See `Hero`.
+            // gradient — ink-deep at 60% falling to nothing by 180px —
+            // precisely so this strip has a known ground. The two are a pair:
+            // changing one without the other breaks the wordmark. `Hero`
+            // carries the contrast arithmetic for those two numbers, including
+            // the 36px the nav labels are read at, and the `scrolled > 80`
+            // threshold below is part of it.
             //
             // The `dark:text-ink` is the other half of that pair. That gradient
             // is a scrim over a photograph and deliberately does NOT invert with

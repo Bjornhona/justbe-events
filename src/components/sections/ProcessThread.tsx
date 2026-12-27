@@ -23,7 +23,7 @@ import {
  * The thread behind the process numbers, and the numbers themselves — two
  * exports because they share a measurement and nothing else should see it.
  *
- * ── THE ONE SCROLL-LINKED EFFECT ON THE SITE ──────────────────────────────
+ * ── THE FIRST SCROLL-LINKED EFFECT ON THE SITE ────────────────────────────
  * `Reveal` says the site has no scroll-linked motion, and until this it did
  * not. The exception is narrow and worth stating: everything else on the page
  * is a reveal, which is a thing that happens ONCE as you arrive at it. This is
@@ -31,8 +31,13 @@ import {
  * it reports IS the scroll. There is no version of "how far through the process
  * am I" that fires once and stops.
  *
- * It is not parallax, which the design notes rule out: nothing here moves at a
- * rate other than the page's, and nothing moves at all. A line gets longer.
+ * It was the only one until the hero got its exit — a photograph that zooms and
+ * lags, and a text stack that fades out before it reaches the header (see
+ * `HeroPhoto` and `HeroText`). Those two are the hero LEAVING; this one is a
+ * readout. The three are the whole list, and `Reveal` keeps it.
+ *
+ * This one is still not parallax: nothing here moves at a rate other than the
+ * page's, and nothing moves at all. A line gets longer.
  *
  * ── WHY IT IS A CONTEXT AND NOT A PROP ────────────────────────────────────
  * `Process` is a Server Component and the rows are server-rendered — they carry

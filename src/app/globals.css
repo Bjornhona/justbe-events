@@ -615,17 +615,19 @@ html {
    * selector matters in `stagger` mode: there it is the direct children that
    * each carry their own `opacity: 0`, not the container. See Reveal.tsx.
    *
-   * `[data-line]` is the hero's split headline. Its moving parts are a level
-   * deeper than the container's direct children — h1 > mask > line — so they
-   * need their own selector. NOT `[data-reveal] *`: this rule clears
-   * `transform`, so a blanket descendant reset would also clear it from any
-   * descendant whose resting state IS a transform. The CTA's underline was that
-   * case (`scale-x-0` until hover) until it became a filled button; the rule
-   * stays narrow so the next one is not a bug. The selector list here and in
-   * `RevealFallback`'s <noscript> are the same two cases and have to stay in
-   * step. */
+   * `[data-headline]` and `[data-line]` are the hero's heading and the lines
+   * inside it. Their moving parts are a level deeper than the container's
+   * direct children — h1 > mask > line — so they need their own selectors. NOT
+   * `[data-reveal] *`: this rule clears `transform`, so a blanket descendant
+   * reset would also clear it from any descendant whose resting state IS a
+   * transform. The CTA's underline was that case (`scale-x-0` until hover)
+   * until it became a filled button; the rule stays narrow so the next one is
+   * not a bug. The selector list here and in `RevealFallback`'s <noscript> are
+   * the same cases and have to stay in step — `[data-headline]` is the one that
+   * was in neither, which left the headline invisible with scripting off. */
   [data-reveal],
   [data-reveal] > *,
+  [data-headline],
   [data-line] {
     opacity: 1 !important;
     translate: none !important;

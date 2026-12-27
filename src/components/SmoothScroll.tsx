@@ -11,12 +11,14 @@ import { useEffect } from 'react'
  * UI, so there is no element here to style or to get in anything's way.
  *
  * ── WHAT IT DELIBERATELY IS NOT ───────────────────────────────────────────
- * Default options. No parallax, no scroll-linked transforms, and no scroll
- * wrapper: Lenis scrolls the window, so the page keeps one scroller, the native
- * scrollbar, and every `position: sticky` and `IntersectionObserver` that
- * depends on the document being the thing that scrolls — which on this page is
- * `Reveal`'s `whileInView` in every section, and `useScroll` in
- * `ProcessThread`. A wrapper element is how all of that quietly stops working.
+ * Default options, and no scroll wrapper: Lenis scrolls the window, so the page
+ * keeps one scroller, the native scrollbar, and every `position: sticky` and
+ * `IntersectionObserver` that depends on the document being the thing that
+ * scrolls — which on this page is `Reveal`'s `whileInView` in every section,
+ * and `useScroll` in `ProcessThread`, `HeroPhoto` and `HeroText`. A wrapper
+ * element is how all of that quietly stops working, and the three `useScroll`
+ * callers are also why `window.scrollY` has to stay the real scroll position:
+ * `HeroText` measures against it directly.
  *
  * ── WHY IT IS MOUNTED HERE AND NOT IN `app/layout.tsx` ─────────────────────
  * `app/layout.tsx` is above `/studio`, and Sanity Studio is an application with
