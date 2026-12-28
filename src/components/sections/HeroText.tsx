@@ -246,9 +246,22 @@ const axis = (ratio: number) => Math.min(1, Math.max(-1, ratio * 2 - 1))
  * `globals.css` has the argument: a 300 weight's strokes are thin in absolute
  * terms, and at 11px they stop resolving. The tracking is what makes it read as
  * a label rather than as a very small sentence.
+ *
+ * ── THE LEADING IS FOR THE SECOND LINE ────────────────────────────────────
+ * 1.7, where this was `leading-none`. Set solid, a one-line label is fine and a
+ * two-line one is a block: caps have no descenders to open the gap, the
+ * tracking stretches each line sideways, and the two rows close up into a
+ * texture. The label wraps at 375 in both languages and at 1024 in Spanish, so
+ * the two-line case is the normal one on a phone rather than an edge.
+ *
+ * 1.7 and not the page's usual body leading, because the type is tracked a
+ * third of an em: the wider the letters are spaced the further apart the lines
+ * have to be for the eye to keep reading across rather than down. It costs
+ * nothing when the label fits on one line — a single line box is as tall as it
+ * needs to be, and `mt-10` on the headline below is measured from the box.
  */
 const LABEL_CLASS =
-  'font-sans text-[0.6875rem] leading-none font-normal tracking-[0.32em] uppercase'
+  'font-sans text-[0.6875rem] leading-[1.7] font-normal tracking-[0.32em] uppercase'
 
 /**
  * Everything about the headline except its colour.
@@ -374,9 +387,10 @@ const MASK_CLASS =
 const INDENT_CLASS = 'md:pl-[8vw]'
 
 /**
- * The dot. One filled circle that closes the headline the way a full stop
- * would — because that is what it is doing: it is the last thing on the last
- * line, sitting on the same baseline as the word before it.
+ * The dot. One filled circle that REPLACES the headline's final full stop —
+ * never follows it. It is the last thing on the last line, on the same baseline
+ * as the word before it, and `dropFinalStop` takes the written stop away so the
+ * hero never shows both marks for one piece of punctuation.
  *
  * It belongs to the hero's no-media states and nothing else — with a video or
  * an image band above the type there is already something to look at, and
@@ -397,9 +411,30 @@ const INDENT_CLASS = 'md:pl-[8vw]'
  *
  * `inline-block` with no content puts its bottom margin edge on the text
  * baseline, so it sits on the baseline exactly, with no vertical nudging.
+ *
+ * ── THE MARGIN IS NOT ENOUGH TO KEEP IT OFF A LINE OF ITS OWN ─────────────
+ * An `inline-block` is an atomic inline, which the line-breaking algorithm
+ * treats as an object replacement character — class CB, whose rule (UAX #14,
+ * LB20) allows a break on BOTH sides of it however it was reached. Taking the
+ * space out removes the obvious break opportunity and not the real one.
+ *
+ * So the dot never stands alone in the markup either: `NOWRAP_CLASS` below
+ * wraps it together with whatever it follows, and `HeroText` works out what
+ * that is. D1 asks for the dot to stay with the last word at every width, which
+ * is a promise about the worst line the browser can produce — not about the
+ * three or four widths it was looked at on.
  */
 const DOT_CLASS =
   'bg-jb-500 text-hero ml-[0.25em] inline-block size-[0.47em] rounded-full align-baseline'
+
+/**
+ * The dot and the thing it closes, as one unbreakable inline.
+ *
+ * It holds at most one word plus the dot, so there is nothing here that can
+ * overflow a narrow screen: the line before it still breaks wherever it likes,
+ * and only the last 5–10 characters of the headline are glued together.
+ */
+const NOWRAP_CLASS = 'whitespace-nowrap'
 
 /** The label, the rule, the intro and the button: a fade with a 16px rise. */
 const fadeUp = (instant: boolean, delay: number): Variants => ({
@@ -492,6 +527,49 @@ function headlineLines(headline: string): HeadlineLine[] {
   return lines
 }
 
+/**
+ * Takes the headline's final full stop away, because the dot is standing in for
+ * it: `Los sueños *no tienen límites.* We make it happen.` is set as "We make it
+ * happen" with the circle after it, and never as "happen." with a circle after
+ * the stop. D1 is explicit that the two are never both shown.
+ *
+ * ONLY THE FINAL ONE, and only a full stop. The stop inside the accented run
+ * above is Barbara's sentence break and is left alone — the dot closes the
+ * headline, not every sentence in it. A headline ending in "?" or "!" keeps its
+ * mark, because a circle after it is not the same punctuation twice; an
+ * ellipsis is left alone for the same reason, which is what the "not two stops"
+ * test is for.
+ *
+ * The stop can be in either half of the last line: `… *límites*.` puts it in
+ * `tail` (see `PUNCTUATION_ONLY`) and `… happen.` puts it at the end of `text`.
+ * Mutates, which is safe because `headlineLines` built these objects a moment
+ * ago and nothing else has seen them.
+ */
+function dropFinalStop(lines: HeadlineLine[]): HeadlineLine[] {
+  const last = lines[lines.length - 1]
+  if (!last) return lines
+
+  const end = last.tail || last.text
+  if (end.endsWith('.') && !end.endsWith('..')) {
+    if (last.tail) last.tail = last.tail.slice(0, -1)
+    else last.text = last.text.slice(0, -1)
+  }
+
+  return lines
+}
+
+/**
+ * The last line split in two: everything up to its final word, and that word.
+ *
+ * The word is what the dot is glued to — see `DOT_CLASS`. Measured from the
+ * last space rather than by splitting on whitespace and re-joining, so a
+ * headline with a double space in it comes back out with it.
+ */
+function splitFinalWord(text: string): [string, string] {
+  const start = text.search(/\S+$/)
+  return start > 0 ? [text.slice(0, start), text.slice(start)] : ['', text]
+}
+
 export default function HeroText({
   label,
   headline,
@@ -515,7 +593,12 @@ export default function HeroText({
   const shouldReduceMotion = useReducedMotion() ?? false
   const stackRef = useRef<HTMLDivElement>(null)
 
-  const lines = useMemo(() => headlineLines(headline), [headline])
+  // The dot stands in for the final full stop, so whether there is a dot
+  // changes the words themselves — see `dropFinalStop`.
+  const lines = useMemo(() => {
+    const written = headlineLines(headline)
+    return showDot ? dropFinalStop(written) : written
+  }, [headline, showDot])
   const { ground, ...colour } = TONE[tone]
 
   // ── THE EXIT ──────────────────────────────────────────────────────────────
@@ -715,33 +798,81 @@ export default function HeroText({
               data-headline=""
               className={`${HEADLINE_CLASS} ${colour.headline} ${label ? 'mt-10' : ''}`}
             >
-              {lines.map((written, index) => (
-                <span key={index} className={MASK_CLASS}>
-                  <motion.span
-                    data-line=""
-                    className={`block origin-bottom-left ${written.accent ? INDENT_CLASS : ''}`}
-                    variants={line(shouldReduceMotion, index)}
-                    // Each line drives itself rather than inheriting from the
-                    // heading. Inheriting looked right and was not: a line is a
-                    // grandchild (h1 > mask > line), and Chrome's animation
-                    // list showed one line animating with no delay while the
-                    // others jumped straight to their resting position. The
-                    // lines carry their own delays anyway.
-                    initial="hidden"
-                    animate="shown"
-                  >
-                    {written.accent ? (
-                      <span className={accentClass(ground)}>{written.text}</span>
-                    ) : (
-                      written.text
+              {lines.map((written, index) => {
+                // THE DOT, AND WHAT IT IS GLUED TO.
+                //
+                // It closes the headline, so it belongs to the last line and
+                // only when the hero is showing one. What it must never do is
+                // start a line by itself (see `DOT_CLASS`), so it is always
+                // rendered inside one `NOWRAP_CLASS` span together with the
+                // text immediately before it — `tail` if the line ends in
+                // punctuation that followed an accented run, and otherwise the
+                // line's final word, split off by `splitFinalWord`.
+                //
+                // Both branches put the dot one element away from the words, so
+                // there is no case left where it is on its own.
+                const dot =
+                  showDot && index === lines.length - 1 ? (
+                    <span aria-hidden="true" className={DOT_CLASS} />
+                  ) : null
+
+                const [lead, glued] =
+                  dot && !written.tail
+                    ? splitFinalWord(written.text)
+                    : [written.text, '']
+
+                // The accent span has to contain the glued word — the teal
+                // italic runs to the end of the marked run, and the word is
+                // part of it. The nowrap span goes inside it rather than around
+                // it, so the accented line itself can still break anywhere.
+                const words = (
+                  <>
+                    {lead}
+                    {glued && (
+                      <span className={NOWRAP_CLASS}>
+                        {glued}
+                        {dot}
+                      </span>
                     )}
-                    {written.tail}
-                    {showDot && index === lines.length - 1 && (
-                      <span aria-hidden="true" className={DOT_CLASS} />
-                    )}
-                  </motion.span>
-                </span>
-              ))}
+                  </>
+                )
+
+                return (
+                  <span key={index} className={MASK_CLASS}>
+                    <motion.span
+                      data-line=""
+                      className={`block origin-bottom-left ${written.accent ? INDENT_CLASS : ''}`}
+                      variants={line(shouldReduceMotion, index)}
+                      // Each line drives itself rather than inheriting from the
+                      // heading. Inheriting looked right and was not: a line is
+                      // a grandchild (h1 > mask > line), and Chrome's animation
+                      // list showed one line animating with no delay while the
+                      // others jumped straight to their resting position. The
+                      // lines carry their own delays anyway.
+                      initial="hidden"
+                      animate="shown"
+                    >
+                      {written.accent ? (
+                        <span className={accentClass(ground)}>{words}</span>
+                      ) : (
+                        words
+                      )}
+                      {/* Punctuation that followed an accented run: outside the
+                          accent span, so the teal italic stops at the word it
+                          marks. It takes the dot when it is there — and it
+                          cannot be separated from the accent span before it,
+                          because there is no break opportunity before
+                          punctuation. */}
+                      {written.tail && (
+                        <span className={NOWRAP_CLASS}>
+                          {written.tail}
+                          {dot}
+                        </span>
+                      )}
+                    </motion.span>
+                  </span>
+                )
+              })}
             </motion.h1>
 
             {/* The rule. A div and not an <hr>: it is a drawn line in a

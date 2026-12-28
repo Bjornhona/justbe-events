@@ -6,7 +6,7 @@ import HeroMedia from '@/components/sections/HeroMedia'
 import HeroOpening from '@/components/sections/HeroOpening'
 import HeroPhoto from '@/components/sections/HeroPhoto'
 import HeroText from '@/components/sections/HeroText'
-import { heroState } from '@/lib/hero'
+import { heroDim, heroState, type HeroDim } from '@/lib/hero'
 import { imageSource, urlFor } from '@/sanity/lib/image'
 import { pickLocaleOrNull, type Locale } from '@/sanity/lib/locale'
 import { getSiteSettings } from '@/sanity/lib/queries'
@@ -30,8 +30,8 @@ import { getSiteSettings } from '@/sanity/lib/queries'
  * the scrim is therefore tuned against a known image rather than against a
  * distribution of unknown ones. The contrast problem CAN be solved once here,
  * because "once" is all there is. So `overlay` puts the type on the photograph
- * and takes responsibility for legibility with three measured layers — see the
- * scrim below.
+ * and takes responsibility for legibility with one measured layer and two type
+ * colours of its own — see the scrim below.
  *
  * With no media the text band is the whole hero and the section is exactly what
  * it was before any of this: one screen, `min-h-svh`, the stack centred in it.
@@ -72,6 +72,21 @@ import { getSiteSettings } from '@/sanity/lib/queries'
  * retracting URL bar, which pushes the scroll cue below the fold on load.
  */
 
+/**
+ * The three steps of "Oscurecer la foto", as whole class names.
+ *
+ * Tailwind scans the source as TEXT: a class built at runtime out of a prefix
+ * and a value is a class that was never generated, and the layer would paint
+ * nothing at all. Spelling the three out is also the shortest answer to "what
+ * are the three steps" for anyone reading this file. `heroDim` in `lib/hero.ts`
+ * guarantees the key exists.
+ */
+const DIM_CLASS: Record<HeroDim, string> = {
+  normal: 'bg-hero-scrim/50',
+  mas: 'bg-hero-scrim/60',
+  mucho: 'bg-hero-scrim/70',
+}
+
 export default async function Hero() {
   const [t, requestedLocale, settings] = await Promise.all([
     getTranslations('Hero'),
@@ -108,6 +123,7 @@ export default async function Hero() {
   const videoSrc = settings?.heroVideoUrl ?? null
   const state = heroState(settings)
   const overlay = state === 'overlay'
+  const dim = heroDim(settings)
 
   return (
     <>
@@ -172,29 +188,32 @@ export default async function Hero() {
             // header, which is `z-50` in a different context.
             //
             // ── A PHOTOGRAPH DOES NOT INVERT ───────────────────────────────────
-            // This state and its three scrim layers are the one place on the site
-            // that carries a `dark:`, and the reason is worth stating once for
-            // all four of them.
+            // This state and its three scrim layers all paint `hero-scrim`, and
+            // that token exists for one reason: what is being dimmed is a
+            // photograph Barbara uploaded, which looks the same in both themes, so
+            // the thing dimming it cannot be a role that flips. Point it at page
+            // ground and the dark theme washes 85% of cream across the foot of her
+            // image.
             //
-            // Everywhere else, `ink-deep` is page ground and inverting it is the
-            // whole theme. Here it is not ground at all — it is a SCRIM, and what
-            // it is dimming is a photograph Barbara uploaded, which looks the same
-            // in both themes. Let it invert and the dark theme washes 70% of white
-            // across the foot of her image. So the scrim reads `jb-950`: the one
-            // step of the ramp dark enough to do the job, close enough to ink-deep
-            // to be indistinguishable, and a value rather than a role, so it holds
-            // still.
+            // It used to be spelled `ink-deep` with a `dark:jb-950` beside it on
+            // every one of these four layers — eight utilities holding one colour
+            // still against a token that moves. D1 replaced all four pairs with
+            // the single value, and with that this file no longer carries a
+            // `dark:` of its own. `globals.css` has the colour's argument; what
+            // belongs here is the consequence.
             //
             // The type over it has to hold still with it, and that is why
             // `tone="paper"` below carries its own `dark:text-ink`: on a ground
             // that does not invert, the light colour is `paper` on the light theme
-            // and `ink` on the dark one. `HeaderShell` makes the same move for the
-            // same reason — its wordmark sits on scrim layer 2.
+            // and `ink` on the dark one. That `dark:` is NOT the one that was
+            // removed and must not be tidied away with it. `HeaderShell` makes the
+            // same move for the same reason — its wordmark sits on scrim layer 2.
             //
-            // `bg-ink-deep` here is only ever seen while the image loads, but it
-            // is the image's backing and follows the same rule.
+            // The flat `bg-hero-scrim` here is only ever seen while the image
+            // loads, and it is the image's backing, so it is the same colour as
+            // the layers over it by the same argument.
             overlay:
-              'bg-ink-deep relative isolate flex min-h-svh flex-col justify-end overflow-hidden dark:bg-jb-950',
+              'bg-hero-scrim relative isolate flex min-h-svh flex-col justify-end overflow-hidden',
 
             // ── BARE ───────────────────────────────────────────────────────────
             bare: 'bg-paper relative flex min-h-svh flex-col justify-center',
@@ -210,10 +229,10 @@ export default async function Hero() {
             {/* ── THE LAYER ORDER ──────────────────────────────────────────────
                 Bottom to top: photograph → scrim → type. The photograph is its
                 own component because it is scroll-linked — it zooms and lags as
-                the hero leaves — and the scrim is NOT: these three layers are
-                pinned to the section, so the strip they make safe for the header
-                and for the headline stays safe whatever the image underneath is
-                doing. See `HeroPhoto`.
+                the hero leaves — and the scrim is NOT: it is pinned to the
+                section, so the dark the type is read through is the same at every
+                moment of the parallax, whatever the image underneath is doing.
+                See `HeroPhoto`.
 
                 NOTHING GOES BETWEEN THE PHOTOGRAPH AND THE SCRIM. An earlier
                 draft of `docs/nocturne.md` asked for a sliding phrase here, and
@@ -225,181 +244,88 @@ export default async function Hero() {
             <HeroPhoto src={imageSrc} />
 
             {/* ── THE SCRIM ────────────────────────────────────────────────────
-                Three layers, and each one answers a different failure. All are
-                `pointer-events-none` and all sit at `-z-10` with the image: they
-                come after it in the DOM, so they paint over it, and the type —
-                which is positioned and later still — paints over them.
+                One flat layer over the whole photograph, and nothing else. It is
+                `pointer-events-none` and sits at `-z-10` with the image: it comes
+                after it in the DOM, so it paints over it, and the type — which is
+                positioned and later still — paints over that.
 
-                Written as Tailwind gradient utilities rather than one arbitrary
-                `bg-[linear-gradient(...)]` string: the stops are the thing most
-                likely to be re-tuned against a new photograph, and `from-70%` is
-                legible where a 180-character arbitrary value is not. */}
+                ── ONE LAYER, AND THE THREE IT REPLACES ─────────────────────────
+                C1 and the first two drafts of D1 had four darks here: a wash, a
+                foot gradient running 85% → 65% → 0 up the frame, a 60% head
+                gradient and the image's backing. They compound — at the foot the
+                wash and the gradient together resolved to 91% — and what came out
+                was a photograph you could no longer see. Each layer had been
+                answering a real measurement: every time a figure came up short
+                the nearest gradient was raised, and nothing ever came back down.
 
-            {/* 1. THE FOOT, where the type is. Three stops rather than two, and
-                   the middle one is the whole point of this layer.
+                D1 takes the other side of the trade. The photograph gets ONE
+                even alpha, chosen for the image rather than for any line of type,
+                and the contrast that used to be bought with gradients is bought
+                with the TEXT COLOUR instead — see `--color-hero-accent` and
+                `--color-hero-label` in `globals.css`, which are the two tints
+                this hero is allowed and the whole reason the gradients could go.
 
-                   It was a straight 70% → 0% over the bottom 60% of the band, and
-                   that is a correct curve for the HEADLINE and a wrong one for
-                   everything under it. The stack is `justify-end`, so the lead
-                   and the CTA sit in the bottom ~10–40% of the band, and a linear
-                   ramp is already halfway gone there: at 30% of the height the
-                   old gradient resolved to 35%, which composites — with the 10%
-                   wash below — to 2.36:1 for `text-paper` over a white frame. The
-                   17px lead and the button label are the two things on the hero
-                   that cannot spend that, and 375px is where it shows, because
-                   the shorter the viewport the higher up the band that stack
-                   reaches as a fraction of it.
+                That leaves one number to get right per photograph instead of
+                four, and it is Barbara's: "Oscurecer la foto" in the Studio, 50%
+                / 60% / 70%. See `heroDim` in `lib/hero.ts`.
 
-                   So the curve is held open low rather than steepened everywhere:
-                   85% at the foot, still 65% at 38%, and only then falling away.
-                   Measured the same way — against a pure-white frame, with the
-                   wash composited on top:
+                ── WHY THE ALPHA IS A MAP AND NOT A TEMPLATE STRING ─────────────
+                A class assembled as `bg-hero-scrim/` plus the value compiles and
+                then paints nothing: Tailwind reads the source as text, so a class
+                put together at runtime is a class that was never generated. The
+                three are written out in `DIM_CLASS`, which is also where a reader
+                finds what the three steps are.
 
-                     0%    9.59:1   the foot
-                     38%   5.31:1   the lead and the button sit between these two
-                     70%   0        transparent
+                ── WHAT IT MEASURES ─────────────────────────────────────────────
+                Worst (lightest) pixel under a glyph, each block against its own
+                colour, read by taking two screenshots of the same frame — one
+                with the type, one with every glyph painted transparent — so the
+                ground is the real thing rather than a model of it. The lower of
+                the two themes is the one shown; the photograph and the scrim do
+                not invert, so the only thing a theme changes is the headline and
+                the intro, which are `text-paper` on light and `text-ink` on dark.
 
-                   Pure white is the worst frame there is and 4.5:1 is the bar for
-                   the lead, so there is real margin on any photograph Barbara
-                   would actually choose. The reach moves 60% → 70% rather than to
-                   the full height, which keeps the original intent: the middle of
-                   the photograph is still the photograph. */}
+                NORMAL (50%), on the photograph currently in the Studio:
+
+                  width   headline   label   intro   menu
+                  1440      3.09      3.45*   4.77    8.20
+                  1024      3.23      3.45*   4.21*   6.53
+                   375      5.02      7.41    6.64    6.59
+                  bar       3.00      4.50    4.50    4.50
+
+                MÁS (60%), same photograph — every cell clears:
+
+                  width   headline   label   intro   menu
+                  1440      4.10      4.78    6.07    9.74
+                  1024      4.25      4.78    5.50    8.14
+                   375      6.57      9.01    7.82    8.20
+
+                MUCHO (70%), on a PURE WHITE frame — the worst photograph that
+                can be uploaded, and the case this step exists for. The ground is
+                flat, so the three widths measure the same to two decimals:
+
+                  headline 4.21   label 6.34   intro 5.11   menu 6.31
+
+                At 60% on that white frame nothing clears (2.88 / 4.33 / 3.61 /
+                4.31), which is what makes Mucho the step that has to exist.
+
+                ── THE TWO STARS, AND WHY THEY ARE NOT A BUG ───────────────────
+                At NORMAL on this photograph the 11px label misses the bar at
+                1440 and 1024 — 3.45:1 against 4.5 — and the intro misses it at
+                1024 on the dark theme, 4.21:1. Both are the same bright patch:
+                the lit doorway in the middle of the frame, which the desktop
+                crop puts directly behind the left of the label. On a phone the
+                crop is tighter and both pass with room (7.41 and 6.64).
+
+                It is not reachable by colour. The ground there reads 0.204 in
+                relative luminance, so 4.5:1 would need type at 1.095 — brighter
+                than white, which is 1.0. The only instruments left are a darker
+                photograph, which D1 rules out, and the Studio field, which is
+                exactly what it is for: at MÁS the same two cells read 4.78 and
+                5.50. If this photograph stays, "Más" is the setting for it. */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 -z-10 bg-linear-to-t from-ink-deep/85 from-0% via-ink-deep/65 via-38% to-transparent to-70% dark:from-jb-950/85 dark:via-jb-950/65"
-            />
-
-            {/* 2. THE HEAD, where the header is. ink-deep at 60% falling to
-                   nothing by 180px — a little past the 72px header, so the strip
-                   is covered and the gradient's own edge is not visible as a
-                   line. This is the layer that buys the no-top-padding decision
-                   above; remove it and the wordmark is on bare photograph.
-
-                   ── 45%/160px → 60%/180px, AND WHAT IT IS WORTH ───────────────
-                   The menu labels are 12px uppercase tracked 0.18em
-                   (`MENU_LABEL_CLASS`) — the smallest type on the page, and the
-                   worst thing to leave sitting on the 4.5:1 bar. `nocturne.md`
-                   asks for 6:1, having measured 4.86:1 on desktop and 4.95:1 on
-                   mobile.
-
-                   Two scrim layers reach the header: this one and the flat 10%
-                   wash below. The labels sit at the header's vertical centre,
-                   36px of its 72px, so the scrim they are read through is
-
-                     α(36)     = top · (1 − 36 / reach)
-                     effective = 1 − (1 − 0.10)(1 − α(36))
-
-                   which goes 0.414 → 0.532 across this change.
-
-                   MEASURED, on the photograph currently in the Studio, by
-                   hiding the header and sampling the ground the labels sit on —
-                   worst (lightest) pixel in the label band, against
-                   `--color-paper`:
-
-                     desktop   7.40:1  →  8.47:1
-                     mobile   10.51:1  →  11.28:1
-
-                   So the 4.86/4.95 figures in the plan do not reproduce against
-                   this image — it is darker under the header than whatever was
-                   measured — and the 6:1 was already being met. The change is
-                   therefore headroom rather than a fix: it is what keeps a
-                   LIGHTER photograph passing, which is the only version of this
-                   that can regress without anyone noticing. The bound is still
-                   not unconditional — against a pure-white frame the composite
-                   goes 2.36:1 → 3.26:1 and fails either way — but a frame that
-                   white under the header takes the wordmark with it and is not a
-                   photograph anyone would choose here.
-
-                   The reach moves with the alpha rather than the alpha alone:
-                   60% falling over the original 160px would be a harder edge
-                   than 180px leaves, and the edge is the thing this layer must
-                   not show. 180px is still well inside the top gradient's old
-                   brief — the middle of the photograph is untouched.
-
-                   ── "ALSO WHILE THE PHOTO MOVES" ──────────────────────────────
-                   The photograph zooms and lags (see `HeroPhoto`), so a different
-                   part of it passes under the header as the hero leaves. This
-                   layer does not move with it — it is pinned to the section — so
-                   the argument above had to be re-measured when N3 took the
-                   travel from 4% to 22% and the zoom from 1.15 to 1.22.
-
-                   The window is bounded: the header turns to glass at
-                   `window.scrollY > 80` (`HeaderShell`), and past that the labels
-                   are read on paper at 75% over a blur rather than on the image
-                   at all. MEASURED across that window, worst (lightest) pixel
-                   inside each label's own box, against that label's own colour,
-                   on the photograph currently in the Studio — scrollY 79, the
-                   last frame before the glass:
-
-                     light   1440  10.17    1024  7.12    375  9.61
-                     dark    1440   8.72    1024  6.13    375  8.24
-
-                   The worst label on the worst screen in the worst theme, at the
-                   last frame before the glass, against the 4.5:1 C1 asks for and
-                   the 6:1 N3 asked for. Those numbers are C1's: the wash below
-                   went from 10% to 40% and took the labels up with the rest of
-                   the hero, which is why they now clear both bars at every size
-                   rather than scraping the second. At the old 10% the same
-                   measurement over the two sizes taken then — 1440 and 375,
-                   both themes — ran 6.09 to 9.71, with the dark theme the floor
-                   in each pair.
-
-                   What the parallax itself costs is small, and was measured by
-                   pinning the photograph and re-reading the same band at the old
-                   wash: 7.06 as built against 7.17 pinned, and 6.40 under the
-                   gentler parallax this replaced — the longer lag holds the frame
-                   back about as much as the deeper zoom magnifies it. */}
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 -z-10 bg-linear-to-b from-ink-deep/60 from-0% to-transparent to-[180px] dark:from-jb-950/60"
-            />
-
-            {/* 3. THE WASH. A flat alpha over everything, which the two
-                   gradients cannot do: they are strongest at the edges and
-                   weakest in the middle, so a specular highlight halfway up — a
-                   lamp, a window, a white tablecloth — sits exactly where
-                   neither reaches and punches through the type.
-
-                   ── 10% → 40%, AND WHY IT IS THIS LAYER THAT GREW ────────────
-                   10% was tuned when the type was two blocks at the foot of the
-                   band, where the bottom gradient does the work and this layer
-                   only had to catch highlights. N3b put a five-block
-                   composition up the middle of the frame — an 11px label, a
-                   three-line headline, a rule, an intro — and the middle of the
-                   frame is exactly where neither gradient reaches. The type
-                   moved into the gap this layer exists to cover, so this is the
-                   layer that had to answer for it. Raising a GRADIENT instead
-                   would have been the wrong instrument twice over: steep enough
-                   to cover the label, it would have blacked out the foot of the
-                   frame and still left the top of it untouched, where C1 asks
-                   for the photograph to be darkened evenly.
-
-                   ── WHERE 40 COMES FROM ─────────────────────────────────────
-                   Measured in 5-point steps on the photograph currently in the
-                   Studio, in both themes, at 375, 1024 and 1440, reading the
-                   ground under the GLYPHS themselves — two screenshots of the
-                   same band, one with the type and one without, so only pixels
-                   a letter fully covers are counted. The binding number every
-                   time is the label: 11px, so it carries the 4.5:1 bar, where
-                   the headline at 92–104px carries 3:1.
-
-                     wash   label, dark 1440   headline, dark 1440
-                     10%          3.07                2.89
-                     25%          3.77                3.59
-                     35%          4.39                4.23
-                     40%          4.73                4.63   ← the first pass
-                     50%          5.47                5.43
-
-                   So 40%, and not 45 or 50: C1 asks for the first step that
-                   passes, so the frame stays as bright as it can. At 40% the
-                   worst of the six screen-and-theme combinations is 4.73:1 for
-                   the label and 4.63:1 for the headline, and the menu labels —
-                   measured with the header hidden, worst pixel in each label's
-                   own box — are 7.35:1 at rest and 6.13:1 at the last frame
-                   before the header turns to glass. */}
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 -z-10 bg-ink-deep/40 dark:bg-jb-950/40"
+              className={`pointer-events-none absolute inset-0 -z-10 ${DIM_CLASS[dim]}`}
             />
           </>
         )}

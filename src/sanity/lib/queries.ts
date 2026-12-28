@@ -127,6 +127,13 @@ export type SiteSettingsQueryResult = {
    */
   defaultTheme?: Maybe<string>
   heroImage?: Maybe<SanityImage>
+  /**
+   * `'normal' | 'mas' | 'mucho'`, and a string here for the same reason
+   * `defaultTheme` is one: it is narrowed where it is used, not where it is
+   * fetched. `heroDim` in `lib/hero.ts` turns anything else — null, an old
+   * value, a typo — into `normal`.
+   */
+  heroImageDim?: Maybe<string>
   /** Resolved CDN URL of the hero video, or null when none is uploaded. */
   heroVideoUrl?: Maybe<string>
   /** The process steps, in the order they are read. Empty means no section. */
@@ -181,6 +188,7 @@ export const siteSettingsQuery = defineQuery(`
     aboutImage { ${IMAGE_FIELDS} },
     defaultTheme,
     heroImage { ${IMAGE_FIELDS} },
+    heroImageDim,
     "heroVideoUrl": heroVideo.asset->url,
     // Not ordered: the array's own order is the order of the steps, and
     // sorting a sequence that is already sequential could only break it. _key

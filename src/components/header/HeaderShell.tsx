@@ -73,7 +73,7 @@ export function HeaderShell({
             // photograph, where ink disappears into any dark frame.
             //
             // `text-paper` is only safe there because the hero paints a top
-            // gradient — ink-deep at 60% falling to nothing by 180px —
+            // gradient — `hero-scrim` at 45% falling to nothing by 180px —
             // precisely so this strip has a known ground. The two are a pair:
             // changing one without the other breaks the wordmark. `Hero`
             // carries the contrast arithmetic for those two numbers, including

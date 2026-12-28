@@ -12,8 +12,11 @@ Branch: `nocturne`. This file is the only plan for this branch. Ignore `docs/noc
 - [x] S1 Small polish
 - [x] N3 Hero: entrance, parallax and cursor tilt
 - [x] N3b Hero: layout, lighter type and opening
-- [ ] **C1 Hero contrast**
+- [x] C1 Hero contrast
+- [ ] **D1 Darker background and the hero dot**
+- [ ] D2 Tidy up Sanity
 - [ ] B1 Moving band under the hero
+- [ ] D3 Opening sentences
 - [ ] N4 Projects
 - [ ] N5 Services
 - [ ] N6 About text
@@ -37,20 +40,57 @@ One step at a time: run it, look at it, commit, push, `/clear`.
 
 ---
 
-## C1 — Hero contrast
+## D1 — Darker background and the hero dot
 
-The Tiffany blue stays `#0fb5ae` everywhere. Don't change the button, the blue band, the logo or any
-colour token that already exists.
+**Dark theme.** Closer to the original design: almost black, with a hint of green.
 
-Fix only the hero text over the photo:
+| Token | Value |
+| --- | --- |
+| `--color-paper` | `#07100f` |
+| `--color-paper-alt` | `#0b1817` |
+| `--color-line` | `#1c302e` |
 
-- **Small label:** use a lighter tint of the same blue, `#a8e8e2`, for this label only.
-- **Headline:** the italic line stays `jb-500`. Darken the whole photo evenly, a little at a time and at
-  most 50%, until every line of the headline is easy to read. Don't put a box behind the text.
-- Stop as soon as the numbers below are met, so the photo stays as bright as possible.
+- The hero photo has ONE flat layer over it and nothing else: neutral near-black `#0a0c0e`, at 50% by
+  default. No gradients. The photo keeps its own colours and the people stay clearly visible.
+- The contrast comes from the text colour, not from the photo. Over the photo only, the italic headline
+  line is `#5fd3cb` and the small label is `#c9f3ef` — the lightest tints allowed, and what the current
+  photo needs. The button, the dot and every other blue stay jb-500.
+- Sanity, next to the hero photo: "Oscurecer la foto", with Normal (50%), Más (60%) and Mucho (70%).
+  Default Normal, also when empty. Description: "Si el texto o el menú no se leen bien sobre una foto
+  clara, elige Más o Mucho."
+- Bars: label, intro and menu 4.5:1; headline 3:1. With Mucho everything passes even on a pure white
+  photo. With the current photo at Normal, two cells miss on desktop — the label at 1440 and 1024
+  (3.45:1) and the intro at 1024 on the dark theme (4.21:1), all under the lit doorway in the middle of
+  the frame. Más clears both. Darkening the photo further is not the answer; the Studio field is.
+- The two backgrounds are now very close, on purpose. The thin lines separate the sections. Form fields
+  still need a clearly visible border.
+- The light theme and all blues stay as they are.
 
-**Done when:** over the current photo the label passes 4.5:1, the headline 3:1 and the menu labels
-4.5:1, in both themes, at 375, 1024 and 1440, also while the photo moves.
+**Hero dot.** The dot replaces the final full stop of the headline, so never show both. It never starts
+a line of its own: keep it together with the last word at every width.
+
+**Done when:** all text passes 4.5:1, and the headline and dot look right at 320, 375, 768 and 1440 in
+es and en.
+
+---
+
+## D2 — Tidy up Sanity
+
+Barbara and Asa must be able to find a text by looking at the page. Reorganise `siteSettings` only.
+**Don't rename, move or delete any stored data**, because the live site uses the same data.
+
+- One group per part of the page, in page order: 1 Cabecera, 2 Texto en movimiento, 3 Quiénes somos,
+  4 Servicios, 5 Cómo trabajamos, 6 Proyectos, 7 Franja azul, 8 Contacto, 9 Datos legales,
+  10 Google y ajustes. Leave out groups with no fields.
+- Remove the default "all fields" view, or put it last, so the Studio opens on Cabecera.
+- Every field title says what it is, in plain Spanish, and its description says where on the page it
+  appears. Say where asterisks can be used and what they do.
+- Old texts that this branch no longer shows (Claim, Entradilla and any others) go in a last group,
+  "Web antigua, no tocar". The live site still needs them until this branch is merged. Check first
+  whether they are also used elsewhere, for example for Google.
+- List the fields that nothing uses on this branch or on `main`, but don't delete them.
+
+**Done when:** each visible text on the page can be traced to one field, and you show that list.
 
 ---
 
@@ -65,7 +105,7 @@ Replaces the Filosofía section, in the same place, directly below the hero.
 - About 200px high on desktop and 110px on mobile, on `--color-paper`, with a thin `--color-line` rule
   below.
 - The text comes from Sanity: `philosophy`, then a new optional `localeString`
-  `marqueePhrase` (title "Frase en movimiento"), split into sentences, without the
+  `marqueePhrase` (title "Frase en movimiento", in the group Texto en movimiento), split into sentences, without the
   final full stops. Starred words are teal. If both fields are empty, the band isn't rendered.
 - It pauses while the cursor is over it and while it is off screen.
 - Screen readers get the text once, as a normal paragraph. The moving copy is `aria-hidden`.
@@ -75,6 +115,24 @@ There is no moving text component in the project yet, so build one. Delete the o
 else uses it, and check that the section backgrounds below still alternate.
 
 **Done when:** it runs smoothly on a phone, and no letters are cut off at the top or bottom.
+
+---
+
+## D3 — Opening sentences
+
+The small section titles stay exactly as they are. As in the original design, a large sentence follows
+them, and the section content comes below it.
+
+- Display font, weight 400, about 60px on desktop and 36px on mobile, `--color-ink`, at most three
+  lines. Starred words in teal italic.
+- On desktop the small title sits on the left and the sentence starts about a quarter of the content
+  width in, on the same line. On mobile the sentence sits below the small title.
+- The small title stays the `h2`. The sentence is a paragraph.
+- Four optional `localeString` fields, each in its own Sanity group. An empty field shows nothing, and
+  the section looks as it does today.
+- Contact already has its large title. Leave it, and Barbara's section, as they are.
+
+**Done when:** the menu links and the process thread still work, with and without the sentences.
 
 ---
 
@@ -137,12 +195,21 @@ After N3b:
 | --- | --- | --- |
 | Cabecera: línea superior | `Eventos corporativos, de marca y privados — Barcelona` | `Corporate, brand and private events — Barcelona` |
 | Cabecera: titular | `Los sueños *no tienen límites.* We make it happen.` | `Dreams *have no limits.* We make it happen.` |
-| Cabecera: texto inferior | `Convertimos ideas en experiencias reales.` | `We turn ideas into real experiences.` |
+| Cabecera: texto inferior | `Convertimos ideas en experiencias reales, desde celebraciones íntimas hasta grandes producciones.` | `We turn ideas into real experiences, from intimate celebrations to large productions.` |
 
 - After N5: the three pillar photos, only ones Barbara has permission to use.
 - After B1, Frase en movimiento:
   - ES: `No es cuestión de si se puede. Es cuestión de cómo lo hacemos.`
   - EN: `It is not a question of whether it can be done. It is a question of how we do it.`
+
+After D3, the opening sentences, all from Barbara's document:
+
+| Section | ES | EN |
+| --- | --- | --- |
+| Quiénes somos | `Cada idea merece *hacerse realidad*.` | `Every idea deserves to *become real*.` |
+| Servicios | `No importa lo que imagines. Nosotros encontramos *el cómo*.` | `Whatever you imagine, we'll find *the how*.` |
+| Cómo trabajamos | `Escuchamos, imaginamos, creamos y *cuidamos cada detalle*.` | `We listen, imagine, create and *care for every detail*.` |
+| Proyectos | `Cada evento es una oportunidad para crear algo *extraordinario*.` | `Every event is a chance to create something *extraordinary*.` |
 
 Only after merging into `main`, because these change the live site:
 

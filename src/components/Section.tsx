@@ -39,8 +39,8 @@ import Reveal from '@/components/Reveal'
  *   TEXT     `text-paper`, dimmed with an opacity modifier for secondary copy.
  *            It needs no `dark:` of its own, and that is the whole trick:
  *            `--color-paper` and `--color-ink-deep` swap together, so the pair
- *            measures 14.56:1 on the light theme and 14.67:1 on the dark one.
- *            `text-paper/70` is 7.79:1 and 6.01:1 respectively — secondary and
+ *            measures 14.56:1 on the light theme and 16.03:1 on the dark one.
+ *            `text-paper/70` is 7.79:1 and 6.73:1 respectively — secondary and
  *            still AA at 13px either way. `text-ink` and `text-ink-muted` are
  *            mixed for the page ground and are unusable here in BOTH themes:
  *            they invert with the band and stay just as invisible on it.
@@ -136,11 +136,12 @@ export type LightTone = 'paper' | 'alt'
  * system, and the display type stays the loudest thing on the band.
  *
  * `text-ink-muted` measures 5.93:1 on `paper` and 5.16:1 on `paper-alt` in the
- * light theme, and 6.42:1 / 5.23:1 in the dark one — AA at 13px on all four
+ * light theme, and 7.02:1 / 6.61:1 in the dark one — AA at 13px on all four
  * grounds. The dark theme's alt band used to be the tight one at 4.55:1 and is
- * no longer: it gained most of a point when the whole dark ramp went deeper.
- * It is still the tightest of the four, so it is the one to re-measure if
- * `--color-paper-alt` ever moves back up.
+ * no longer: it gained most of a point when the dark ramp went deeper, and
+ * another 1.4 when D1 took it down to a near-black. The LIGHT theme's alt band
+ * is the tightest of the four now, so that is the one to re-measure if
+ * `--color-paper-alt` ever moves.
  *
  * ── NOT FOR tone="dark", NOR FOR tone="brand" ────────────────────────────
  * `ink-muted` is mixed for the page ground and is unusable on the interrupting
@@ -149,7 +150,7 @@ export type LightTone = 'paper' | 'alt'
  * title and neither should: `Philosophy` is one phrase alone in the band and
  * `Numbers` is four figures, and a label over either would be furniture on the
  * one part of the page whose job is to have none. A dark section that ever
- * does want one needs `text-paper/70` (7.79:1 light, 6.01:1 dark) and a
+ * does want one needs `text-paper/70` (7.79:1 light, 6.73:1 dark) and a
  * reason.
  *
  * `brand` is the same answer and then some. `ink-muted` measures 2.28:1 on the

@@ -130,6 +130,39 @@ export const siteSettings = defineType({
     }),
 
     defineField({name: 'heroImage', title: 'Imagen de cabecera', type: 'image', group: 'brand', options: {hotspot: true}}),
+
+    // Lo oscura que queda la capa que va sobre la foto de cabecera para que el
+    // texto se lea. Va pegado a la foto porque solo se entiende mirándola:
+    // quien sube una imagen clara es quien necesita este campo.
+    //
+    // Tres opciones y no un número. El valor tiene suelo —por debajo del 50% el
+    // titular ya no cumple el contraste sobre una foto clara— y techo —por
+    // encima del 70% la foto deja de verse—, y entre medias nadie distingue un
+    // 57% de un 58%. Una lista corta se elige mirando la foto; un número se
+    // teclea a ciegas.
+    //
+    // Vacío = Normal, igual que si nunca se hubiera tocado: los documentos
+    // publicados antes de que existiera este campo no devuelven nada, y la web
+    // tiene que seguir viéndose como se veía. `heroDim`, en `lib/hero.ts`,
+    // convierte cualquier valor —vacío, antiguo o inesperado— en uno de los
+    // tres.
+    defineField({
+      name: 'heroImageDim',
+      title: 'Oscurecer la foto',
+      type: 'string',
+      group: 'brand',
+      options: {
+        list: [
+          {title: 'Normal (50%)', value: 'normal'},
+          {title: 'Más (60%)', value: 'mas'},
+          {title: 'Mucho (70%)', value: 'mucho'},
+        ],
+        layout: 'radio',
+      },
+      initialValue: 'normal',
+      description:
+        'Si el texto o el menú no se leen bien sobre una foto clara, elige Más o Mucho.',
+    }),
     defineField({
       name: 'heroVideo',
       title: 'Vídeo de cabecera',

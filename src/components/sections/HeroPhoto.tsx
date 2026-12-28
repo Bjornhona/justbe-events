@@ -50,7 +50,7 @@ import { useRef } from 'react'
  * bottom edge is exactly flush at rest and the top edge exactly flush when the
  * hero has gone. Flush is covered, but it is covered by zero pixels, and a
  * fractional viewport height or a rounded layout is all it would take to open a
- * hairline of `bg-ink-deep` along one edge. So the layer is given a 1px bleed at
+ * hairline of `bg-hero-scrim` along one edge. So the layer is given a 1px bleed at
  * the top and the bottom (`-inset-y-px`, clipped away by the frame's own
  * `overflow-hidden`), which turns both equalities into a 1px margin — see
  * BLEED. That is the check to redo if either number changes: a parallax that

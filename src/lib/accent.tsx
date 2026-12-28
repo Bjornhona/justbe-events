@@ -31,16 +31,25 @@ import type { ReactNode } from 'react'
  *
  *   `page`   `bg-paper` — the hero with no photograph behind it, in its `bare`
  *            and `bands` states. jb-700 on #faf8f5 is 5.29:1, and in the dark
- *            theme it resolves to jb-500 on #071c1b, which is 6.92:1. One
+ *            theme it resolves to jb-500 on #07100f, which is 7.56:1. One
  *            class, no `dark:`, and the same colour the site's links use.
  *            NOT jb-500, which is what this used to be in every state: 2.40:1
  *            on paper, under the 3:1 bar at any size.
  *
  *   `photo`  The hero's `overlay` state — type over Barbara's photograph and
- *            the scrim `Hero` paints on it. jb-500, and it does not invert,
- *            because neither does the photograph: it is the brand step, 6.06:1
- *            on the ink-deep scrim, and the one place the raw brand teal is
- *            both legible and correct.
+ *            the one flat layer `Hero` paints on it. `hero-accent`, a lighter
+ *            tint of the brand teal, and it does not invert, because neither
+ *            does the photograph.
+ *
+ *            THIS IS THE ONE GROUND THE BRAND STEP CANNOT HAVE, and it is worth
+ *            knowing why rather than copying the class. jb-500's own luminance
+ *            is 0.354, so a 3:1 ground has to sit under 0.085 — where the white
+ *            headline lines beside it are satisfied by anything under 0.269.
+ *            Holding the brand teal to the bar therefore meant darkening the
+ *            photograph until it was barely a photograph, which is what three
+ *            gradients were doing before D1. Taking the contrast out of the TYPE
+ *            instead buys the same 3:1 with one even layer: 3.09:1 measured
+ *            under the glyphs. `globals.css` has the tint and `Hero` the layer.
  *
  *   `dark`   `bg-ink-deep`, the interrupting band — `Philosophy`. This is the
  *            one ground where the teal cannot follow the page, and `Section`
@@ -87,7 +96,7 @@ export type AccentGround = 'page' | 'photo' | 'dark' | 'brand'
  */
 const ACCENT_COLOR = {
   page: 'text-jb-700',
-  photo: 'text-jb-500',
+  photo: 'text-hero-accent',
   dark: 'text-jb-400 dark:text-jb-800',
   brand: '',
 } as const satisfies Record<AccentGround, string>
