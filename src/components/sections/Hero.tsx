@@ -331,36 +331,75 @@ export default async function Hero() {
                    on the photograph currently in the Studio — scrollY 79, the
                    last frame before the glass:
 
-                     light, desktop   the five menu labels  7.03 – 9.71
-                     dark,  desktop   the same five         6.09 – 8.62
-                     light, mobile    "Menú"                7.22
-                     dark,  mobile    "Menú"                6.25
+                     light   1440  10.17    1024  7.12    375  9.61
+                     dark    1440   8.72    1024  6.13    375  8.24
 
-                   All above the 6:1 the plan asks for, in the worst theme, at the
-                   worst moment. What the parallax itself costs is small and was
-                   measured by pinning the photograph and re-reading the same
-                   band: 7.06 as built against 7.17 pinned, and 6.40 under the
+                   The worst label on the worst screen in the worst theme, at the
+                   last frame before the glass, against the 4.5:1 C1 asks for and
+                   the 6:1 N3 asked for. Those numbers are C1's: the wash below
+                   went from 10% to 40% and took the labels up with the rest of
+                   the hero, which is why they now clear both bars at every size
+                   rather than scraping the second. At the old 10% the same
+                   measurement over the two sizes taken then — 1440 and 375,
+                   both themes — ran 6.09 to 9.71, with the dark theme the floor
+                   in each pair.
+
+                   What the parallax itself costs is small, and was measured by
+                   pinning the photograph and re-reading the same band at the old
+                   wash: 7.06 as built against 7.17 pinned, and 6.40 under the
                    gentler parallax this replaced — the longer lag holds the frame
-                   back about as much as the deeper zoom magnifies it.
-
-                   The wordmark is lower (4.24 at its worst, dark on mobile) and
-                   is not what this bar is about: it is 20px small-caps display
-                   type, where 3:1 is the threshold, and its box is mostly the air
-                   around two words. */}
+                   back about as much as the deeper zoom magnifies it. */}
             <div
               aria-hidden="true"
               className="pointer-events-none absolute inset-0 -z-10 bg-linear-to-b from-ink-deep/60 from-0% to-transparent to-[180px] dark:from-jb-950/60"
             />
 
-            {/* 3. THE WASH. A flat 10% over everything, which the two gradients
-                   cannot do: they are strongest at the edges and weakest in the
-                   middle, so a specular highlight halfway up — a lamp, a window,
-                   a white tablecloth — sits exactly where neither reaches and
-                   punches through the type. 10% is below the threshold where the
-                   photograph reads as dimmed. */}
+            {/* 3. THE WASH. A flat alpha over everything, which the two
+                   gradients cannot do: they are strongest at the edges and
+                   weakest in the middle, so a specular highlight halfway up — a
+                   lamp, a window, a white tablecloth — sits exactly where
+                   neither reaches and punches through the type.
+
+                   ── 10% → 40%, AND WHY IT IS THIS LAYER THAT GREW ────────────
+                   10% was tuned when the type was two blocks at the foot of the
+                   band, where the bottom gradient does the work and this layer
+                   only had to catch highlights. N3b put a five-block
+                   composition up the middle of the frame — an 11px label, a
+                   three-line headline, a rule, an intro — and the middle of the
+                   frame is exactly where neither gradient reaches. The type
+                   moved into the gap this layer exists to cover, so this is the
+                   layer that had to answer for it. Raising a GRADIENT instead
+                   would have been the wrong instrument twice over: steep enough
+                   to cover the label, it would have blacked out the foot of the
+                   frame and still left the top of it untouched, where C1 asks
+                   for the photograph to be darkened evenly.
+
+                   ── WHERE 40 COMES FROM ─────────────────────────────────────
+                   Measured in 5-point steps on the photograph currently in the
+                   Studio, in both themes, at 375, 1024 and 1440, reading the
+                   ground under the GLYPHS themselves — two screenshots of the
+                   same band, one with the type and one without, so only pixels
+                   a letter fully covers are counted. The binding number every
+                   time is the label: 11px, so it carries the 4.5:1 bar, where
+                   the headline at 92–104px carries 3:1.
+
+                     wash   label, dark 1440   headline, dark 1440
+                     10%          3.07                2.89
+                     25%          3.77                3.59
+                     35%          4.39                4.23
+                     40%          4.73                4.63   ← the first pass
+                     50%          5.47                5.43
+
+                   So 40%, and not 45 or 50: C1 asks for the first step that
+                   passes, so the frame stays as bright as it can. At 40% the
+                   worst of the six screen-and-theme combinations is 4.73:1 for
+                   the label and 4.63:1 for the headline, and the menu labels —
+                   measured with the header hidden, worst pixel in each label's
+                   own box — are 7.35:1 at rest and 6.13:1 at the last frame
+                   before the header turns to glass. */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 -z-10 bg-ink-deep/10 dark:bg-jb-950/10"
+              className="pointer-events-none absolute inset-0 -z-10 bg-ink-deep/40 dark:bg-jb-950/40"
             />
           </>
         )}

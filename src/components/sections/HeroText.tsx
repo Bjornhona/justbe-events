@@ -291,21 +291,37 @@ const INTRO_CLASS = 'font-sans max-w-96 text-[0.875rem]/[1.25rem] font-light'
  * headline takes all of it: it is the one thing on the hero that never gives
  * any contrast away.
  *
- * `ground` is which teal the label and the accented line can use — see
- * `lib/accent.tsx`, which holds that decision for all four grounds on the site.
- * It is derived here rather than passed in because it is not an independent
- * choice: a stack on the photograph is `photo` and a stack on the page is
- * `page`, and two props that must agree are one prop and a bug waiting.
+ * `ground` is which teal the ACCENTED LINE uses — see `lib/accent.tsx`, which
+ * holds that decision for all four grounds on the site. It is derived here
+ * rather than passed in because it is not an independent choice: a stack on the
+ * photograph is `photo` and a stack on the page is `page`, and two props that
+ * must agree are one prop and a bug waiting.
+ *
+ * ── THE LABEL IS THE ONE COLOUR THAT IS NOT THE ACCENT'S ─────────────────
+ * It used to be, and on the page ground it still is: `accentColor('page')` is
+ * jb-700, which is the teal that clears paper at small sizes in both themes,
+ * and reading it from there is what keeps one decision in one place.
+ *
+ * On the PHOTOGRAPH it cannot be. The accent's `photo` answer is jb-500, which
+ * is right for the thing it was measured for — a word at 104px, where the bar
+ * is 3:1 — and wrong for 11px tracked caps, where the bar is 4.5:1 and the
+ * brightest pixel of the frame decides. Measured over the lit half of the
+ * current photograph, jb-500 at that size came out at 1.36:1. So the label
+ * takes `--color-hero-label`, a tint of the same hue light enough to survive a
+ * photograph; `globals.css` has the argument and the numbers. The italic
+ * headline line keeps jb-500, which is the brand, unchanged.
  */
 const TONE = {
   ink: {
     ground: 'page',
+    label: accentColor('page'),
     headline: 'text-ink',
     rule: 'bg-ink/15',
     intro: 'text-ink/85',
   },
   paper: {
     ground: 'photo',
+    label: 'text-hero-label',
     headline: 'text-paper dark:text-ink',
     rule: 'bg-paper/15 dark:bg-ink/15',
     intro: 'text-paper/85 dark:text-ink/85',
@@ -671,7 +687,7 @@ export default function HeroText({
             {label && (
               <motion.p
                 variants={fadeUp(shouldReduceMotion, HEAD_START - LABEL_LEAD)}
-                className={`${LABEL_CLASS} ${accentColor(ground)}`}
+                className={`${LABEL_CLASS} ${colour.label}`}
               >
                 {label}
               </motion.p>

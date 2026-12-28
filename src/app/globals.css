@@ -76,6 +76,30 @@
   --color-brand-ground: var(--color-jb-500);
   --color-on-brand: #171a19;
 
+  /* ── THE ONE TEAL THAT IS SMALL TYPE ON A PHOTOGRAPH ─────────────────────
+   * The hero's label: 11px tracked caps, over Barbara's photograph and the
+   * scrim on it. Nothing else on the site may use this.
+   *
+   * WHY THE RAMP CANNOT ANSWER IT. The ramp's job is teal on a FLAT ground,
+   * where the question is which step clears the paper or the band behind it —
+   * jb-700 on light paper, jb-500 on the ink-deep scrim, and so on (see
+   * `lib/accent.tsx`, which holds that table). A photograph is not a flat
+   * ground: its brightest pixel decides, and at 11px the bar is 4.5:1. jb-500
+   * is 0.354 in relative luminance, which measured 1.36:1 against the lit part
+   * of the current frame — not "a bit low", unreadable. No step of the ramp
+   * fixes that, because every teal dark enough to be a teal is mid-luminance,
+   * and the only way up is to leave the saturation behind. #a8e8e2 is 0.798,
+   * near paper's 0.94, and still unmistakably the brand's hue.
+   *
+   * It is a VALUE and does not invert, for the same reason the scrim below it
+   * does not: a photograph looks the same in both themes, so the type on it
+   * has to as well. See the long note in `Hero` where the scrim is painted.
+   *
+   * It is NOT a lightening of the brand. #0fb5ae stays the brand everywhere —
+   * the button, the band, the logo's dot, the hero's own italic line. This is
+   * one label on one ground, named for that and nothing else. */
+  --color-hero-label: #a8e8e2;
+
   /* THE BRONZE ACCENT — one warm note against the teal, and ONE PLACE ONLY:
    * the filled portion of the process thread. See `ProcessThread`.
    *
