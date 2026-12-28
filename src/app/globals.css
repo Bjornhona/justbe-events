@@ -624,11 +624,20 @@ html {
    * until it became a filled button; the rule stays narrow so the next one is
    * not a bug. The selector list here and in `RevealFallback`'s <noscript> are
    * the same cases and have to stay in step — `[data-headline]` is the one that
-   * was in neither, which left the headline invisible with scripting off. */
+   * was in neither, which left the headline invisible with scripting off.
+   *
+   * `[data-tilt]` is the hero's cursor tilt, and it is here for the second of
+   * those two cases only: the wrapper rests at `transform: none`, so there is
+   * nothing to put back before hydration or with scripting off, but a tilt that
+   * was on screen when the OS preference was flipped would otherwise stay
+   * leaning — `useReducedMotion` does not subscribe, and the tilt's listeners
+   * were attached at mount. This flattens it, and the listeners then write to a
+   * transform that cannot apply. See `HeroText`. */
   [data-reveal],
   [data-reveal] > *,
   [data-headline],
-  [data-line] {
+  [data-line],
+  [data-tilt] {
     opacity: 1 !important;
     translate: none !important;
     transform: none !important;

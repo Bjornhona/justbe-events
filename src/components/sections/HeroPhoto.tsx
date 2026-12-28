@@ -26,23 +26,35 @@ import { useRef } from 'react'
  *
  * ── THE GEOMETRY, AND WHY IT NEVER UNCOVERS A CORNER ──────────────────────
  * The frame is `absolute inset-0`, so its box is the section's: height H. The
- * image fills it and is then scaled about its centre, which overhangs the frame
- * by (scale - 1) / 2 at the top and the bottom, and translated DOWN by `y` — a
- * percentage of its own height, which is H.
+ * travel is now 22% of that and the zoom ends at 1.22 — five and a half times
+ * the lag the first pass had — and at those numbers WHERE THE SCALE IS ANCHORED
+ * stops being a detail and becomes the whole thing that makes it legal.
  *
- * Motion writes `translate` before `scale`, so the translation is not itself
- * scaled, and at scroll progress p:
+ * Scaled about its CENTRE, the layer overhangs by (s - 1)/2 at each end, so a
+ * downward travel of d needs s ≥ 1 + 2d to keep the top covered: 22% of travel
+ * would need a 1.44 zoom, and 1.22 would uncover 11% of the hero's height. The
+ * brief asks for both 22% and 1.22, and those two numbers are only consistent
+ * with each other about the BOTTOM edge, where the whole of (s - 1) is spent
+ * overhanging upward — exactly the direction the travel is uncovering. Hence
+ * `origin-bottom`.
  *
- *   scale    1.08 + 0.07p        overhang  (0.04 + 0.035p)·H  at each end
- *   y        0.04p·H             downward
+ * With the origin at O = (cx, H) and Motion writing `translate` before `scale`,
+ * a point p maps to O + S·(p - O) + (0, d), so at scroll progress p:
  *
- *   top edge      -(0.04 + 0.035p)·H + 0.04p·H  =  (-0.04 + 0.005p)·H   ≤ 0
- *   bottom edge    H + (0.04 + 0.035p)·H + 0.04p·H                      ≥ H
+ *   scale  s = 1.08 + 0.14p        d = 0.22p·H  downward
  *
- * Both hold for every p in [0, 1] — the top edge is at worst -0.035H and the
- * bottom never comes back inside the frame. That is the check to redo if either
- * number below changes: a parallax that uncovers a strip of `bg-ink-deep` at
- * the top of the hero is the usual way this effect is got wrong.
+ *   top edge      H(1 - s) + d  =  (0.08p - 0.08)·H   ≤ 0   for p ≤ 1
+ *   bottom edge   H + d         =  (1 + 0.22p)·H      ≥ H
+ *
+ * Both hold across [0, 1], and both are EQUALITIES at an end of the range: the
+ * bottom edge is exactly flush at rest and the top edge exactly flush when the
+ * hero has gone. Flush is covered, but it is covered by zero pixels, and a
+ * fractional viewport height or a rounded layout is all it would take to open a
+ * hairline of `bg-ink-deep` along one edge. So the layer is given a 1px bleed at
+ * the top and the bottom (`-inset-y-px`, clipped away by the frame's own
+ * `overflow-hidden`), which turns both equalities into a 1px margin — see
+ * BLEED. That is the check to redo if either number changes: a parallax that
+ * uncovers a strip at the edge of the hero is the usual way this is got wrong.
  *
  * `overflow-hidden` on the frame rather than relying on the section's: the
  * clipping belongs to the thing being scaled, so this component is correct
@@ -58,6 +70,11 @@ import { useRef } from 'react'
  * The photograph sits at its resting 1.08 and never moves — "everything is in
  * its final place" in the sense that matters here, since 1.08 IS the place it
  * starts in and the only alternative is to re-crop the image for one visitor.
+ * The origin does move that crop, for everyone and not only for this visitor:
+ * scaled about its centre the layer gave up 4% at each end, and scaled about
+ * its bottom it gives up 8% at the top and nothing at the foot. The same amount
+ * of photograph, framed 4% lower down it. `object-cover` and the hotspot still
+ * decide what that window lands on.
  *
  * Note HOW it is switched off: by collapsing the output range, not by rendering
  * different markup. `useReducedMotion()` returns null on the server and a real
@@ -69,16 +86,26 @@ import { useRef } from 'react'
 
 /** The crop at rest. The scroll takes it to `ZOOM_END`. */
 const ZOOM_REST = 1.08
-const ZOOM_END = 1.15
+const ZOOM_END = 1.22
 
 /**
  * How far the photograph lags the page over one hero's worth of scroll, as a
- * fraction of its own height. 4% against a page that has moved 100% is the
- * "slower than the page" the brief asks for, and it is the number the coverage
- * arithmetic above is balanced against — raise it without re-running that and
- * the top of the image lifts off the top of the hero.
+ * fraction of its own height. 22% against a page that has moved 100% is the
+ * "slower than the page" the brief asks for — the image rises at 78% of the
+ * page's rate — and it is the number the coverage arithmetic above is balanced
+ * against. It is tied to `ZOOM_END` by one equation, `LAG ≤ ZOOM_END - 1`, so
+ * neither moves without the other.
  */
-const LAG = '4%'
+const LAG = '22%'
+
+/**
+ * The hairline guard. The coverage arithmetic above is exact rather than
+ * generous — flush at the bottom at rest, flush at the top once the hero has
+ * gone — so the layer is grown 1px past the frame at each end and the frame
+ * clips it back. Pixels, not a percentage: what it is insuring against is
+ * rounding, which does not scale with the viewport.
+ */
+const BLEED = 'absolute inset-x-0 -inset-y-px'
 
 export default function HeroPhoto({ src }: { src: string }) {
   const shouldReduceMotion = useReducedMotion() ?? false
@@ -109,7 +136,7 @@ export default function HeroPhoto({ src }: { src: string }) {
       ref={frameRef}
       className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
     >
-      <motion.div className="absolute inset-0" style={{ scale, y }}>
+      <motion.div className={`${BLEED} origin-bottom`} style={{ scale, y }}>
         {/* `fill` + `object-cover`, so the framing is CSS's and the hotspot's.
             `priority`: in this state the photograph is the page's LCP element
             by a wide margin. `alt=""` because the band carries nothing the type

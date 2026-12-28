@@ -192,11 +192,13 @@ export default async function Hero() {
               and for the headline stays safe whatever the image underneath is
               doing. See `HeroPhoto`.
 
-              `docs/nocturne.md` asks for a sliding phrase between the
-              photograph and the scrim. It is not built yet (M1 in
-              `docs/brand-motion.md` is ticked in the plan and absent from the
-              code), and when it is, it goes HERE — after `HeroPhoto`, before
-              the three layers below — and fades out with the headline. */}
+              NOTHING GOES BETWEEN THE PHOTOGRAPH AND THE SCRIM. An earlier
+              draft of `docs/nocturne.md` asked for a sliding phrase here, and
+              this comment reserved the place for it. N3 takes the phrase out of
+              the hero instead — there was never any code to remove, only this
+              reservation — and B1 gives it a band of its own below the hero.
+              The layer order is photograph, scrim, type, and there is no
+              fourth. */}
           <HeroPhoto src={imageSrc} />
 
           {/* ── THE SCRIM ────────────────────────────────────────────────────
@@ -292,15 +294,36 @@ export default async function Hero() {
                  brief — the middle of the photograph is untouched.
 
                  ── "ALSO WHILE THE PHOTO MOVES" ──────────────────────────────
-                 The photograph now zooms and lags (see `HeroPhoto`), so a
-                 different part of it passes under the header as the hero
-                 leaves. This layer does not move with it — it is pinned to the
-                 section — and the window where that matters is small: the
-                 header turns to glass at `window.scrollY > 80`
-                 (`HeaderShell`), by which point the zoom has travelled 8% of
-                 its range, scale 1.086 and a lag of 0.3% of the height. The
-                 frame under the labels has not meaningfully changed before the
-                 labels have stopped being read on it. */}
+                 The photograph zooms and lags (see `HeroPhoto`), so a different
+                 part of it passes under the header as the hero leaves. This
+                 layer does not move with it — it is pinned to the section — so
+                 the argument above had to be re-measured when N3 took the
+                 travel from 4% to 22% and the zoom from 1.15 to 1.22.
+
+                 The window is bounded: the header turns to glass at
+                 `window.scrollY > 80` (`HeaderShell`), and past that the labels
+                 are read on paper at 75% over a blur rather than on the image
+                 at all. MEASURED across that window, worst (lightest) pixel
+                 inside each label's own box, against that label's own colour,
+                 on the photograph currently in the Studio — scrollY 79, the
+                 last frame before the glass:
+
+                   light, desktop   the five menu labels  7.03 – 9.71
+                   dark,  desktop   the same five         6.09 – 8.62
+                   light, mobile    "Menú"                7.22
+                   dark,  mobile    "Menú"                6.25
+
+                 All above the 6:1 the plan asks for, in the worst theme, at the
+                 worst moment. What the parallax itself costs is small and was
+                 measured by pinning the photograph and re-reading the same
+                 band: 7.06 as built against 7.17 pinned, and 6.40 under the
+                 gentler parallax this replaced — the longer lag holds the frame
+                 back about as much as the deeper zoom magnifies it.
+
+                 The wordmark is lower (4.24 at its worst, dark on mobile) and
+                 is not what this bar is about: it is 20px small-caps display
+                 type, where 3:1 is the threshold, and its box is mostly the air
+                 around two words. */}
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 -z-10 bg-linear-to-b from-ink-deep/60 from-0% to-transparent to-[180px] dark:from-jb-950/60"
@@ -368,7 +391,24 @@ export default async function Hero() {
           // `relative` is load bearing in `overlay` and inert elsewhere: it
           // puts this box in the stacking context so it paints over the
           // `-z-10` image and scrim. Static, it would go behind them.
-          'relative mx-auto w-full max-w-6xl px-4 sm:px-6',
+          //
+          // ── THE PERSPECTIVE THE CURSOR TILT IS READ THROUGH ───────────────
+          // `docs/nocturne.md` gives it to the hero, and this is the hero box
+          // it belongs on: the viewer's eye is put 1200px in front of the
+          // CENTRE OF THE TYPE, which is what the tilt is turning. On the
+          // <section> it would be the centre of a full-bleed band instead, and
+          // in `overlay` the stack is anchored to the foot of that band — a
+          // vanishing point that far above the type turns a 2.5° lean into a
+          // shear.
+          //
+          // It is on the parent rather than written as `transformPerspective`
+          // on the tilt itself so that the perspective is a property of the
+          // hero and the rotation is a property of the wrapper — see
+          // `HeroText`, which owns the tilt. Harmless in the two states that
+          // never tilt: perspective does nothing to an untransformed subtree,
+          // and the lines' own 2D transforms sit at z=0, where the projection
+          // is the identity.
+          'relative mx-auto w-full max-w-6xl px-4 [perspective:1200px] sm:px-6',
           {
             bands: 'pt-[var(--text-hero)] pb-20',
             overlay: 'pt-[var(--header-h)] pb-20',

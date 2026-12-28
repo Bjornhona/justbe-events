@@ -111,6 +111,14 @@ const STAGGER = 0.09
  * was missed when `[data-line]` was added — so with scripting off the whole
  * headline stayed invisible while everything around it came back. Adding a
  * moving part here means adding it in `globals.css` too.
+ *
+ * The one part listed THERE and not here is the hero's `[data-tilt]`, and the
+ * asymmetry is the rule rather than an exception to it: a selector earns its
+ * place in each list by what that list is for. This one puts back a state the
+ * SERVER rendered, and the tilt has none — it rests flat and is only ever moved
+ * by a pointer, which with scripting off cannot happen. The reduced-motion rule
+ * is for a preference that can change after hydration, which is a case the tilt
+ * does have.
  */
 export function RevealFallback() {
   return (

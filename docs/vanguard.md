@@ -1,7 +1,7 @@
 # Vanguard
 
 Branch: `vanguard`, created from `nocturne` once N1 to N7 are committed. It keeps Nocturne's dark
-colours, services rows, sliding phrases and About text, and changes the font, the hero and the
+colours, services rows, moving band and About text, and changes the font, the hero and the
 projects.
 
 Run VG1 to VG4 in order. One prompt, one diff, one commit, then `/clear`.
@@ -39,10 +39,9 @@ nothing changes. It must stay readable over the photo at 375px; if it doesn't, u
 **The photo on load:** it opens from a slightly inset crop to full size while settling from scale 1.06
 to 1, together with the headline from N3.
 
-**While scrolling:** the photo moves slower than the page, without Nocturne's slow zoom.
+**While scrolling and with the cursor:** keep the parallax and tilt from N3, but without the slow zoom.
 
-**The sliding phrase:** Syne 800 as thin white outlined letters, so it doesn't compete with the
-headline.
+**The moving band:** Syne 800, uppercase, with every second phrase as outlined letters.
 
 ---
 
