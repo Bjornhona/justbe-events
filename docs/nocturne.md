@@ -4,13 +4,16 @@ Branch: `nocturne`. This file is the only plan for this branch. Ignore `docs/noc
 
 ## Where we are
 
-- [x] Shared button, Tiffany band (T3), sliding phrases (M1)
+- [x] Shared button, Tiffany band (T3)
+- [ ] Sliding phrases (M1): check that they are on this branch
 - [x] N1 Dark colours and section lines
 - [x] N2 Font
 - [x] Square corners and short menu labels
 - [x] Mobile menu
 - [x] S1 Small polish
-- [ ] **N3 Hero: entrance, parallax and cursor tilt**
+- [x] N3 Hero: entrance, parallax and cursor tilt
+- [ ] **N3b Hero: layout, lighter type and opening**
+- [ ] C1 Barbara's Tiffany blue
 - [ ] B1 Moving band under the hero
 - [ ] N4 Projects
 - [ ] N5 Services
@@ -23,8 +26,8 @@ One step at a time: run it, look at it, commit, push, `/clear`.
 
 - Do only the step you were asked for. Show the diff and wait for approval before committing.
 - After approval, tick the step in the list above and include that in the same commit.
-- Keep all texts, Sanity data, the logo, the contact form and the menu as they are.
-- Don't change the button's colours, label style, shape, size or hover effect.
+- Unless the step says otherwise, keep all texts, Sanity data, the logo, the contact form and the menu as they are.
+- Unless the step says otherwise, don't change the button's colours, label style, shape, size or hover effect.
 - Teal is the main accent. The bronze stays on the process thread only.
 - Boxes have square corners. Only the cursor, the hero dot and the B mark are round.
 - "Menu style" means `MENU_LABEL_CLASS`: Satoshi, 12px, uppercase, wide spacing.
@@ -72,6 +75,85 @@ itself.
 
 **Done when:** the headline is visible with JavaScript off, the masks cut off no accents or
 descenders, the button is easy to click while tilted, and scrolling back up restores everything.
+
+---
+
+## N3b — Hero: layout, lighter type and opening
+
+N3 has the movement. This step gives it the same amount of text and the same opening as the design it
+is based on. If `docs/reference/` contains the original hero code, follow its layout and timing, but
+write it with our own components, tokens and Sanity fields. Don't add packages or paste it in.
+
+**1. Three new optional fields on `siteSettings`,** all `localeString`, in the `brand` group. If one is
+empty, use the old field, so the live site isn't affected:
+
+| Field | Title in Studio | If empty |
+| --- | --- | --- |
+| `heroLabel` | Cabecera: línea superior | not shown |
+| `heroHeadline` | Cabecera: titular | `tagline` |
+| `heroIntro` | Cabecera: texto inferior | `heroLead` |
+
+**2. Layout, from top to bottom, placed at the bottom of the hero**
+- The label: Satoshi 400, 11px, uppercase, letter spacing 0.32em, teal.
+- The headline, in three staggered lines. The part between asterisks gets its own line, in teal
+  italic, and on desktop it starts about 8% of the screen width further in. The lines before and after
+  it start at the left edge, exactly under each other:
+
+  ```
+  Los sueños
+        no tienen límites.      <- teal italic, indented
+  We make it happen.
+  ```
+
+  On mobile there is no indent. If a line is too long there, it wraps normally.
+- A thin line across the full content width, white at 15%.
+- Below the line, clearly smaller: the intro text on the left, Satoshi 300, 14px, line height 20px, at
+  most 24rem wide, white at 85%. The button on the right. On mobile, stacked.
+- Headline size about `clamp(2.4rem, 9vw, 8.5rem)`, line height about 0.95, smaller on low screens.
+  Everything must fit without scrolling at 1440 x 800, 1024 x 768 and 375 x 667.
+- Keep the round dot at the end of the headline.
+
+**Lighter type, whole page**
+- Bodoni Moda has no weight below 400. It gets its fine, light look at large sizes from its optical
+  size axis. Check that the font is loaded with it (`axes: ['opsz']` with the variable weight) and that
+  `font-optical-sizing` is `auto`. Without it, large titles look too heavy.
+- All titles use weight 400. No bold or semibold on the display font.
+- Running text of 16px and larger uses Satoshi 300, if that file is in the project. Smaller text,
+  labels, form fields and the button keep their weight. All text must still pass 4.5:1.
+
+**3. Opening, once per visit**
+- A `--color-paper` curtain with the logo in the middle covers the page and slides up, starting after
+  0.4s and taking 0.9s. The headline lines start rising while it is still moving.
+- Only on the first page of a visit (`sessionStorage`). Later pages and reloads skip it.
+- It never blocks clicks, and it is not in the server HTML, so without JavaScript there is no curtain.
+  Skip it under Reduce Motion.
+- Then: label, headline lines, line and intro text, button.
+
+**4. Cursor tilt:** raise the maximum from 2.5 to 3.5 degrees. The tilting block is as wide as the
+page content, so its left and right edges visibly move.
+
+**Done when:** at 1440px the left edge of the headline moves at least 20px in total when the cursor goes
+from one side of the hero to the other.
+
+---
+
+## C1 — Barbara's Tiffany blue
+
+Use the exact blue from Barbara's brand document: `#a8e8e2`.
+
+- `--color-jb-500` changes from `#0fb5ae` to `#a8e8e2`, and `--color-jb-400` to `#c9f3ef`. Everything
+  that uses them follows: button, teal band, logo marks, hero accents and all teal text in the dark
+  theme.
+- The button's light sweep must still be visible on the paler blue. Make the sweep closer to white.
+  Nothing else about the button changes.
+- `jb-600` and `jb-700` stay as they are, because the light theme needs them for text.
+- In the light theme this blue is too pale for thin shapes on a light background. There, the cursor dot
+  and ring, thin lines, small numbers and icons use `jb-600` or `jb-700`. Filled areas such as the
+  button, the teal band and the round logo mark use `jb-500`.
+- Any logo file with the old colour inside must match.
+
+**Done when:** text passes 4.5:1 and thin teal shapes pass 3:1 in both themes, and no old `#0fb5ae` is
+left in the code.
 
 ---
 
@@ -158,6 +240,14 @@ Run M2 from `docs/brand-motion.md`.
 Now, in the Studio on `localhost:3000/studio`, once each field exists. These don't show on the live
 site:
 
+After N3b:
+
+| Field | ES | EN |
+| --- | --- | --- |
+| Cabecera: línea superior | `Eventos corporativos, de marca y privados — Barcelona` | `Corporate, brand and private events — Barcelona` |
+| Cabecera: titular | `Los sueños *no tienen límites.* We make it happen.` | `Dreams *have no limits.* We make it happen.` |
+| Cabecera: texto inferior | `Convertimos ideas en experiencias reales.` | `We turn ideas into real experiences.` |
+
 - After N5: the three pillar photos, only ones Barbara has permission to use.
 - After B1: check that Frase en movimiento 1 and 2 are filled in. Texts in `docs/brand-motion.md`.
 
@@ -165,6 +255,5 @@ Only after merging into `main`, because these change the live site:
 
 | Field | ES | EN |
 | --- | --- | --- |
-| Claim | `Los sueños no tienen *límites*.` | `Dreams have no *limits*.` |
 | Filosofía | `Una nueva energía. *Infinitas* posibilidades.` | `A new energy. *Endless* possibilities.` |
 | Franja de marca | `Tú imaginas. Nosotros lo hacemos *realidad*.` | `You imagine it. We make it *real*.` |

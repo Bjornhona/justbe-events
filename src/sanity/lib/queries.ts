@@ -97,10 +97,20 @@ export type ProcessStep = {
 export type SiteSettingsQueryResult = {
   _id: string
   brandName?: Maybe<string>
-  /** The claim. The hero headline — see `Hero`. */
+  /** The claim. The hero headline when `heroHeadline` is empty — see `Hero`. */
   tagline?: Maybe<LocaleString>
-  /** The small line under the headline. */
+  /** The small line under the headline, when `heroIntro` is empty. */
   heroLead?: Maybe<LocaleString>
+  /** The hero's top line, in menu-sized caps. Empty means no label at all. */
+  heroLabel?: Maybe<LocaleString>
+  /**
+   * The hero's headline, in the asterisk grammar `lib/accent.tsx` defines —
+   * except that here the marked run is a LINE rather than a word. Empty falls
+   * back to `tagline`, so adding the field does not change the live page.
+   */
+  heroHeadline?: Maybe<LocaleString>
+  /** The small text under the hero's rule. Empty falls back to `heroLead`. */
+  heroIntro?: Maybe<LocaleString>
   /** The phrase on the dark band. Empty means no band — see `Philosophy`. */
   philosophy?: Maybe<LocaleString>
   /** The phrase on the turquoise band. Empty means no band — see `BrandBand`. */
@@ -162,6 +172,9 @@ export const siteSettingsQuery = defineQuery(`
     brandName,
     tagline,
     heroLead,
+    heroLabel,
+    heroHeadline,
+    heroIntro,
     philosophy,
     brandBand,
     about,

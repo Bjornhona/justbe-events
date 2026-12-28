@@ -31,6 +31,37 @@ export const siteSettings = defineType({
       initialValue: {en: 'No matter when, no matter where, just matters who and why'},
     }),
 
+    // --- la cabecera nueva ---
+    // Los tres campos de N3b. Cada uno es opcional y cada uno tiene un sitio al
+    // que volver si se deja vacío, para que la web publicada no cambie sola el
+    // día que se añaden: `heroHeadline` cae en `tagline`, `heroIntro` cae en
+    // `heroLead`, y `heroLabel` sencillamente no se dibuja. Ese es todo el
+    // motivo de que sean campos nuevos en vez de un cambio en los de siempre.
+    defineField({
+      name: 'heroLabel',
+      title: 'Cabecera: línea superior',
+      type: 'localeString',
+      group: 'brand',
+      description:
+        'La línea pequeña en mayúsculas, encima del titular. Vacía, no aparece.',
+    }),
+    defineField({
+      name: 'heroHeadline',
+      title: 'Cabecera: titular',
+      type: 'localeString',
+      group: 'brand',
+      description:
+        'El titular de la portada, en tres líneas. Los asteriscos deciden dónde cortan: lo que va entre *asteriscos* es la línea del medio, en cursiva y turquesa, y en pantalla grande entra un poco más a la derecha. Ejemplo: Los sueños *no tienen límites.* We make it happen. Vacío, se usa el Claim.',
+    }),
+    defineField({
+      name: 'heroIntro',
+      title: 'Cabecera: texto inferior',
+      type: 'localeString',
+      group: 'brand',
+      description:
+        'El texto pequeño bajo la línea fina, a la izquierda del botón. Vacío, se usa la Línea bajo el titular.',
+    }),
+
     // --- textos de portada ---
     // Los tres venían escritos en el código. Ahora se editan aquí, y mientras
     // estén vacíos la web sigue mostrando el texto que ya tenía — salvo
@@ -40,7 +71,8 @@ export const siteSettings = defineType({
       title: 'Línea bajo el titular',
       type: 'localeString',
       group: 'brand',
-      description: 'La línea pequeña bajo el titular.',
+      description:
+        'La línea pequeña bajo el titular. Solo se usa si "Cabecera: texto inferior" está vacío.',
     }),
     defineField({
       name: 'philosophy',

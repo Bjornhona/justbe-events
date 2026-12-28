@@ -29,20 +29,35 @@ import localFont from 'next/font/local'
  * and makes no third-party requests, and a <link> to Google Fonts would be
  * both.
  *
- * ── WEIGHT 400, AND NOTHING ELSE ───────────────────────────────────────────
- * Bodoni Moda is a variable family (wght 400–900, plus an `opsz` axis), but
- * only one weight is ever set on this site, so only one is downloaded: a single
- * static cut per style rather than a range nothing interpolates across. 400 is
- * also the family's floor — there is no lighter cut to ask for, which is why
- * every `font-light` that used to ride along with `font-display` is gone. A
- * Didone gets its lightness from the thinness of its hairlines, not from a
- * weight axis.
+ * ── THE OPTICAL SIZE AXIS IS WHY THIS IS THE VARIABLE FILE ─────────────────
+ * This used to ask for `weight: '400'`, which downloads a single static cut and
+ * is the smaller file by a wide margin. It is also, for a Didone, the wrong
+ * file: Bodoni Moda's `opsz` axis is the entire difference between the face
+ * that is meant to be read at 11px and the face that is meant to be read at
+ * 120px. Set the static cut and the browser draws the hero headline in a
+ * TEXT-sized design — stems built to survive small sizes, hairlines thickened
+ * so they do not drop out — which at 136px reads as a heavy, slightly clumsy
+ * Bodoni. The display end of the same axis is where the hairlines go thin and
+ * the contrast opens up, and that is the whole look N3b asks for.
  *
- * If a second weight is ever genuinely set — N6 in `docs/nocturne.md` asks for
- * 600 on the sliding phrases — this becomes `weight: '400 600'` or drops the
- * `weight` key for the full variable range. Adding a utility like `font-semibold`
- * WITHOUT changing this line gets a synthesised bold, which on a Didone smears
- * the hairlines rather than thickening the stems.
+ * So: no `weight` key, which makes this the variable file (wght 400–900 plus
+ * `opsz`), and `axes: ['opsz']` to keep the optical axis in it — next/font
+ * subsets a variable font down to `wght` alone unless the extra axes are named,
+ * so without that line the file is variable and still draws one optical size.
+ *
+ * `font-optical-sizing: auto` is the CSS default and is what then drives the
+ * axis off the computed font-size. `globals.css` sets it explicitly all the
+ * same — see the note there — because the one value that silently undoes all of
+ * this is `none`, and a reader of that file should not have to come here to
+ * find out that it matters.
+ *
+ * WEIGHT 400 AND NOTHING ELSE, still. The range is in the file now, but nothing
+ * on the site sets another step: every title is 400, and 400 is also the
+ * family's floor — there is no lighter cut to ask for, which is why every
+ * `font-light` that used to ride along with `font-display` is gone. A Didone
+ * gets its lightness from its hairlines and its optical size, not from a weight
+ * axis. N6 in `docs/nocturne.md` asks for 600 on the sliding phrases, and that
+ * now needs no change here: the weight is already in the file.
  *
  * ── TWO STYLES, BECAUSE THE ACCENT IS ITALIC ───────────────────────────────
  * `withAccent` sets the starred word in italic — see `lib/accent.tsx` — and the
@@ -67,7 +82,7 @@ import localFont from 'next/font/local'
  */
 export const bodoniModa = Bodoni_Moda({
   subsets: ['latin'],
-  weight: '400',
+  axes: ['opsz'],
   style: ['normal', 'italic'],
   variable: '--font-bodoni',
   display: 'swap',

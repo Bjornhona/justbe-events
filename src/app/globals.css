@@ -164,9 +164,10 @@
    * a non-retina screen it is worse. So the display face is used at 28px and
    * up, and nowhere else.
    *
-   * The three steps below are where that rule is kept. `--text-hero`,
-   * `--text-display` and `--text-h2` all floor at 52px, 52px and 36px — past
-   * the limit at every viewport, phones included. `--text-h3` floors at 22px
+   * The three steps below are where that rule is kept. `--text-display` and
+   * `--text-h2` floor at 52px and 36px, and `--text-hero` at 38.4px since N3b
+   * broke its headline into three short lines — past the limit at every
+   * viewport, phones included. `--text-h3` floors at 22px
    * and does NOT reach 28px until a 1273px viewport, which is why nothing
    * rendered at `--text-h3` carries `font-display` any more: it is a Satoshi
    * step now. If a step is ever added between h3 and h2, this is the number it
@@ -187,14 +188,39 @@
    * one-off arbitrary value on the element, so it keeps the leading and
    * tracking that have to travel with a size this large.
    *
-   * Capped below `--text-display` on purpose: the hero is the only place a
-   * display-sized string has to share one screen with a lead, a CTA and a
-   * scroll cue, so it is the one heading that cannot spend the full ceiling.
-   * The shallower 9vw slope and the 7.5rem cap are what hold the tagline to
-   * four lines at 1440. Every other display heading still gets the full
-   * `--text-display`, where running tall costs nothing. */
-  --text-hero: clamp(3.25rem, 9vw, 7.5rem);
-  --text-hero--line-height: 1.02;
+   * ── WHY THIS ONE STEP IS BOUNDED BY THE VIEWPORT'S HEIGHT ────────────────
+   * Every other step on this page is a function of width alone, which is right
+   * for a heading that can push the section below it further down. The hero
+   * cannot: it is one screen, and N3b stacks a label, three headline lines, a
+   * rule, an intro and a button inside it with nothing allowed to fall off the
+   * bottom. A pure `vw` headline is sized by a number that says nothing about
+   * how much room it has — 9vw is 130px on a 1440x900 desktop and still 130px
+   * on the same machine with the window dragged to 1440x620.
+   *
+   * So the middle term is `min(9vw, 13vh)`: the width rule, with the height as
+   * a ceiling. 13vh is the share of the screen one line may spend, and three
+   * lines at 0.95 leading then come to 37% of it, which leaves the rest of the
+   * stack the room it needs at every ratio. Worked through at the three sizes
+   * the plan names — the vw term wins on wide-and-short, the vh term on
+   * square-and-tall, and the floor on a phone:
+   *
+   *   1440x800   9vw = 130px   13vh = 104px   →  104px
+   *   1024x768   9vw =  92px   13vh = 100px   →   92px
+   *    375x667   9vw =  34px   13vh =  87px   →   38.4px, the floor
+   *
+   * The floor is 2.4rem rather than the 3.25rem the other display steps take,
+   * and it is the one number here that is NOT about fitting: a three-line
+   * headline on a 375px phone has three times the ink of the single ragged
+   * block it replaces, and 52px of it fills the screen. 38.4px is still well
+   * clear of the 28px limit below.
+   *
+   * The ceiling is 8.5rem, up from 7.5rem: the lines are now author-set and
+   * short, so the headline no longer has to hold a four-line rag inside the
+   * measure, and the extra 16px at the top end is what makes the display cut of
+   * the face worth loading. Leading is 0.95 — under 1, which only a headline
+   * whose lines are chosen can afford. */
+  --text-hero: clamp(2.4rem, min(9vw, 13vh), 8.5rem);
+  --text-hero--line-height: 0.95;
   --text-hero--letter-spacing: -0.03em;
 
   --text-h2: clamp(2.25rem, 5.5vw, 4.5rem);
@@ -218,12 +244,32 @@
    *
    * Leading is 1.5 rather than body's 1.6: the larger the type, the less air
    * each line needs to stay legible, and 1.6 at 20px opens the paragraph up
-   * until the lines stop reading as a block. */
+   * until the lines stop reading as a block.
+   *
+   * ── WEIGHT 300 AT READING SIZE, AND WHERE THAT STOPS ─────────────────────
+   * N3b asks for running text at 16px and up to be set in Satoshi 300, and the
+   * two steps that are running text carry it as part of the step rather than as
+   * a `font-light` on every paragraph. That is the same argument the leading
+   * and the tracking are already here for: a weight that is only correct at one
+   * size belongs to the size.
+   *
+   * The cut-off is real and not a rounding. 300 is a LIGHT weight, and its
+   * strokes are thin in absolute terms, not relative ones: at 17px and 20px
+   * they are still several device pixels wide, and at 13px — `--text-small`,
+   * which is every label, caption and form hint on the site — they are not.
+   * So `--text-small` stays at the inherited 400, the form controls and the
+   * button keep theirs, and nothing below 16px gets lighter.
+   *
+   * It changes no contrast: weight is not colour, every measured ratio in this
+   * file is unaffected, and the 4.5:1 floor is as true at 300 as at 400. It
+   * does change PERCEIVED contrast, which is why the floor above is a floor. */
   --text-lead: 1.25rem;
   --text-lead--line-height: 1.5;
+  --text-lead--font-weight: 300;
 
   --text-body: 1.0625rem;
   --text-body--line-height: 1.6;
+  --text-body--font-weight: 300;
 
   --text-small: 0.8125rem;
   --text-small--line-height: 1.5;
@@ -431,6 +477,23 @@
 body {
   background: var(--color-paper);
   color: var(--color-ink);
+
+  /* THE DISPLAY FACE'S OPTICAL SIZE AXIS, SWITCHED ON EXPLICITLY.
+   *
+   * `auto` is the CSS initial value, so this line changes nothing today and is
+   * here to be found: it is the one declaration that, set to `none`, would
+   * quietly undo the whole reason Bodoni Moda is loaded as a variable file.
+   * With `auto` the browser drives the face's `opsz` axis from the computed
+   * font-size — the 136px headline gets the display drawing, hairlines thin and
+   * contrast open; the 36px section titles get a middle one — and with `none`
+   * every size gets the same text-weight drawing, which at the top of the hero
+   * reads as a heavy Bodoni and is the single most common way this face is got
+   * wrong. See `app/fonts/index.ts`, where the axis is kept in the file.
+   *
+   * On `body` rather than on a display-only selector because the axis is a
+   * property of the FACE: anything that is ever set in Bodoni Moda wants it,
+   * and Satoshi has no `opsz` axis to be affected either way. */
+  font-optical-sizing: auto;
 }
 
 /* ── THE MOBILE MENU'S LINKS, ARRIVING ─────────────────────────────────────

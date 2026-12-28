@@ -120,7 +120,7 @@ function buildComponents(locale: Locale): PortableTextComponents {
         </h2>
       ),
       h3: ({ children }) => (
-        <h3 className="font-sans text-h3 text-ink mt-10 mb-3 font-medium first:mt-0">
+        <h3 className="font-sans text-h3 text-ink mt-10 mb-3 first:mt-0">
           {children}
         </h3>
       ),

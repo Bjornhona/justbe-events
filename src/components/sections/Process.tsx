@@ -85,7 +85,7 @@ export default async function Process({ tone }: { tone: LightTone }) {
                     row and two things at `--text-h2` would compete — the size
                     is unchanged by the demotion, since it never came from the
                     tag. */}
-                <h3 className="font-sans text-h3 text-ink font-medium text-balance">
+                <h3 className="font-sans text-h3 text-ink text-balance">
                   {pickLocale(step.title, locale)}
                 </h3>
                 <p className="text-body text-ink-muted mt-3 max-w-prose text-pretty">

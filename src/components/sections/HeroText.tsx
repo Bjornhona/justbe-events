@@ -10,112 +10,83 @@ import {
 } from 'motion/react'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 
-import { DURATION, EASE, RevealFallback } from '@/components/Reveal'
-import { measureLines, toSegments, type Line, type Segment } from '@/lib/lines'
+import { EASE, RevealFallback } from '@/components/Reveal'
+import { accentClass, accentColor, splitAccent } from '@/lib/accent'
 
 /**
  * The hero's text stack, and the one piece of bespoke motion on the site.
  *
- * `Reveal` fades a block in as a single element, which is right everywhere
- * else and wrong here: the headline is the page, and four lines arriving one
- * after another is the difference between a page that opens and a page that
- * appears. So this component owns the sequence, and `Reveal` is left generic.
+ * `Reveal` fades a block in as a single element, which is right everywhere else
+ * and wrong here: the headline is the page, and lines arriving one after
+ * another is the difference between a page that opens and a page that appears.
+ * So this component owns the sequence, and `Reveal` is left generic.
  *
- * ── THE SEQUENCE, ON LOAD, ONCE ───────────────────────────────────────────
+ * ── FIVE BLOCKS, IN ONE ORDER ─────────────────────────────────────────────
+ * N3b replaced a headline-and-lead with a composition, and the order is the
+ * composition: a tracked label, three headline lines, a hairline rule, and
+ * under it the intro on the left with the button on the right. The entrance
+ * runs in exactly that order, because it is the order the eye reads it in.
+ *
+ *   t=0.08   the label fades up
  *   t=0.20   line 1 rises out of its mask and straightens from a 2° tilt,
  *            over 1.1s, then one line every 120ms
- *   t=1.29   lead and CTA fade up 16px, as the last line is landing
- *   t=1.66   the last of four lines lands
- *   t=1.84   done
+ *   t=1.17   the rule and the intro, as the last line is landing
+ *   t=1.29   the button
+ *   t=1.72   done
  *
- * The line is 1.1s and the gap 120ms because `docs/nocturne.md` now names both;
- * they were 0.7s and 80ms, tuned against an older brief that set a 1.4s budget
- * for the whole entrance instead. The slower line is the point of the change —
- * at 1.1s a 120px Didone arrives rather than appears — and the 1.8s it costs is
- * spent on something nobody is waiting for: the headline is legible from the
- * first frame it clears the mask, which is well before it lands.
+ * ── WHERE THE LINES COME FROM, AND WHY THERE IS NO PROBE ANY MORE ─────────
+ * They are written. The headline field carries the asterisk grammar every band
+ * on this site uses (`lib/accent.tsx`), and in the hero a marked run is a LINE
+ * rather than a word: what is between the asterisks gets a line of its own, in
+ * the italic teal, indented on desktop, with the plain runs above and below it
+ * at the left edge. See `headlineLines`.
  *
- * The tail still overlaps rather than queues, for the reason it always did —
- * two blocks appearing after everything has stopped read as an afterthought —
- * and it still starts when the final line is two thirds of the way home, which
- * is what `TAIL_OVERLAP` is a fraction of now.
+ * This replaced a measured split — a hidden probe that laid the heading out at
+ * the real measure, in the real face, read the line boxes back and rebuilt the
+ * heading from them (`lib/lines.ts`, deleted with this change). That machinery
+ * was the only honest way to animate "each RENDERED line" of a ragged
+ * paragraph, and the paragraph is gone: these lines are editorial, the breaks
+ * are Barbara's, and the browser is not being asked where they fall.
  *
- * The dot has no step of its own: it is the last box on the last line, so it
- * rises out of that line's mask with the words beside it.
+ * Three things follow, and all three are the point. There is nothing to wait
+ * for, so `HEAD_START` is now really 0.2s after the page appears rather than
+ * 0.2s after Bodoni Moda settles — the old code could not promise that and the
+ * plan asked for it. There is no re-split on resize, so a dragged window
+ * reflows the text inside its mask like any other text. And the tilt below can
+ * stop tiptoeing around a measurement it would have corrupted.
  *
  * ── AND THEN IT LEAVES ────────────────────────────────────────────────────
  * The whole stack fades out as the hero scrolls away, so that nothing is
  * sliding under the header while it is still being read. That is scroll-linked
  * rather than a reveal, which `Reveal` asks to be justified: a reveal happens
- * once on arrival, and this is the departure. It is driven from the stack's own
- * measured distance to the header — see `FADE_SHARE` — rather than from a
- * fraction of the section, because the stack sits at the foot of the band in
- * `overlay`, in the middle of it in `bare` and below a 70svh band in `bands`,
- * and one fraction cannot be right for all three.
- *
- * Lines only — no word or character effect. At 120px a per-character stagger
- * reads as a cheap text-animation preset, and splitting a Spanish string into
- * characters breaks the diacritics in "cuándo"/"dónde"/"quién" the moment the
- * source is not NFC-normalised. `lib/lines.ts` splits on whitespace for the
- * same reason.
- *
- * ── WHY THIS IS A CLIENT COMPONENT THAT OWNS ITS MARKUP ───────────────────
- * The line count is a layout result, so it is only knowable in the browser —
- * and the lead and the CTA cannot be timed without it. Their delay is derived
- * from the measured number of lines, which means one component has to hold all
- * four blocks. `Hero` keeps the copy, the link and the section; the classes
- * that belong to the animated stack live here.
- *
- * Nothing extra is shipped by this: the whole stack already crossed a client
- * boundary, because `Reveal` wrapped it.
+ * once on arrival, and this is the departure. See `FADE_SHARE`.
  *
  * ── SSR, AND WHY THERE IS NO FLASH ────────────────────────────────────────
- * The server renders the real headline: one <h1>, the full string, the accent
- * span where the translator put it, final size and measure. No per-word
- * wrappers, nothing for a crawler or a screen reader to reassemble.
- *
- * It is server-rendered at `opacity: 0`, which is the same deal every section
- * on this site already makes — the alternative is worse. Markup paints the
- * moment it streams, long before hydration, so text that is visible in the SSR
- * HTML and then split and pushed down to `y: 110%` would visibly blink out.
- * Hidden-then-revealed is the only order that has no flash in it. The two
- * escape hatches `Reveal` documents cover the cases where the reveal never
- * runs: `RevealFallback` for no JS, and the `prefers-reduced-motion` rule in
- * `globals.css` for a preference flipped mid-session.
- *
- * The swap from one <h1> of text to per-line masks happens while the heading is
- * still at `opacity: 0`, and is measured to land in exactly the same place —
- * see the mask classes below. The heading's own fade is `duration: 0` for the
- * same reason: it has nothing to fade, the masks are still holding every line.
- *
- * ── THE FONT COMES FIRST ──────────────────────────────────────────────────
- * Nothing is measured until Bodoni Moda itself has settled: breaks taken in
- * the metric-adjusted fallback are not the same breaks, and once frozen into a
- * mask they are wrong for good. That matters more with a Didone than it did
- * with Clash Display, because the gap between the face and its fallback is
- * wider: Bodoni's zero is 0.62em against Arial's 0.56em, so the fallback sets
- * the same string noticeably shorter and rags it differently. See
- * `whenHeadlineFaceLoaded` and `FONT_TIMEOUT`, which together guarantee that
- * the only breaks this component freezes are ones it measured in the face the
- * heading is actually read in.
+ * Every block is server-rendered, in final size and position, at `opacity: 0` —
+ * the same deal every section on this site makes. Markup paints the moment it
+ * streams, long before hydration, so text that is visible in the SSR HTML and
+ * then pushed down to `y: 220%` would visibly blink out. Hidden-then-revealed
+ * is the only order with no flash in it. The two escape hatches `Reveal`
+ * documents cover the cases where the reveal never runs: `RevealFallback` for
+ * no JS, and the `prefers-reduced-motion` rule in `globals.css` for a
+ * preference flipped mid-session.
  *
  * ── REDUCED MOTION ────────────────────────────────────────────────────────
- * Not splitting at all: the heading renders as the plain <h1> it was
- * server-rendered as, and the stack lands on its resting state on mount with
- * `duration: 0`. As in `Reveal`, the `hidden` variants are byte-identical
- * across both branches — varying `initial` by the hook is a hydration mismatch
- * that React refuses to patch up, and leaves the hero invisible forever. That
- * bug is documented at length in `Reveal`; it applies here unchanged.
+ * Everything lands on its resting state on mount with `duration: 0`. As in
+ * `Reveal`, the `hidden` variants are byte-identical across both branches —
+ * varying `initial` by the hook is a hydration mismatch that React refuses to
+ * patch up, and leaves the hero invisible forever. That bug is documented at
+ * length in `Reveal`; it applies here unchanged.
  */
 
 /**
  * How long one line takes to rise out of its mask, in seconds.
  *
- * Local rather than `Reveal`'s exported `DURATION`, which it used to borrow:
- * that 0.7s is the whole site's reveal — every section, every card — and the
- * hero's line is now 1.1s. Sharing the constant would have meant slowing all of
- * them down to change this one. The EASING is still shared, and should be: the
- * curve is the house style, the duration is per gesture.
+ * Local rather than `Reveal`'s exported `DURATION`: that 0.7s is the whole
+ * site's reveal — every section, every card — and the hero's line is 1.1s.
+ * Sharing the constant would have meant slowing all of them down to change this
+ * one. The EASING is still shared, and should be: the curve is the house style,
+ * the duration is per gesture.
  */
 const LINE_DURATION = 1.1
 
@@ -126,23 +97,21 @@ const LINE_STAGGER = 0.12
  *  at the moment it arrives. */
 const HEAD_START = 0.2
 
+/** The label goes one stagger step ahead of the first line — it is the thing
+ *  above the headline, so it is the thing before it. */
+const LABEL_LEAD = LINE_STAGGER
+
 /**
  * The tilt each line straightens out of, in degrees, about its own bottom-left
  * corner — so a line pivots up from where it starts being read.
  *
  * Two degrees is the largest angle that is unmistakably deliberate and still
- * cannot clip, and the clip is the thing to check if it is ever raised. The
- * mask is 1.6em tall and holds a 1.53em content box, so there is only 0.035em
- * of slack above the ink; a 2° rotation lifts a point W from the pivot by
- * 0.035·W, which at the 1104px measure is 38px against 4px of slack. What
- * saves it is that the tilt and the rise are one transition and decay
- * together: at eased progress p the line is still 1.76em·(1−p) down the mask
- * and the far end is only 0.035·W·(1−p) up, and
- *
- *   211px·(1 − p)  −  38px·(1 − p)  +  4px  >  0   for every p
- *
- * so the ink never reaches the top edge. The margin is the ratio of those two
- * numbers, 5.5:1, which is why 2° is comfortable and 10° would not be.
+ * cannot clip; `RISE` is where that is worked out, because the two numbers are
+ * one problem. `origin-bottom-left` is half of it: the end of the line nearest
+ * the pivot barely moves, so the whole of the lift is spent on the far end.
+ * Centring the origin would halve the lift and also pivot about the middle of a
+ * full-width block rather than the middle of the words in it, which on a short
+ * line is a long way from either end of the type.
  *
  * Positive, so the far end starts LOW and swings up — the same direction as the
  * rise, rather than against it.
@@ -150,50 +119,72 @@ const HEAD_START = 0.2
 const TILT = 2
 
 /**
- * When the lead and the CTA start, as a fraction of the last line's own travel,
- * and how long they take once they do.
+ * How far below its mask a line starts, as a percentage of its own height.
  *
- * A fraction rather than the flat 0.45s it used to be, because the line's
- * duration is now a number the brief sets and this has to follow it: two thirds
- * of 1.1s is 0.73s, where two thirds of the old 0.7s was 0.47s. Written as the
- * ratio, the relationship the sequence is built on — "the tail starts when the
- * final line is two thirds of the way home" — survives the next change to
- * `LINE_DURATION` instead of quietly becoming a different sequence.
+ * 220% looks like a lot and is the smallest number that is actually safe, for a
+ * reason the old 110% did not have to face: the mask is no longer a 1.6em box
+ * holding a 1.02em line. It is the line's own box plus `MASK_PAD` of padding,
+ * because a line can now WRAP — on a phone a written line is sometimes two
+ * rendered ones — and a mask that bought its clearance from `line-height`
+ * would have opened the gap between those two rendered lines to 1.6em.
+ *
+ * So the clearance is padding, which is a fixed 0.18em rather than a share of
+ * the box (`MASK_CLASS` has where that 0.18 comes from), and the hidden line
+ * has to clear a bottom edge that is only 0.18em below the line box. Worst case
+ * is the first frame, where the 2° tilt has also lifted the far end of the line
+ * by W·sin(2°) — 38px across the 1104px measure, which is a THIRD of a line box
+ * at the desktop size. Writing h for the line box, e for one em and W for the
+ * measure, the ink of a hidden line clears the mask when
+ *
+ *   RISE·h  −  0.137e  −  0.0349·W   ≥   h + 0.18e
+ *
+ * where 0.137e is how far an "Á" inks above its own line box at 0.95 leading.
+ * The awkward term is W/e: the taller the viewport the smaller the type and the
+ * worse the ratio, so the binding case is a WIDE, SHORT window — 1440x500,
+ * where the clamp has dropped the type to 65px against the same 1104px measure.
+ * There 220% clears by 15px; at 1440x800 it clears by 47px; at 375 it clears by
+ * 13px. 200% fails the first of those, which is why this is not a round number.
+ *
+ * The travel is not a cost. `EASE` is an expo curve that spends half the
+ * distance in the first tenth of the time, so a longer rise reads as a line
+ * arriving from further away, not as a line moving for longer.
+ */
+const RISE = '220%'
+
+/**
+ * When the rule and the intro start, as a fraction of the last line's own
+ * travel, and how long they take once they do.
+ *
+ * A fraction rather than a flat number of seconds, because the line's duration
+ * is a number the brief sets and this has to follow it: two thirds of 1.1s is
+ * 0.73s. Written as the ratio, the relationship the sequence is built on — "the
+ * tail starts when the final line is two thirds of the way home" — survives the
+ * next change to `LINE_DURATION` instead of quietly becoming a different
+ * sequence.
  */
 const TAIL_OVERLAP = 2 / 3
 const TAIL_DURATION = 0.55
 
-/** How far the lead and the CTA rise as they fade in. */
+/** The button comes after the rule and the intro, by one line's stagger. */
+const TAIL_STAGGER = LINE_STAGGER
+
+/** How far the label, the rule, the intro and the button rise as they fade in. */
 const TAIL_RISE = 16
 
 /**
  * How much of the scroll THROUGH THE HERO is spent fading out.
  *
- * It used to be a share of a different distance: the stack's own travel to the
- * underside of the fixed header, measured per state, on the brief that the type
- * had to be gone "before it reaches the header". The brief now names the
- * photograph's parallax and the type's fade as one scroll-linked pair — 70% of
- * the hero's own height, against the photograph's 100% of it — so they are
- * measured against the same thing, and the hero's height is the only number
- * either of them needs.
+ * The brief names the photograph's parallax and the type's fade as one
+ * scroll-linked pair — 70% of the hero's own height, against the photograph's
+ * 100% of it — so they are measured against the same thing, and the hero's
+ * height is the only number either of them needs.
  *
- * That is a LONGER fade than the old rule gave, not a shorter one, and the
- * difference is worth stating because it changes what happens under the header.
- * The old distance was state- and copy-dependent, which is what made it short:
- * in `overlay` the stack is anchored to the foot of the band, so how far it is
- * from the header depends on how tall it is. Measured at 1440x900 with the
- * two-line claim that is in the Studio today, its top edge sits 397px down, so
- * it reached the header after 325px of scroll and three quarters of that faded
- * it over 244px; a four-line headline is some 660px tall, which starts it 160px
- * down and faded it over 66px — gone almost before the page had moved.
- *
- * At 70% of a 900px hero it is 630px in every state and for every headline, so
- * the type now goes under the header while it is still partly there: at about
- * 48% opacity for today's claim, and 86% for a four-line one.
- *
- * What makes that acceptable is the header S1 built: `--color-paper` at 75%
- * over a 12px blur, which diffuses what goes under it rather than letting it
- * collide with the labels. A transparent header would make this the wrong
+ * That is a longer fade than the rule it replaced (three quarters of the
+ * stack's own distance to the header, which in `overlay` was as little as 66px
+ * of scroll), so the type now goes under the header while it is still partly
+ * there. What makes that acceptable is the header S1 built: `--color-paper` at
+ * 75% over a 12px blur, which diffuses what goes under it rather than letting
+ * it collide with the labels. A transparent header would make this the wrong
  * number.
  */
 const FADE_SHARE = 0.7
@@ -212,14 +203,19 @@ const FADED_OUT = 0.05
 /**
  * The cursor tilt: how far the stack leans, in degrees on each axis.
  *
- * 2.5° is small enough that it is never caught being an effect — at the 1104px
- * measure it moves the far end of a line by about 24px of projected depth, which
- * reads as the block turning rather than as the type sliding. The ceiling is
- * also what keeps the CTA honest: the brief asks for a button that is easy to
- * click while tilted, and at this angle its hit box is within a couple of
- * pixels of where it is drawn.
+ * 3.5°, up from the 2.5° N3 built, and the reason is the width of the thing
+ * being tilted: the wrapper is the full 1104px content measure, so what the
+ * angle has to be big enough to do is move its left and right EDGES. At 3.5°
+ * through a 1200px perspective the left edge of the headline travels 31px as
+ * the cursor crosses the hero — 16px out and 15px back, which is past the 20px
+ * the plan asks for and still under the point where the block reads as
+ * rotating rather than as leaning.
+ *
+ * The ceiling is also what keeps the CTA honest: the brief asks for a button
+ * that is easy to click while tilted, and at this angle its hit box is within a
+ * few pixels of where it is drawn.
  */
-const TILT_MAX = 2.5
+const TILT_MAX = 3.5
 
 /**
  * Stiffness 60, damping 20 — the brief's numbers, and worth reading rather than
@@ -243,73 +239,76 @@ const DESKTOP_POINTER = '(hover: hover) and (pointer: fine)'
 const axis = (ratio: number) => Math.min(1, Math.max(-1, ratio * 2 - 1))
 
 /**
- * How long to wait for Bodoni Moda before giving up on the split entirely.
+ * The label: 11px, tracked a third of an em, in the ground's teal.
  *
- * The measurement has to happen in the face the heading will be read in.
- * `next/font` preloads the woff2 and `adjustFontFallback` keeps the fallback
- * metrically close, but close is not the same, and `display: swap` means the
- * fallback is what is on screen until the file lands. Measured when the face
- * was Clash Display: with a cold cache and the woff2 held back, the tagline
- * ragged to FIVE lines in adjusted Arial and four in the real face. Split early
- * and the reveal plays on breaks that are wrong, then snaps when the real face
- * arrives.
- *
- * So this is not a "measure with whatever we have" timeout. If the face has not
- * settled by now, the heading is revealed WITHOUT being split — one fade, no
- * masks, no frozen breaks — and it stays that way. The only line breaks this
- * component ever freezes are ones it measured in the real face.
- *
- * 2.5s because the thing it is really guarding against is a woff2 that never
- * arrives at all. The latin cut is 15KB and preloaded, so on any working
- * connection it wins this race long before hydration; a hero that waits is
- * better than a hero that lies, and a hero that fades in whole is better than
- * one that never appears.
+ * Satoshi at 400 rather than the lighter weight the rest of the page moved to
+ * in N3b — this is the smallest type in the hero, and `--text-small`'s note in
+ * `globals.css` has the argument: a 300 weight's strokes are thin in absolute
+ * terms, and at 11px they stop resolving. The tracking is what makes it read as
+ * a label rather than as a very small sentence.
  */
-const FONT_TIMEOUT = 2500
+const LABEL_CLASS =
+  'font-sans text-[0.6875rem] leading-none font-normal tracking-[0.32em] uppercase'
 
 /**
- * Everything about the headline EXCEPT its colour. Kept in a constant because
- * the probe in `lib/lines.ts` is measured with it, and the measurement is only
- * valid if the probe carries the same box the real heading has.
+ * Everything about the headline except its colour.
  *
- * Colour is appended per `tone` rather than living in here, and it is safe to
- * vary: `color` changes no metric the splitter reads. What would NOT be safe is
- * varying the size, the family, the tracking or the measure between the probe
- * and the heading — so if a tone ever needs more than a colour, it has to go
- * through `headlineClass` below and into the probe with it, not be bolted onto
- * the <h1> afterwards.
+ * `text-left` and not the `text-center md:text-left` this used to carry: the
+ * composition is a left edge now — the label, the first line, the rule and the
+ * intro all start at the same x, and the one indented line is measured from it.
+ * Centring the phone layout would take that edge away on the only screen where
+ * it is the whole structure.
+ *
+ * No `text-balance`: balancing is a rag-shaping instrument, and there is no rag
+ * left to shape. The breaks are written.
  */
-const HEADLINE_CLASS =
-  'font-display text-hero text-center text-balance md:text-left'
-
-const LEAD_CLASS =
-  'text-body mx-auto mt-8 max-w-[46ch] text-center md:mx-0 md:text-left'
+const HEADLINE_CLASS = 'font-display text-hero flex flex-col text-left'
 
 /**
- * The two grounds this stack is read on.
+ * The intro: 14px over 20px, at most 24rem wide.
  *
- * `ink` is the original: ink on paper, with the lead dropped to `ink-muted`.
- * `paper` is the hero's `overlay` state — type on a photograph, over the scrim
- * `Hero` paints. The lead stays at full `text-paper` rather than the `/70` that
- * `Section` recommends for secondary copy on a dark band, because this ground
- * is a photograph rather than a flat colour: 70% of paper over a frame that
- * happens to be pale is not the 7.79:1 that calculation assumes, and the lead
- * is the one line that has to survive whatever Barbara uploads.
+ * `max-w-96` is 24rem and binds at every viewport this is read on, which is the
+ * point of it — the intro is a caption under a rule, not a paragraph, and the
+ * short measure is what keeps it reading as one.
+ */
+const INTRO_CLASS = 'font-sans max-w-96 text-[0.875rem]/[1.25rem] font-light'
+
+/**
+ * The two grounds this stack is read on, and every colour that differs between
+ * them.
  *
- * `ink` needs no `dark:` — both of its tokens are roles and both invert with
- * the page. `paper` carries one, and `Hero` explains it at length where the
+ * `ink` is the page's own ground — the hero's `bare` and `bands` states. `paper`
+ * is `overlay`: type on a photograph, over the scrim `Hero` paints.
+ *
+ * `ink` needs no `dark:` — its tokens are roles and they invert with the page.
+ * `paper` carries one on every line, and `Hero` explains it at length where the
  * scrim is painted: the photograph and its scrim hold still across the two
  * themes, so the light colour on them is `paper` on the light theme and `ink`
- * on the dark one. The two entries below therefore converge in dark mode, which
- * is correct and not a mistake to tidy up: one is light type on a photograph
- * and the other is the page's own ink, and in dark mode those are the same
- * colour.
+ * on the dark one. The two columns therefore converge in dark mode, which is
+ * correct and not a mistake to tidy up.
+ *
+ * The rule and the intro take the brief's 15% and 85% of that light colour. The
+ * headline takes all of it: it is the one thing on the hero that never gives
+ * any contrast away.
+ *
+ * `ground` is which teal the label and the accented line can use — see
+ * `lib/accent.tsx`, which holds that decision for all four grounds on the site.
+ * It is derived here rather than passed in because it is not an independent
+ * choice: a stack on the photograph is `photo` and a stack on the page is
+ * `page`, and two props that must agree are one prop and a bug waiting.
  */
 const TONE = {
-  ink: { headline: 'text-ink', lead: 'text-ink-muted' },
+  ink: {
+    ground: 'page',
+    headline: 'text-ink',
+    rule: 'bg-ink/15',
+    intro: 'text-ink/85',
+  },
   paper: {
+    ground: 'photo',
     headline: 'text-paper dark:text-ink',
-    lead: 'text-paper dark:text-ink',
+    rule: 'bg-paper/15 dark:bg-ink/15',
+    intro: 'text-paper/85 dark:text-ink/85',
   },
 } as const
 
@@ -317,73 +316,76 @@ const TONE = {
  * The mask. `overflow-hidden` is the whole effect — the line is clipped to its
  * own box and rises into it.
  *
- * `leading-[1.6]` with the negative margin is not a style choice, it is what
- * keeps the clip off the glyphs, and the numbers are the FACE's, so they moved
- * when the face did. Bodoni Moda's content box is 1.53em — ascent 1.13 plus
- * descent 0.40, measured in the browser off the real woff2 — against Clash
- * Display's 1.14em. `--text-hero` sets a line height of 1.02, far tighter than
- * that, so the content box hangs well out of the line box at each end and a
- * 1.2em mask would now cut the type in half.
+ * Padding plus a matching negative margin, vertically and horizontally: the
+ * clip edge moves out by the padding, the layout box does not move at all, and
+ * — unlike the `line-height` trick this replaced — nothing about it changes
+ * when a written line wraps to two rendered ones.
  *
- * Each line gets a 1.6em box instead, which contains the whole 1.53em content
- * box with 0.035em of half-leading to spare at each end, and 0.29em comes back
- * off the top and the bottom ((1.6 - 1.02) / 2) so the line still occupies
- * exactly 1.02em. The rule is the same one the old numbers followed: the box
- * contains the font's content box, not merely its worst observed ink, so no
- * word of new copy can reach past it. For the record the worst Spanish ink is
- * 1.24em — "Á" inks 0.977em above the baseline and "ÑgjpqyÁ" 0.264em below —
- * which the content box clears by 0.29em.
+ * The vertical 0.18em is measured off the face at `--text-hero`'s 0.95 leading.
+ * The content box is 1.53em (ascent 1.13, descent 0.40) centred on a 0.95em
+ * line box, so it hangs 0.29em out at each end — but the INK inside it reaches
+ * less far: the worst Spanish ascender is "Á" at 0.977em above the baseline,
+ * which is 0.137em above the line box, and the worst descender is the
+ * "Ñgjpqy" set at 0.264em below it, which is 0.154em below the line box.
+ * 0.18em covers both with a little to spare and is the smallest number that
+ * does. It is deliberately NOT the 0.29em that would contain the whole content
+ * box: every em of padding here is an em `RISE` has to clear.
  *
- * The same trick horizontally, with 0.25em, which is up from 0.06em and up for
- * a reason the accent introduced: a stretched flex item's content width is
- * unchanged by padding plus matching negative margin, so the measured line
- * still fits, and the clip edge moves outside the side bearings. The widest
- * overhang in the roman is 0.068em; in the ITALIC that `withAccent` now sets
- * the starred word in, Bodoni's swung "f" reaches 0.195em to the left of its
- * advance and 0.142em to the right of it. Add the 0.03em that `--text-hero`'s
- * negative tracking takes off the end of the box and the worst case is 0.21em,
- * so 0.25em clears it. A starred word ending in that letter at the end of a
- * line is exactly the case this stops clipping.
- *
- * The taller box costs the hidden state nothing, because `y: 110%` is a
- * percentage of the line's own box and grows with it: a hidden line sits
- * 1.76em down with its ink starting 0.19em below that, well clear of a clip
- * edge at 1.6em.
+ * The horizontal 0.25em is the italic's. The widest overhang in the roman is
+ * 0.068em; in the italic that an accented line is set in, Bodoni's swung "f"
+ * reaches 0.195em to the left of its advance and 0.142em to the right of it.
+ * Add the 0.03em that `--text-hero`'s negative tracking takes off the end of
+ * the box and the worst case is 0.21em, so 0.25em clears it. A stretched flex
+ * item's content width is unchanged by padding plus matching negative margin,
+ * so the line still breaks where it would have.
  */
 const MASK_CLASS =
-  'block overflow-hidden leading-[1.6] my-[-0.29em] px-[0.25em] mx-[-0.25em]'
+  'block overflow-hidden py-[0.18em] my-[-0.18em] px-[0.25em] mx-[-0.25em]'
 
 /**
- * The heading when it is NOT split — a measurement we could not trust, a face
- * that never settled, reduced motion — and `fade(true, 0)` when it is, where it
- * has nothing to fade because the masks are still holding every line.
+ * How far an accented line starts in, on desktop.
  *
- * Opacity only, with no rise: the heading is the thing the lines are moving
- * inside, and moving it as well would be two directions at once.
+ * 8vw of the SCREEN, not of the container: the indent is a proportion of the
+ * window the reader is looking at, and at the 1440px the plan measures it is
+ * 115px — about one word of the headline. Padding on the moving line rather
+ * than a margin on its mask, because the mask's own negative margins are
+ * load-bearing and a second margin on the same element would have to be spelled
+ * as arithmetic against them.
+ *
+ * Nothing below `md`, as the brief asks: on a phone the indent would eat a
+ * third of the measure and the line would wrap to pay for it.
  */
-const fade = (instant: boolean, delay: number): Variants => ({
-  hidden: { opacity: 0 },
-  shown: {
-    opacity: 1,
-    transition: instant ? { duration: 0 } : { duration: DURATION, ease: EASE, delay },
-  },
-})
+const INDENT_CLASS = 'md:pl-[8vw]'
 
 /**
- * The lead and the CTA: a fade with a 16px rise under it.
+ * The dot. One filled circle that closes the headline the way a full stop
+ * would — because that is what it is doing: it is the last thing on the last
+ * line, sitting on the same baseline as the word before it.
  *
- * This used to be the bare fade above, on the argument that the lines were the
- * movement and a second direction would compete with them. The sequence is what
- * changed, not the argument: the tail now starts while the last line is still
- * landing, and two blocks appearing with no movement in the middle of a stack
- * that is moving read as a pop rather than as the end of the same gesture. 16px
- * is a sixth of what a line travels, so it follows the lines rather than
- * answering them.
+ * It belongs to the hero's no-media states and nothing else — with a video or
+ * an image band above the type there is already something to look at, and
+ * `Hero` passes `showDot` accordingly.
  *
- * The CTA's <p> is the wrapper the brief asks for: the button itself is never
- * touched, so its own hover sweep, press and focus ring are unaffected and it
- * stays clickable for as long as it is on screen.
+ * ── GEOMETRY, MEASURED OFF THE FACE ───────────────────────────────────────
+ * `text-hero` on the dot itself, so every `em` is a fraction of the headline's
+ * own clamped size and the circle tracks the type from 38px to 136px without a
+ * second clamp. Both numbers are properties of the display face, read with
+ * `TextMetrics` in the browser rather than guessed:
+ *
+ *   0.47em   the x-height. 'x' inks to 0.460em and the round 'o' to 0.4695em —
+ *            a circle is a round glyph, so it takes the overshoot and matches
+ *            the lowercase it sits beside.
+ *   0.25em   one space, as a margin rather than a real one: a space is a break
+ *            opportunity, and the dot would be free to wrap onto a line of its
+ *            own.
+ *
+ * `inline-block` with no content puts its bottom margin edge on the text
+ * baseline, so it sits on the baseline exactly, with no vertical nudging.
  */
+const DOT_CLASS =
+  'bg-jb-500 text-hero ml-[0.25em] inline-block size-[0.47em] rounded-full align-baseline'
+
+/** The label, the rule, the intro and the button: a fade with a 16px rise. */
 const fadeUp = (instant: boolean, delay: number): Variants => ({
   hidden: { opacity: 0, y: TAIL_RISE },
   shown: {
@@ -404,11 +406,11 @@ const fadeUp = (instant: boolean, delay: number): Variants => ({
  * with a dynamic variant. That spelling looks tidier and does not work here:
  * with the lines a level below the heading (h1 > mask > line), `custom` did not
  * reach the resolver, and Chrome's animation list showed one line animating
- * with no delay at all instead of four at 200/280/360/440ms. Verified both ways
- * through the Animation domain.
+ * with no delay at all instead of three in sequence. Verified both ways through
+ * the Animation domain.
  */
 const line = (instant: boolean, index: number): Variants => ({
-  hidden: { y: '110%', rotate: TILT },
+  hidden: { y: RISE, rotate: TILT },
   shown: {
     y: 0,
     rotate: 0,
@@ -422,203 +424,71 @@ const line = (instant: boolean, index: number): Variants => ({
   },
 })
 
-/** When the lead and the CTA start: as the last line is landing, not after it.
- *  See the sequence in the file comment. */
-const tailDelay = (lineCount: number) =>
+/** When the tail starts: as the last line is landing, not after it. */
+const tailDelay = (lineCount: number, step = 0) =>
   HEAD_START +
   Math.max(0, lineCount - 1) * LINE_STAGGER +
-  TAIL_OVERLAP * LINE_DURATION
+  TAIL_OVERLAP * LINE_DURATION +
+  step * TAIL_STAGGER
+
+/** One written line of the headline. `tail` is punctuation that followed an
+ *  accented run and belongs on its line but not inside its span. */
+type HeadlineLine = { text: string; accent: boolean; tail: string }
 
 /**
- * The heading's content width in CSS pixels — the measure the probe is laid out
- * at, and the number the frozen line breaks are only valid for.
- *
- * NOT `getBoundingClientRect().width`, which this used to read. That returns the
- * TRANSFORMED box, and the stack now sits inside a wrapper that rotates it on
- * two axes under the cursor: at 2.5° of `rotateY` through a 1200px perspective
- * the heading's rect is reported about 0.1% narrow and its word boxes are
- * reported at tops that differ by several pixels across a single line, which is
- * the thing `measureLines` groups by. A tilt mid-resize would have re-split the
- * heading onto line breaks the browser never made — hence the brief's rule that
- * the measurement must not be affected by the tilt, and hence two defences
- * rather than one: the probe is mounted outside the wrapper, and the width it is
- * given comes from here.
- *
- * `getComputedStyle().width` is the used value — fractional, which the splitter
- * needs (half a pixel moves the last word of a line at display size), and
- * resolved from layout, which no transform touches. It is `auto` only on an
- * element that is not being rendered, which `parseFloat` turns into NaN and this
- * reports as 0: "not measurable yet", the same answer the old zero-width test
- * gave.
+ * Punctuation, and nothing else. What it is for is the fallback: the claim
+ * reads `Los sueños no tienen *límites*.`, whose third run is a full stop, and
+ * a full stop is not a line. It joins the line it was written against instead —
+ * outside the accent span, so the teal italic stops at the word it marks.
  */
-function layoutWidth(element: HTMLElement) {
-  const width = parseFloat(getComputedStyle(element).width)
-  return Number.isFinite(width) ? width : 0
-}
+const PUNCTUATION_ONLY = /^[\s.,;:!?…·"'”»)\]]+$/
 
 /**
- * Is the heading, right now, being drawn in a webfont that has actually
- * loaded? Two conditions, and both are load-bearing.
+ * The written lines of a headline, in order.
  *
- * NOT `document.fonts.ready`, which is what this used to await. `ready` means
- * "no font loads are pending", and that is trivially true before the stylesheet
- * has been parsed and the woff2 requested. Measured on one cold load:
- * `fonts.status` reads `loaded` at t=319ms and `loading` at t=859ms.
+ * The grammar is `lib/accent.tsx`'s, read one way: a marked run is a line of
+ * its own. `Los sueños *no tienen límites.* We make it happen.` is three lines,
+ * the middle one indented and teal.
  *
- * NOT `fonts.check()` on its own either. In that same pre-stylesheet window the
- * heading computes to the UA default — measured: `font-family: Times` at
- * t=854ms on a throttled load — and `check()` says yes to Times, because a
- * system font genuinely is available. Hence the first condition: the family has
- * to be one of the faces this document declares. A face Next generated is
- * declared; Times is not.
- *
- * Consequence worth knowing: if `--font-display` is ever pointed at a system
- * stack, this never becomes true and the heading reveals whole instead of line
- * by line. That is the safe direction to fail, but it is the line to change.
+ * Two shapes degrade rather than break, and both are real. A headline with NO
+ * asterisks is one line, which wraps like any other text and still rises out of
+ * its own mask — this is what the hero looks like until `heroHeadline` is
+ * filled in. A headline with more than one marked run is more than three lines,
+ * alternating; nothing here caps it at three, because a cap would silently drop
+ * words Barbara typed.
  */
-function headlineFaceLoaded(headline: HTMLElement) {
-  const fonts = document.fonts
-  if (!fonts) return false
+function headlineLines(headline: string): HeadlineLine[] {
+  const lines: HeadlineLine[] = []
 
-  const { family, shorthand } = headlineFont(headline)
+  for (const run of splitAccent(headline)) {
+    const text = run.text.trim()
+    if (!text) continue
 
-  let declared = false
-  fonts.forEach((face) => {
-    if (face.family === family) declared = true
-  })
-  if (!declared) return false
-
-  try {
-    return fonts.check(shorthand)
-  } catch {
-    return false
-  }
-}
-
-/**
- * The heading's first font family, in the two shapes the Font Loading API
- * wants it: quoted as the computed value had it, for the `check()`/`load()`
- * shorthand — "Bodoni Moda" has a space in it and has to stay quoted, as did
- * the fallback Next generates beside it — and bare, for comparing against
- * `FontFace.family`, which is never quoted.
- */
-function headlineFont(headline: HTMLElement) {
-  const style = getComputedStyle(headline)
-  const first = style.fontFamily.split(',')[0].trim()
-
-  return {
-    family: first.replace(/^["']|["']$/g, ''),
-    shorthand: `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${first}`,
-  }
-}
-
-/**
- * Resolves when the heading's face is loaded. Never resolves if it never loads
- * — FONT_TIMEOUT is what bounds the wait, and reveals the heading whole.
- *
- * `fonts.load()` is in here to start the face if nothing else has, for the same
- * reason `status` cannot be trusted; `loadingdone` and `ready` are both watched
- * because either can be the one that fires for the face we care about.
- */
-function whenHeadlineFaceLoaded(headline: HTMLElement, signal: AbortSignal) {
-  return new Promise<void>((resolve) => {
-    const fonts = document.fonts
-    if (!fonts) return resolve()
-
-    const check = () => {
-      if (signal.aborted || !headlineFaceLoaded(headline)) return
-      resolve()
+    const previous = lines[lines.length - 1]
+    if (previous?.accent && !run.accent && PUNCTUATION_ONLY.test(text)) {
+      previous.tail += text
+      continue
     }
 
-    if (headlineFaceLoaded(headline)) return resolve()
+    lines.push({ text, accent: run.accent, tail: '' })
+  }
 
-    fonts.addEventListener('loadingdone', check, { signal })
-    fonts.ready.then(check)
-
-    try {
-      fonts.load(headlineFont(headline).shorthand).then(check, check)
-    } catch {
-      // An unparseable shorthand just means we wait on the events instead.
-    }
-  })
+  return lines
 }
-
-type Split =
-  /** Before the measurement: the heading as the server rendered it. */
-  | { kind: 'pending' }
-  /** Measured. `instant` re-renders lines at rest, for a re-split after the reveal. */
-  | { kind: 'lines'; lines: Line[]; instant: boolean }
-  /**
-   * Revealed without being split: a measurement we could not trust, or a face
-   * that had not settled in time. The heading fades in as one block, and keeps
-   * the browser's own live line breaks rather than any frozen ones.
-   */
-  | { kind: 'whole' }
-
-/**
- * The dot. One filled circle that closes the headline the way a full stop
- * would — because that is what it is doing: it is the last thing on the last
- * line, sitting on the same baseline as the word before it.
- *
- * It belongs to the hero's no-media state and nothing else — with a video or an
- * image above the type there is already something to look at, and `Hero` passes
- * `showDot` accordingly.
- *
- * ── IT IS PART OF THE SENTENCE, NOT A LAYER OVER IT ───────────────────────
- * This used to be absolutely positioned at the right edge of the measure,
- * which put it in whatever space the last line happened to leave: at the
- * container's edge rather than after the final word, and floating at the
- * baseline of a line it was not next to. Now it goes through the splitter as
- * an atom (see `Segment` in `lib/lines.ts`) — one more box in the line the
- * browser is breaking. Three things follow, and all three are the point:
- *
- *   - The browser knows its width before it decides where the last line ends,
- *     so the dot can never overlap the text and never needs room reserved.
- *   - It lands immediately after the last word, wherever that falls.
- *   - `inline-block` with no content puts its bottom margin edge on the text
- *     baseline, so it sits on the baseline exactly, with no vertical nudging.
- *
- * ── GEOMETRY, MEASURED OFF THE FACE ───────────────────────────────────────
- * `text-hero` on the dot itself, so every `em` is a fraction of the headline's
- * own clamped size and the circle tracks the type from 52px to 120px without a
- * second clamp. Both numbers are properties of the display face, so both were
- * re-measured when it changed — Bodoni Moda at 400, read with `TextMetrics` in
- * the browser rather than guessed:
- *
- *   0.47em   the x-height. 'x' inks to 0.460em and the round 'o' to 0.4695em —
- *            a circle is a round glyph, so it takes the overshoot and matches
- *            the lowercase it sits beside. Clash Display's was 0.50em; a Didone
- *            has the smaller x-height of the two, and the dot shrank with it.
- *   0.25em   one space. The face's space advance is 0.250em, against Clash's
- *            0.195em. It is a margin rather than a real space on purpose: a
- *            space is a break opportunity, and the dot would be free to wrap
- *            onto a line of its own. `toWords` clears the preceding word's own
- *            `spaceAfter` for the same reason.
- */
-const DOT_CLASS =
-  'bg-jb-500 text-hero ml-[0.25em] inline-block size-[0.47em] rounded-full align-baseline'
-
-/** The dot as the splitter sees it: an element, no text. */
-const DOT_SEGMENT: Segment = {
-  text: '',
-  tag: 'span',
-  className: DOT_CLASS,
-  atom: true,
-}
-
-/** The dot as the unsplit headline renders it — same element, same classes. */
-const Dot = () => <span aria-hidden="true" className={DOT_CLASS} />
 
 export default function HeroText({
-  tagline,
-  lead,
+  label,
+  headline,
+  intro,
   cta,
   showDot = false,
   tone = 'ink',
 }: {
-  /** Rich text: `t.rich('tagline', …)`, accent span included. */
-  tagline: ReactNode
-  lead: ReactNode
+  /** The top line, in tracked caps. Null means the hero has no label. */
+  label?: string | null
+  /** The headline, in the asterisk grammar — see `headlineLines`. */
+  headline: string
+  intro: ReactNode
   /** The CTA link itself. The <p> around it belongs to the stack, so it is here. */
   cta: ReactNode
   /** The hero's `bare` and `overlay` states — see `DOT_CLASS`. */
@@ -627,9 +497,10 @@ export default function HeroText({
   tone?: keyof typeof TONE
 }) {
   const shouldReduceMotion = useReducedMotion() ?? false
-  const [split, setSplit] = useState<Split>({ kind: 'pending' })
-  const headlineRef = useRef<HTMLHeadingElement>(null)
   const stackRef = useRef<HTMLDivElement>(null)
+
+  const lines = useMemo(() => headlineLines(headline), [headline])
+  const { ground, ...colour } = TONE[tone]
 
   // ── THE EXIT ──────────────────────────────────────────────────────────────
   // The hero's own height, times `FADE_SHARE`. Zero means "not measured yet",
@@ -673,12 +544,12 @@ export default function HeroText({
     measure()
 
     // The hero's height changes on two schedules. In `bands` it is the sum of
-    // its parts, so it grows when the headline splits into lines and when the
-    // media band lays out; in `overlay` and `bare` it is `min-h-svh`, which
-    // moves when the viewport does — including when a mobile browser retracts
-    // its URL bar, which fires no resize event on some of them. The observer
-    // covers the first and most of the second; the listener is there for the
-    // orientation change that resizes the window without resizing this box.
+    // its parts, so it grows when the media band lays out; in `overlay` and
+    // `bare` it is `min-h-svh`, which moves when the viewport does — including
+    // when a mobile browser retracts its URL bar, which fires no resize event
+    // on some of them. The observer covers the first and most of the second;
+    // the listener is there for the orientation change that resizes the window
+    // without resizing this box.
     const observer = new ResizeObserver(measure)
     observer.observe(hero)
     window.addEventListener('resize', measure)
@@ -750,309 +621,153 @@ export default function HeroText({
     }
   }, [shouldReduceMotion, tiltX, tiltY])
 
-  // Built once per tone and used in BOTH places the heading's classes are
-  // needed: on the <h1> and on the probe the splitter measures. They must be
-  // the same string — see `HEADLINE_CLASS`.
-  const headlineClass = `${HEADLINE_CLASS} ${TONE[tone].headline}`
-
-  // The dot joins the headline as a segment rather than as a React element in
-  // the `tagline` prop, and that is a rendering decision, not a style one: a
-  // fragment built during render is a new object every render, `useMemo` would
-  // miss on every pass, and the effect below — which depends on `segments` and
-  // sets state — would remeasure itself in a loop. A module constant appended
-  // to the measured array keeps the identity stable.
-  const segments = useMemo(() => {
-    const measured = toSegments(tagline)
-    if (!measured || !showDot) return measured
-    return [...measured, DOT_SEGMENT]
-  }, [tagline, showDot])
-
-  useEffect(() => {
-    // Rich text this cannot take apart (`segments` null) is not a state to
-    // record: there is nothing to measure and nothing to wait for, and `ready`
-    // below reads it straight off the props.
-    if (shouldReduceMotion || !segments) return
-
-    let cancelled = false
-    // The width the current lines were measured at, and whether the reveal has
-    // already run. Locals, not state: nothing renders off them, and the effect
-    // runs once, so the closure is the right scope.
-    let measuredWidth = 0
-    let played = false
-
-    const remeasure = () => {
-      const headline = headlineRef.current
-      // The probe is mounted OUTSIDE the tilt — see `layoutWidth` and the
-      // wrapper below. `stackRef`'s box is the one element in this stack that
-      // is never transformed and is still the heading's own width.
-      const host = stackRef.current
-      if (cancelled || !headline || !host) return
-
-      const width = layoutWidth(headline)
-      if (width === 0) return
-      measuredWidth = width
-
-      const lines = measureLines({
-        parent: host,
-        width,
-        className: headlineClass,
-        tag: 'h1',
-        segments,
-      })
-
-      if (cancelled) return
-      if (!lines) {
-        setSplit({ kind: 'whole' })
-        return
-      }
-
-      setSplit({ kind: 'lines', lines, instant: played })
-      played = true
-    }
-
-    // Measure in the real face, or do not measure at all. See FONT_TIMEOUT.
-    let decided = false
-    const abort = new AbortController()
-
-    const fontTimer = setTimeout(() => {
-      if (decided || cancelled) return
-      decided = true
-      abort.abort()
-      setSplit({ kind: 'whole' })
-    }, FONT_TIMEOUT)
-
-    const headline = headlineRef.current
-    if (headline) {
-      whenHeadlineFaceLoaded(headline, abort.signal).then(() => {
-        clearTimeout(fontTimer)
-        if (decided || cancelled) return
-        decided = true
-        remeasure()
-      })
-    }
-
-    // Frozen lines go stale when the measure changes — a rotated phone, a
-    // dragged window — and a line wider than its mask is a clipped line, so
-    // they are measured again. This watches the untransformed outer box rather
-    // than the heading itself: the same width, with no tilt on it. A height
-    // change is reported too — the split is meant to be height-neutral but is
-    // only so to within a fraction of a pixel — and the width test below is
-    // what stops that becoming a loop.
-    //
-    // A re-split lands at rest (`instant`), because by then the reveal has
-    // played. Resizing *during* the reveal therefore cuts it short — a window
-    // being dragged in the first second of a page load, which is a trade worth
-    // making for not animating the headline a second time.
-    const observer = new ResizeObserver(() => {
-      // Zero means no measurement has been taken: either none yet, or the face
-      // never settled and the heading was revealed whole. In the second case
-      // this must stay zero for good — splitting a heading that is already on
-      // screen would snap it into masks in front of the reader.
-      if (measuredWidth === 0) return
-      const headline = headlineRef.current
-      const width = headline ? layoutWidth(headline) : 0
-      if (Math.abs(width - measuredWidth) < 0.5) return
-      remeasure()
-    })
-    const host = stackRef.current
-    if (host) observer.observe(host)
-
-    return () => {
-      cancelled = true
-      clearTimeout(fontTimer)
-      // Drops the `loadingdone` listener: the face may never load, and the
-      // promise waiting on it would otherwise keep this closure alive.
-      abort.abort()
-      observer.disconnect()
-    }
-  }, [segments, shouldReduceMotion, headlineClass])
-
-  // Nothing moves until the lines are known, or until we know there will not
-  // be any: the whole sequence is timed off the first line, so it cannot start
-  // before the split is settled. Under reduced motion, and on rich text that
-  // cannot be split, there is nothing to wait for.
-  const ready = shouldReduceMotion || !segments || split.kind !== 'pending'
-  const lineCount = split.kind === 'lines' ? split.lines.length : 1
-
   return (
     <>
       <RevealFallback />
 
-      {/* THE EXIT, AND WHY IT IS ITS OWN BOX.
-          The entrance is variant-driven and the exit is scroll-driven, and both
-          write `opacity` — on one element the second would overwrite the first
-          mid-reveal. So this box owns the departure and the box inside it owns
-          the arrival, and neither has to know about the other.
+      {/* THE TILT, AND WHY IT IS THE OUTERMOST BOX.
+          A wrapper, as the brief asks, and its own element for the same reason
+          the exit below is: it writes `transform`, the lines inside write
+          `transform`, and one element cannot hold both.
 
-          It is also the ONE BOX IN THE STACK THAT IS NEVER TRANSFORMED, and
-          that is now a job rather than a coincidence: the tilt is below it, so
-          this element's layout box is the stack's true geometry whatever the
-          cursor is doing. Two things depend on that — the ResizeObserver that
-          watches the measure, and the probe `measureLines` mounts (`relative`
-          is what the probe's `position: absolute` resolves against). Do not
-          move a transform onto this element.
+          It is the full content measure, which is the point of it at 3.5°: what
+          moves visibly is the left and right EDGES of the block, 31px across
+          the hero at 1440. See `TILT_MAX`.
 
-          Server-rendered at `opacity: 1` — the MotionValue's value at
-          `scrollY: 0` — so this is also the box that is correct with no
-          JavaScript. */}
-      <motion.div
-        ref={stackRef}
-        className="relative"
-        style={{ opacity: exitFade, pointerEvents: exitPointer }}
-      >
-        {/* THE TILT. A wrapper, as the brief asks, and its own element for the
-            same reason the exit is: it writes `transform`, the lines inside
-            write `transform`, and one element cannot hold both.
+          ── IT HAS TO BE A DIRECT CHILD OF THE PERSPECTIVE ──────────────────
+          `Hero` puts `perspective: 1200px` on the box around this one, so the
+          vanishing point is the centre of the type rather than of a full-bleed
+          section. And `perspective` applies to an element's CHILDREN, not to
+          its descendants — one box in between and it does nothing at all. That
+          is not a stylistic note: with the exit box outside this one, as it was
+          first built, every `rotateY` resolved flat. The lines still tilted,
+          the matrix still read as a rotation, and the only visible difference
+          was a sub-pixel cosine squeeze — the left edge moved 0.96px instead of
+          the 31px asked for. Nesting is load-bearing here; do not put anything
+          between this and the box `Hero` sets the perspective on.
 
-            `data-tilt` is not a hook for styling — it is how the reduced-motion
-            rule in `globals.css` clears a tilt that was already on screen when
-            the preference was flipped, which `useReducedMotion` cannot see. The
-            perspective it is read through belongs to the hero: `Hero` puts
-            `perspective: 1200px` on the box around this one, so the vanishing
-            point is the centre of the type rather than of a full-bleed section.
+          `data-tilt` is not a hook for styling — it is how the reduced-motion
+          rule in `globals.css` clears a tilt that was already on screen when
+          the preference was flipped, which `useReducedMotion` cannot see.
 
-            Nothing inside it moves in 3D, so no `transform-style` is needed:
-            the lines' own `translateY`/`rotate` are flat transforms at z=0,
-            which a perspective leaves exactly where they are. */}
-        <motion.div data-tilt="" style={{ rotateX: tiltX, rotateY: tiltY }}>
-          <motion.div
-            data-reveal=""
-            initial="hidden"
-            animate={ready ? 'shown' : 'hidden'}
-          >
-            {/* NO max-width HERE, ON PURPOSE — do not reinstate one.
-                A `ch` constraint cannot bind on this element. Bodoni Moda's
-                zero glyph is 0.6195em at 400, so at the 1440px hero size (the
-                7.5rem cap = 120px) a single `ch` is ~74px: even 14ch computes
-                to ~1041px, and anything loose enough to look reasonable in the
-                source is wider than the 1104px content box (max-w-6xl 1152px
-                less the 48px of px-6) and therefore dead code. The container is
-                the measure instead.
+          Nothing inside it moves in 3D, so no `transform-style` is needed: the
+          lines' own `translateY`/`rotate` are flat transforms at z=0, which a
+          perspective leaves exactly where they are. */}
+      <motion.div data-tilt="" style={{ rotateX: tiltX, rotateY: tiltY }}>
+        {/* THE EXIT, AND WHY IT IS ITS OWN BOX.
+            The entrance is variant-driven and the exit is scroll-driven, and
+            both write `opacity` — on one element the second would overwrite the
+            first mid-reveal. So this box owns the departure and the box inside
+            it owns the arrival, and neither has to know about the other.
 
-                Measured, not assumed: `--text-hero` rags this to four lines at
-                1440 in both locales.
+            Server-rendered at `opacity: 1` — the MotionValue's value at
+            `scrollY: 0` — so this is also the box that is correct with no
+            JavaScript. */}
+        <motion.div
+          ref={stackRef}
+          style={{ opacity: exitFade, pointerEvents: exitPointer }}
+        >
+          <motion.div data-reveal="" initial="hidden" animate="shown">
+            {label && (
+              <motion.p
+                variants={fadeUp(shouldReduceMotion, HEAD_START - LABEL_LEAD)}
+                className={`${LABEL_CLASS} ${accentColor(ground)}`}
+              >
+                {label}
+              </motion.p>
+            )}
 
-                `flex-col` only once it is split, and only to stop the masks'
-                negative margins collapsing: between block siblings the browser
-                takes the single most negative margin rather than the sum, and
-                the first one would collapse through the heading itself and drag
-                the whole stack up. Flex items do not collapse margins, so each
-                line keeps its own -0.09em top and bottom and the arithmetic
-                holds.
-
-                THE `relative` WRAPPER THAT USED TO BE HERE IS GONE. Its whole
-                job was to be the probe's parent and the box the ResizeObserver
-                watched, and both of those moved out to the untransformed box
-                above when the tilt arrived — a wrapper inside the tilt is
-                exactly what the measurement must not be read through. The dot
-                never needed it: it is inside the heading, riding the last
-                line's mask. */}
+            {/* The lines are flex items so their negative margins cannot
+                collapse: between block siblings the browser takes the single
+                most negative margin rather than the sum, and the first one
+                would collapse through the heading itself and drag the whole
+                stack up. */}
             <motion.h1
-              ref={headlineRef}
               // ── THE NO-JAVASCRIPT BUG THIS ATTRIBUTE FIXES ───────────────
-              // The heading carries `variants`, so Motion server-renders
-              // `opacity: 0` on it. `RevealFallback`'s <noscript> rule puts
-              // that back for `[data-reveal]` and its DIRECT children, and
-              // this heading is neither: it is a grandchild, one level under
-              // the `relative` wrapper above. With scripting off the headline
-              // — the page's whole first impression — stayed at zero, while
-              // the lead and the CTA beside it came back.
+              // Motion server-renders `opacity: 0` on anything carrying
+              // variants, and `RevealFallback`'s <noscript> rule puts that back
+              // for `[data-reveal]` and its DIRECT children. The lines inside
+              // this heading are neither — they are grandchildren — so they are
+              // enumerated by their own attributes in both of the two places
+              // that list the moving parts: the <noscript> rule in `Reveal` and
+              // the `prefers-reduced-motion` rule in `globals.css`.
               //
-              // Hence a selector of its own, in both of the two places that
-              // list the moving parts: the <noscript> rule in `Reveal` and the
-              // `prefers-reduced-motion` rule in `globals.css`. The same
-              // reasoning as `[data-line]`, which is a grandchild for the same
-              // reason and was already enumerated there — this is the box it
-              // lives in, and it was missed.
+              // The heading itself keeps its selector even though it no longer
+              // carries variants of its own: it costs nothing, and a heading
+              // that is invisible with scripting off is the one failure on this
+              // page nobody would forgive.
               data-headline=""
-              className={
-                split.kind === 'lines'
-                  ? `${headlineClass} flex flex-col`
-                  : headlineClass
-              }
-              variants={
-                split.kind === 'lines'
-                  ? fade(true, 0) // instant: the masks are still holding the lines
-                  : fade(shouldReduceMotion, HEAD_START)
-              }
+              className={`${HEADLINE_CLASS} ${colour.headline} ${label ? 'mt-10' : ''}`}
             >
-              {split.kind === 'lines'
-                ? split.lines.map((segments, index) => (
-                    <span key={index} className={MASK_CLASS}>
-                      <motion.span
-                        data-line=""
-                        // `origin-bottom-left` is the tilt's pivot, and it is
-                        // the reason `TILT`'s clip arithmetic works out: the
-                        // end of the line nearest the pivot barely moves, so
-                        // the 0.035·W lift is spent entirely on the far end,
-                        // where the rise still has 5.5 times more of the mask
-                        // to give. Centring the origin would halve the lift
-                        // and also pivot about the middle of a full-width
-                        // block rather than the middle of the words in it,
-                        // which on a short line is a long way from either end
-                        // of the type.
-                        className="block origin-bottom-left"
-                        variants={line(split.instant, index)}
-                        // Each line drives itself, rather than inheriting the
-                        // variant from the heading. Inheriting looked right
-                        // and was not: a line is a grandchild (h1 > mask >
-                        // line), and Chrome's animation list showed one line
-                        // animating with no delay while the other three jumped
-                        // straight to their resting position. The lines carry
-                        // their own delays anyway, so they need nothing from
-                        // the parent.
-                        //
-                        // `initial={false}` mounts a line at rest. That is for
-                        // a re-split after the reveal: `hidden` would show a
-                        // frame of empty masks mid-resize.
-                        initial={split.instant ? false : 'hidden'}
-                        animate="shown"
-                      >
-                        {segments.map((segment, segmentIndex) => {
-                          if (!segment.tag) return segment.text
-                          const Tag = segment.tag
-                          return (
-                            <Tag key={segmentIndex} className={segment.className}>
-                              {segment.text}
-                            </Tag>
-                          )
-                        })}
-                      </motion.span>
-                    </span>
-                  ))
-                : // Unsplit — a measurement we could not trust, a face that
-                  // never settled, or reduced motion. The dot is written out
-                  // here rather than measured in, so it closes the headline in
-                  // every one of those states too, and in the server-rendered
-                  // markup.
-                  <>
-                    {tagline}
-                    {showDot && <Dot />}
-                  </>}
+              {lines.map((written, index) => (
+                <span key={index} className={MASK_CLASS}>
+                  <motion.span
+                    data-line=""
+                    className={`block origin-bottom-left ${written.accent ? INDENT_CLASS : ''}`}
+                    variants={line(shouldReduceMotion, index)}
+                    // Each line drives itself rather than inheriting from the
+                    // heading. Inheriting looked right and was not: a line is a
+                    // grandchild (h1 > mask > line), and Chrome's animation
+                    // list showed one line animating with no delay while the
+                    // others jumped straight to their resting position. The
+                    // lines carry their own delays anyway.
+                    initial="hidden"
+                    animate="shown"
+                  >
+                    {written.accent ? (
+                      <span className={accentClass(ground)}>{written.text}</span>
+                    ) : (
+                      written.text
+                    )}
+                    {written.tail}
+                    {showDot && index === lines.length - 1 && (
+                      <span aria-hidden="true" className={DOT_CLASS} />
+                    )}
+                  </motion.span>
+                </span>
+              ))}
             </motion.h1>
 
-            {/* jb-700, not the jb-500 in the accent above: 500 fails AA at body
-                size on paper. `46ch` does bind here, unlike on the h1:
-                Satoshi's zero is just as wide (0.683em), but this is 17px type
-                rather than 158px, so a ch is ~11.6px and the measure lands at
-                ~534px — comfortably inside the 1104px container. */}
-            <motion.p
-              variants={fadeUp(shouldReduceMotion, tailDelay(lineCount))}
-              className={`${LEAD_CLASS} ${TONE[tone].lead}`}
-            >
-              {lead}
-            </motion.p>
+            {/* The rule. A div and not an <hr>: it is a drawn line in a
+                composition, not a thematic break between two passages, and the
+                element that means the second comes with a border this would
+                have to turn off. */}
+            <motion.div
+              aria-hidden="true"
+              variants={fadeUp(shouldReduceMotion, tailDelay(lines.length))}
+              className={`mt-10 h-px w-full ${colour.rule}`}
+            />
 
-            {/* The CTA's wrapper, and the only thing that fades it. The button
-                inside is never given an opacity of its own — see `fadeUp`. It
-                is not given a tilt of its own either: the whole stack leans
-                together, through the one wrapper above. */}
-            <motion.p
-              variants={fadeUp(shouldReduceMotion, tailDelay(lineCount))}
-              className="mt-10 text-center md:text-left"
+            {/* `data-reveal` on a box that animates nothing, and it is not
+                decoration: the two children below are what move, and the
+                <noscript> rule reaches `[data-reveal] > *`. Without it they
+                would be the one pair of blocks on the page that stayed at
+                `opacity: 0` with scripting off. A `motion.div` for the same
+                kind of reason — variants propagate through motion components
+                and stop at a plain one, so a bare <div> here would leave both
+                children waiting for a state that never arrived. */}
+            <motion.div
+              data-reveal=""
+              className="mt-6 flex flex-col gap-6 md:flex-row md:items-end md:justify-between md:gap-10"
             >
-              {cta}
-            </motion.p>
+              <motion.p
+                variants={fadeUp(shouldReduceMotion, tailDelay(lines.length))}
+                className={`${INTRO_CLASS} ${colour.intro}`}
+              >
+                {intro}
+              </motion.p>
+
+              {/* The CTA's wrapper, and the only thing that fades it. The
+                  button inside is never given an opacity of its own, and never
+                  a tilt: the whole stack leans together, through the one
+                  wrapper above. */}
+              <motion.p
+                variants={fadeUp(shouldReduceMotion, tailDelay(lines.length, 1))}
+                className="shrink-0"
+              >
+                {cta}
+              </motion.p>
+            </motion.div>
           </motion.div>
         </motion.div>
       </motion.div>

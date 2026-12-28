@@ -170,7 +170,7 @@ function Team({
                 className="mb-5 aspect-square w-full object-cover"
               />
             )}
-            <h2 className="font-sans text-h3 text-ink font-medium text-balance">
+            <h2 className="font-sans text-h3 text-ink text-balance">
               {member.name}
             </h2>
             <p className="text-small text-ink-muted mt-2">
