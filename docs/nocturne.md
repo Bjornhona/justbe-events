@@ -16,7 +16,7 @@ Branch: `nocturne`. This file is the only plan for this branch. Ignore `docs/noc
 - [x] **D1 Darker background and the hero dot**
 - [x] D2 Tidy up Sanity
 - [x] B1 Moving band under the hero
-- [ ] D3 Opening sentences
+- [x] D3 Opening sentences
 - [ ] N4 Projects
 - [ ] N5 Services
 - [ ] N6 About text

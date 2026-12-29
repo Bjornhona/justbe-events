@@ -14,11 +14,14 @@ const PENDING = 'Pendiente de confirmar.'
  * `title` says what the thing IS and every `description` says WHERE it shows
  * up, in Spanish, because Barbara reads these and not this file.
  *
- * Two parts of the page have no tab here, and that is not an oversight:
- * "Servicios" lives in the `service` documents and "Proyectos" in the `project`
- * ones, so a group for either would open empty. D3 and N5 add fields that do
- * belong to this document; the groups go in when the fields do, next to the
- * part of the page they are read on.
+ * "Servicios" and "Proyectos" arrived with D3, which is the rule this document
+ * was always going to follow: the content of those two bands lives in the
+ * `service` and `project` documents, so a group for either would have opened
+ * empty, and the groups went in the moment they had a field of their own. The
+ * numbering moved with them — Cifras and the five tabs below it each shifted up
+ * two — because the numbers are the reading order of the page and not an index
+ * anybody has memorised. N5 adds three more fields to Servicios and that tab is
+ * now waiting for them.
  *
  * ── `all-fields` IS DECLARED, AND LAST ────────────────────────────────────
  * Sanity prepends its own "All fields" tab UNLESS the schema already names a
@@ -54,13 +57,15 @@ export const siteSettings = defineType({
     {name: 'cabecera', title: '1 · Cabecera', default: true},
     {name: 'movimiento', title: '2 · Texto en movimiento'},
     {name: 'quienesSomos', title: '3 · Quiénes somos'},
-    {name: 'comoTrabajamos', title: '4 · Cómo trabajamos'},
-    {name: 'cifras', title: '5 · Cifras'},
-    {name: 'prensa', title: '6 · Prensa'},
-    {name: 'franjaAzul', title: '7 · Franja azul'},
-    {name: 'contacto', title: '8 · Contacto'},
-    {name: 'legal', title: '9 · Datos legales'},
-    {name: 'ajustes', title: '10 · Google y ajustes'},
+    {name: 'servicios', title: '4 · Servicios'},
+    {name: 'comoTrabajamos', title: '5 · Cómo trabajamos'},
+    {name: 'proyectos', title: '6 · Proyectos'},
+    {name: 'cifras', title: '7 · Cifras'},
+    {name: 'prensa', title: '8 · Prensa'},
+    {name: 'franjaAzul', title: '9 · Franja azul'},
+    {name: 'contacto', title: '10 · Contacto'},
+    {name: 'legal', title: '11 · Datos legales'},
+    {name: 'ajustes', title: '12 · Google y ajustes'},
     {name: 'clientes', title: 'Clientes (todavía no se muestra)'},
     // Reserved name — see the note above. Must stay last.
     {name: 'all-fields', title: 'Todos los campos'},
@@ -190,6 +195,19 @@ export const siteSettings = defineType({
     }),
 
     // ── 3 · QUIÉNES SOMOS ──────────────────────────────────────────────────
+    // D3's opening sentence goes FIRST in each of the four groups that has one,
+    // because that is where it is on the page: between the small title and
+    // whatever the band is made of. The four read almost identically and that
+    // is the point — one figure, four sections — so the only thing that differs
+    // between their descriptions is which title the sentence sits under.
+    defineField({
+      name: 'aboutOpening',
+      title: 'Frase grande de «Quiénes somos»',
+      type: 'localeString',
+      group: 'quienesSomos',
+      description:
+        'La frase grande que va al lado del título «Quiénes somos», encima del texto de presentación. Que no pase de tres líneas. Los asteriscos marcan unas palabras: *así* salen en cursiva y en turquesa. Vacía, no aparece nada y la sección se ve como hasta ahora.',
+    }),
     defineField({
       name: 'about',
       title: 'Texto de presentación',
@@ -208,7 +226,19 @@ export const siteSettings = defineType({
         'Opcional. Aparece a la derecha del texto de presentación. Sin ella, el texto ocupa más ancho.',
     }),
 
-    // ── 4 · CÓMO TRABAJAMOS ────────────────────────────────────────────────
+    // ── 4 · SERVICIOS ──────────────────────────────────────────────────────
+    // The band's content is the `service` documents, so for now this tab holds
+    // one field. N5 adds the three pillar photographs to it.
+    defineField({
+      name: 'servicesOpening',
+      title: 'Frase grande de «Servicios»',
+      type: 'localeString',
+      group: 'servicios',
+      description:
+        'La frase grande que va al lado del título «Servicios», encima de Imagine, Build y Live. Que no pase de tres líneas. Los asteriscos marcan unas palabras: *así* salen en cursiva y en turquesa. Vacía, no aparece nada y la sección se ve como hasta ahora.',
+    }),
+
+    // ── 5 · CÓMO TRABAJAMOS ────────────────────────────────────────────────
     //
     // El orden del array ES el orden de los pasos, y la numeración de la web
     // sale de ahí: el primero es el 01. No hay campo "número" que se pueda
@@ -217,6 +247,14 @@ export const siteSettings = defineType({
     // El tope son ocho. No es una limitación técnica: un proceso de más de
     // ocho pasos ya no se lee como un proceso, y en portada serían ocho filas
     // a tamaño de titular.
+    defineField({
+      name: 'processOpening',
+      title: 'Frase grande de «Cómo trabajamos»',
+      type: 'localeString',
+      group: 'comoTrabajamos',
+      description:
+        'La frase grande que va al lado del título «Cómo trabajamos», encima de los pasos. Que no pase de tres líneas. Los asteriscos marcan unas palabras: *así* salen en cursiva y en turquesa. Vacía, no aparece nada y la sección se ve como hasta ahora.',
+    }),
     defineField({
       name: 'process',
       title: 'Pasos de «Cómo trabajamos»',
@@ -228,7 +266,19 @@ export const siteSettings = defineType({
       validation: (Rule) => Rule.max(8),
     }),
 
-    // ── 5 · CIFRAS ─────────────────────────────────────────────────────────
+    // ── 6 · PROYECTOS ──────────────────────────────────────────────────────
+    // The cards are the `project` documents; this tab is the one text about
+    // them that is not one of them.
+    defineField({
+      name: 'projectsOpening',
+      title: 'Frase grande de «Proyectos»',
+      type: 'localeString',
+      group: 'proyectos',
+      description:
+        'La frase grande que va al lado del título «Proyectos», encima de las fichas. Que no pase de tres líneas. Los asteriscos marcan unas palabras: *así* salen en cursiva y en turquesa. Vacía, no aparece nada y la sección se ve como hasta ahora.',
+    }),
+
+    // ── 7 · CIFRAS ─────────────────────────────────────────────────────────
     // Todas opcionales y todas independientes: la web esconde la que esté
     // vacía y no muestra la sección entera si no hay ninguna. Así se puede
     // publicar una cifra en cuanto esté confirmada, sin esperar a las cuatro.
@@ -271,7 +321,7 @@ export const siteSettings = defineType({
       validation: (Rule) => Rule.integer().min(0),
     }),
 
-    // ── 6 · PRENSA ─────────────────────────────────────────────────────────
+    // ── 8 · PRENSA ─────────────────────────────────────────────────────────
     defineField({
       name: 'press',
       title: 'Cita de prensa',
@@ -319,7 +369,7 @@ export const siteSettings = defineType({
       ],
     }),
 
-    // ── 7 · FRANJA AZUL ────────────────────────────────────────────────────
+    // ── 9 · FRANJA AZUL ────────────────────────────────────────────────────
     defineField({
       name: 'brandBand',
       title: 'Frase de la franja azul',
@@ -329,7 +379,7 @@ export const siteSettings = defineType({
         'La frase sobre el fondo azul Tiffany, justo encima del formulario de contacto. Los asteriscos marcan una palabra: *así* sale solo en cursiva, sin cambiar de color —sobre el azul no hay otro azul que destaque—. Vacía, la franja no aparece.',
     }),
 
-    // ── 8 · CONTACTO ───────────────────────────────────────────────────────
+    // ── 10 · CONTACTO ───────────────────────────────────────────────────────
     // `showPhonePublicly` sits directly under the number it governs rather than
     // at the end of the group: the switch and the field it gates are one
     // decision, and the gate itself is applied in `siteSettingsQuery` so no
@@ -369,7 +419,7 @@ export const siteSettings = defineType({
         'Mismo sitio que el email: sección «Contacto» y pie de página. Formato https://wa.me/34XXXXXXXXX. Vacío, no sale el enlace.',
     }),
 
-    // ── 9 · DATOS LEGALES ──────────────────────────────────────────────────
+    // ── 11 · DATOS LEGALES ──────────────────────────────────────────────────
     defineField({
       name: 'legalName',
       title: 'Nombre fiscal de la empresa',
@@ -398,7 +448,7 @@ export const siteSettings = defineType({
       description: 'Pie de página, en la misma línea, al final.',
     }),
 
-    // ── 10 · GOOGLE Y AJUSTES ──────────────────────────────────────────────
+    // ── 12 · GOOGLE Y AJUSTES ──────────────────────────────────────────────
     // Nothing in this group is read as copy on the page. Two of the three are
     // settings; the third is what Google and the redes sociales read, and the
     // site does read it now — see `generateMetadata` in app/[locale]/layout.tsx,

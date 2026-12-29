@@ -326,6 +326,29 @@
   --text-h2--line-height: 1.05;
   --text-h2--letter-spacing: -0.02em;
 
+  /* THE OPENING SENTENCE — D3. The large line that follows a section's small
+   * title, in four sections; see `SectionHeading` in `components/Section.tsx`.
+   *
+   * A token and not an arbitrary value, because this is a ROLE four sections
+   * share rather than one band's size. The whole argument of `SectionHeading`
+   * is that a property shared across sections does not belong inside any one of
+   * them, and a type size typed into four files is four chances for one to
+   * drift.
+   *
+   * It shares `--text-h2`'s 36px floor and stops 12px short of it at the top:
+   * 60px against 72px. That gap is the whole reason it is a separate step. The
+   * opening is an INTRODUCTION to a band, and the band's own display type — the
+   * pillar names, the project titles, Barbara's name — is `--text-h2`. Set them
+   * equal and the section has two loudest things in it and no first one.
+   *
+   * 4.6vw reaches the ceiling at 1304px, so the sentence is at full size before
+   * the content container stops growing. Leading 1.1 rather than h2's 1.05: this
+   * step is allowed up to three lines where a heading is one or two, and at 60px
+   * the tighter value closes a Didone's ascenders onto the line above. */
+  --text-opening: clamp(2.25rem, 4.6vw, 3.75rem);
+  --text-opening--line-height: 1.1;
+  --text-opening--letter-spacing: -0.015em;
+
   --text-h3: clamp(1.375rem, 2.2vw, 2rem);
 
   /* One step above body, and the only step between reading size and heading

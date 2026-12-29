@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 
 import Reveal from '@/components/Reveal'
+import { withAccent } from '@/lib/accent'
 
 /**
  * Server Component. The wrapper every landing-page section uses, so the rhythm
@@ -169,13 +170,92 @@ export type LightTone = 'paper' | 'alt'
  *
  * `mb-12` is on the container, not the <h2>: the gap belongs to the block, and
  * a margin on the text would be free to collapse out through it.
+ *
+ * ── THE OPENING SENTENCE SITS IN THE SAME BLOCK — D3 ──────────────────────
+ * Four sections now introduce themselves with a large sentence between the
+ * small title and the content. It is rendered here, with the title, for the
+ * reason the title is rendered here at all: the pairing is the same in all four
+ * and one of four copies would eventually drift.
+ *
+ * THE TITLE IS STILL THE <h2> AND THE SENTENCE IS A <p>. That is not a detail
+ * of markup — the sentence is the longest, loudest thing in the block and the
+ * obvious candidate for the heading, and it must not be one. The page's
+ * document outline is the five menu destinations; a 60px paragraph promoted to
+ * a heading would put a second entry inside each band, and the sentence is copy
+ * about the section rather than a name for it. `Work` and `Pillars` already
+ * nest their own content under this <h2> and say so.
+ *
+ * ── A QUARTER OF THE WAY IN, ON THE SAME LINE ─────────────────────────────
+ * `md:grid-cols-4` with NO column gap, so the sentence starts at exactly 25% of
+ * the content box and the quarter is a fact rather than an approximation — a
+ * `gap-x` would push it to about 26%. What keeps a long title off the sentence
+ * is `md:pr-6` on the <h2> instead, which costs the quarter nothing: the
+ * longest of the four titles sets at ~130px against a 276px column.
+ *
+ * `md:items-baseline` is what "on the same line" means here. The two are 13px
+ * and 60px, so aligning their boxes would read as the label floating; aligning
+ * their first baselines sets the label ON the sentence's first line, which is
+ * the editorial figure this is.
+ *
+ * Below `md` the grid is off and the two are simply stacked, with the margin on
+ * the sentence. No grid, no baseline, no quarter — at 375px a quarter of the
+ * width is 94px and there is nothing to put in it.
+ *
+ * ── WITH NO SENTENCE, NOTHING CHANGES ─────────────────────────────────────
+ * The early return is what makes "an empty field shows nothing" literal: no
+ * wrapper, no grid, no empty cell — the same single <h2> inside the same
+ * `mb-12` reveal the other sections have always had. A grid with one child
+ * would render identically today, and the branch is cheaper than having to
+ * prove that again later.
  */
-function SectionHeading({ children }: { children: ReactNode }) {
+const HEADING_CLASS =
+  'text-small text-ink-muted font-sans font-semibold tracking-widest uppercase'
+
+function SectionHeading({
+  title,
+  opening,
+}: {
+  title: string
+  opening?: string | null
+}) {
+  if (!opening) {
+    return (
+      <Reveal className="mb-12">
+        <h2 className={HEADING_CLASS}>{title}</h2>
+      </Reveal>
+    )
+  }
+
   return (
-    <Reveal className="mb-12">
-      <h2 className="text-small text-ink-muted font-sans font-semibold tracking-widest uppercase">
-        {children}
-      </h2>
+    <Reveal className="mb-12 md:grid md:grid-cols-4 md:items-baseline">
+      <h2 className={`${HEADING_CLASS} md:pr-6`}>{title}</h2>
+
+      {/* `text-ink` is written out even though the band already inherits it:
+          this is the one block on a light section that states a colour, and a
+          sentence that quietly took `tone`'s word for it would be the thing
+          that broke if a fifth tone ever reached a titled section.
+
+          `font-normal` is the same kind of statement. Bodoni Moda is loaded as
+          the variable file, wght 400–900, so 400 is only the default until
+          something nearby sets a weight — see `app/fonts/index.ts`.
+
+          `text-balance` rather than a `ch` cap. The column IS the measure here
+          (three quarters of 1104px, so ~828px), and at this size the thing
+          worth controlling is not how wide the sentence runs but how evenly its
+          two or three lines break.
+
+          NOT `line-clamp-3`. "At most three lines" is a constraint on the copy
+          and it is stated in the Studio, where the person writing it can act on
+          it; enforced here it would silently drop words off the end of
+          somebody's sentence, which is the worse failure by a distance.
+
+          The starred run is teal AND italic — `ground="page"`, the accent the
+          rest of the page ground uses. This is one of the few places the italic
+          half of the mark does real work: the sentence around it is upright, so
+          the letterform changes as well as the colour. See `lib/accent.tsx`. */}
+      <p className="font-display text-opening text-ink mt-6 font-normal text-balance md:col-span-3 md:mt-0">
+        {withAccent(opening, 'page')}
+      </p>
     </Reveal>
   )
 }
@@ -185,6 +265,7 @@ export default function Section({
   tone = 'paper',
   padding = 'standard',
   heading,
+  opening,
   className,
   children,
 }: {
@@ -194,10 +275,18 @@ export default function Section({
   padding?: 'standard' | 'tall'
   /**
    * The section's title. Every content section passes one and renders it
-   * nowhere else — see `SectionHeading` for the style, and for why the two dark
-   * sections pass none.
+   * nowhere else — see `SectionHeading` for the style, and for why the dark
+   * section passes none.
    */
   heading?: string
+  /**
+   * The large sentence that introduces the band, in the asterisk grammar
+   * `lib/accent.tsx` defines. Optional, and four of the sections pass one — see
+   * `SectionHeading`. Null or absent renders the title alone, exactly as
+   * before. Ignored without a `heading`, because it is the second half of a
+   * pair and a sentence with no title above it is not this figure.
+   */
+  opening?: string | null
   className?: string
   children: ReactNode
 }) {
@@ -222,7 +311,7 @@ export default function Section({
             : 'py-[clamp(7rem,18vh,14rem)]',
         ].join(' ')}
       >
-        {heading && <SectionHeading>{heading}</SectionHeading>}
+        {heading && <SectionHeading title={heading} opening={opening} />}
         {children}
       </div>
     </section>

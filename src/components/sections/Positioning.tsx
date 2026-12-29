@@ -47,6 +47,7 @@ export default async function Positioning({ tone }: { tone: LightTone }) {
       id="posicionamiento"
       tone={tone}
       heading={tSections('about')}
+      opening={pickLocaleOrNull(settings?.aboutOpening, locale)}
     >
       <Reveal>
         {/* Left-aligned to the content grid, not offset into the right-hand

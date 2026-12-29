@@ -114,6 +114,17 @@ export type SiteSettingsQueryResult = {
   marqueePhrase?: Maybe<LocaleString>
   /** The phrase on the turquoise band. Empty means no band — see `BrandBand`. */
   brandBand?: Maybe<LocaleString>
+  /**
+   * D3's four opening sentences, one per titled section, in the asterisk
+   * grammar `lib/accent.tsx` defines. Each is independent and each is optional:
+   * an empty one renders the section's small title alone, exactly as before.
+   * `Contact` and `People` have none on purpose — the first already carries a
+   * large title and the second is Barbara's own band. See `SectionHeading`.
+   */
+  aboutOpening?: Maybe<LocaleString>
+  servicesOpening?: Maybe<LocaleString>
+  processOpening?: Maybe<LocaleString>
+  projectsOpening?: Maybe<LocaleString>
   /** The company's standing introduction — see `Positioning`. */
   about?: Maybe<LocaleText>
   /** Optional. Absent means the introduction runs full measure, not a gap. */
@@ -181,6 +192,10 @@ export const siteSettingsQuery = defineQuery(`
     heroIntro,
     marqueePhrase,
     brandBand,
+    aboutOpening,
+    servicesOpening,
+    processOpening,
+    projectsOpening,
     about,
     aboutImage { ${IMAGE_FIELDS} },
     defaultTheme,

@@ -3,8 +3,13 @@ import { getLocale, getTranslations } from 'next-intl/server'
 import Reveal from '@/components/Reveal'
 import Section, { type LightTone } from '@/components/Section'
 import { client } from '@/sanity/lib/client'
-import { pickLocale, type Locale } from '@/sanity/lib/locale'
 import {
+  pickLocale,
+  pickLocaleOrNull,
+  type Locale,
+} from '@/sanity/lib/locale'
+import {
+  getSiteSettings,
   servicesQuery,
   type Pillar,
   type ServicesQueryResult,
@@ -43,7 +48,10 @@ const PILLARS = ['imagine', 'build', 'live'] as const satisfies readonly Pillar[
  * three names are fixed.
  */
 export default async function Pillars({ tone }: { tone: LightTone }) {
-  const [t, tSections, requestedLocale, services] = await Promise.all([
+  // Two documents, not one: the services are their own `service` documents, and
+  // D3's opening sentence is a field on the settings singleton. The second call
+  // is shared with every other section that asks for it — see `getSiteSettings`.
+  const [t, tSections, requestedLocale, services, settings] = await Promise.all([
     getTranslations('Pillars'),
     getTranslations('Sections'),
     getLocale(),
@@ -54,6 +62,7 @@ export default async function Pillars({ tone }: { tone: LightTone }) {
       {},
       { next: { revalidate: 300 } },
     ),
+    getSiteSettings(),
   ])
 
   // `getLocale()` is typed as a bare string. Narrowing rather than casting
@@ -66,6 +75,7 @@ export default async function Pillars({ tone }: { tone: LightTone }) {
       id="section-services"
       tone={tone}
       heading={tSections('services')}
+      opening={pickLocaleOrNull(settings?.servicesOpening, locale)}
     >
       {/* The grid is on `Reveal` so the three columns are its direct children
           and can be staggered individually — see `Reveal`. */}

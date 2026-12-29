@@ -6,7 +6,11 @@ import {
   ProcessThread,
   StepNumber,
 } from '@/components/sections/ProcessThread'
-import { pickLocale, type Locale } from '@/sanity/lib/locale'
+import {
+  pickLocale,
+  pickLocaleOrNull,
+  type Locale,
+} from '@/sanity/lib/locale'
 import { getSiteSettings, type ProcessStep } from '@/sanity/lib/queries'
 
 /**
@@ -35,10 +39,15 @@ import { getSiteSettings, type ProcessStep } from '@/sanity/lib/queries'
  * and stagger one after another — see `Reveal`.
  */
 export default async function Process({ tone }: { tone: LightTone }) {
-  const [tSections, requestedLocale, steps] = await Promise.all([
+  // `processSteps()` reads the same document `getSiteSettings()` does, so asking
+  // for both costs one request: Next memoises identical `fetch`es within a
+  // render pass, and the helper exists to keep the empty-state rule in one
+  // place, not to be the only way in.
+  const [tSections, requestedLocale, steps, settings] = await Promise.all([
     getTranslations('Sections'),
     getLocale(),
     processSteps(),
+    getSiteSettings(),
   ])
 
   // Narrowed rather than cast — see `Pillars`.
@@ -55,7 +64,17 @@ export default async function Process({ tone }: { tone: LightTone }) {
     // element added inside that wrapper is an element the measurement has to
     // step over. Outside it, the track still runs from the first number's centre
     // to the last's and the title cannot move it.
-    <Section id="proceso" tone={tone} heading={tSections('process')}>
+    //
+    // D3's opening sentence is in that same block, which is why it is safe: it
+    // is up to three lines of 60px type added ABOVE the wrapper, so it moves the
+    // whole list down the page and changes nothing the thread measures. Put it
+    // inside instead and the track would start at the top of a sentence.
+    <Section
+      id="proceso"
+      tone={tone}
+      heading={tSections('process')}
+      opening={pickLocaleOrNull(settings?.processOpening, locale)}
+    >
       {/* The thread runs behind the numbers and lights them as it passes. It is
           a Client Component and these rows are not: they are handed to it as
           children, so every translated title and body is still rendered here on

@@ -5,9 +5,14 @@ import Reveal from '@/components/Reveal'
 import Section, { type LightTone } from '@/components/Section'
 import { client } from '@/sanity/lib/client'
 import { imageSource, urlFor } from '@/sanity/lib/image'
-import { pickLocale, type Locale } from '@/sanity/lib/locale'
+import {
+  pickLocale,
+  pickLocaleOrNull,
+  type Locale,
+} from '@/sanity/lib/locale'
 import {
   featuredProjectsQuery,
+  getSiteSettings,
   type FeaturedProject,
   type FeaturedProjectsQueryResult,
 } from '@/sanity/lib/queries'
@@ -27,10 +32,14 @@ const MAX_CARDS = 4
  * suggested it — hence no hover lift and no modal either.
  */
 export default async function Work({ tone }: { tone: LightTone }) {
-  const [tSections, requestedLocale, projects] = await Promise.all([
+  // Two documents, not one: the cards are `project` documents and D3's opening
+  // sentence is a field on the settings singleton. The second call is shared
+  // with every other section that asks for it — see `getSiteSettings`.
+  const [tSections, requestedLocale, projects, settings] = await Promise.all([
     getTranslations('Sections'),
     getLocale(),
     featuredProjects(),
+    getSiteSettings(),
   ])
 
   const locale: Locale = requestedLocale === 'en' ? 'en' : 'es'
@@ -45,6 +54,7 @@ export default async function Work({ tone }: { tone: LightTone }) {
       id="section-projects"
       tone={tone}
       heading={tSections('projects')}
+      opening={pickLocaleOrNull(settings?.projectsOpening, locale)}
     >
       {/* TWO EQUAL COLUMNS on desktop, one below md.
           This was a 12-column grid with cards alternating 7 and 5 spans, and
