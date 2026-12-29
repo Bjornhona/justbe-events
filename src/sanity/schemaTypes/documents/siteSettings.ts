@@ -3,137 +3,106 @@ import {defineType, defineField, type FileValue, type ImageValue} from 'sanity'
 /** Marca una cifra como provisional mientras siga sembrada por el script. */
 const PENDING = 'Pendiente de confirmar.'
 
-// Singleton. Everything that appears in the header, footer and legal notice
-// lives here so nothing legally significant is hardcoded in the repo.
+/**
+ * Singleton. Everything that appears in the header, footer and legal notice
+ * lives here so nothing legally significant is hardcoded in the repo.
+ *
+ * ── THE GROUPS ARE THE PAGE, TOP TO BOTTOM ────────────────────────────────
+ * D2. The tabs are not a taxonomy of the data — they are the order somebody
+ * scrolling the site reads it in, so a text can be found by remembering where
+ * it sits on the page rather than by remembering what it is called. Every
+ * `title` says what the thing IS and every `description` says WHERE it shows
+ * up, in Spanish, because Barbara reads these and not this file.
+ *
+ * Two parts of the page have no tab here, and that is not an oversight:
+ * "Servicios" lives in the `service` documents and "Proyectos" in the `project`
+ * ones, so a group for either would open empty. D3 and N5 add fields that do
+ * belong to this document; the groups go in when the fields do, next to the
+ * part of the page they are read on.
+ *
+ * ── `all-fields` IS DECLARED, AND LAST ────────────────────────────────────
+ * Sanity prepends its own "All fields" tab UNLESS the schema already names a
+ * group `all-fields` — see `prepareObjectInputState` in `sanity`, which only
+ * adds `ALL_FIELDS_GROUP` when `groups` does not contain that name. Declaring
+ * it ourselves is therefore how it moves to the end instead of sitting in front
+ * of Cabecera. It stays available because it is the only view that shows a
+ * field whose group somebody forgot to set.
+ *
+ * `default: true` on Cabecera is what the Studio opens on.
+ *
+ * ── NOTHING STORED WAS RENAMED ────────────────────────────────────────────
+ * Not one `name` changed, and no field was removed. The published site runs on
+ * `main`, off the same dataset, and a rename here is a field that reads as
+ * empty there. Titles, descriptions, order and groups are all this document's
+ * presentation in the Studio; the keys underneath are the live site's API.
+ */
 export const siteSettings = defineType({
   name: 'siteSettings',
   title: 'Configuración del sitio',
   type: 'document',
   groups: [
-    {name: 'brand', title: 'Marca', default: true},
-    {name: 'process', title: 'Cómo trabajamos'},
-    {name: 'numbers', title: 'Cifras'},
-    {name: 'clients', title: 'Clientes'},
-    {name: 'press', title: 'Prensa'},
-    {name: 'contact', title: 'Contacto'},
-    {name: 'legal', title: 'Datos fiscales'},
-    {name: 'meta', title: 'SEO'},
+    {name: 'cabecera', title: '1 · Cabecera', default: true},
+    {name: 'movimiento', title: '2 · Texto en movimiento'},
+    {name: 'quienesSomos', title: '3 · Quiénes somos'},
+    {name: 'comoTrabajamos', title: '4 · Cómo trabajamos'},
+    {name: 'cifras', title: '5 · Cifras'},
+    {name: 'prensa', title: '6 · Prensa'},
+    {name: 'franjaAzul', title: '7 · Franja azul'},
+    {name: 'contacto', title: '8 · Contacto'},
+    {name: 'legal', title: '9 · Datos legales'},
+    {name: 'ajustes', title: '10 · Google y ajustes'},
+    {name: 'clientes', title: 'Clientes (todavía no se muestra)'},
+    {name: 'webAntigua', title: 'Web antigua, no tocar'},
+    // Reserved name — see the note above. Must stay last.
+    {name: 'all-fields', title: 'Todos los campos'},
   ],
   fields: [
-    defineField({name: 'brandName', title: 'Nombre comercial', type: 'string', group: 'brand', initialValue: 'B Events'}),
-    defineField({
-      name: 'tagline',
-      title: 'Claim',
-      type: 'localeString',
-      group: 'brand',
-      description:
-        'El titular de la portada. Rodea con asteriscos la palabra que quieras destacar: aunque parezca *imposible*. Sale en cursiva y en turquesa. Una sola palabra, o dos; el resto, normal.',
-      initialValue: {en: 'No matter when, no matter where, just matters who and why'},
-    }),
-
-    // --- la cabecera nueva ---
-    // Los tres campos de N3b. Cada uno es opcional y cada uno tiene un sitio al
-    // que volver si se deja vacío, para que la web publicada no cambie sola el
-    // día que se añaden: `heroHeadline` cae en `tagline`, `heroIntro` cae en
-    // `heroLead`, y `heroLabel` sencillamente no se dibuja. Ese es todo el
-    // motivo de que sean campos nuevos en vez de un cambio en los de siempre.
+    // ── 1 · CABECERA ───────────────────────────────────────────────────────
+    // The first screen, in the order the three texts are read down it. The
+    // media comes after them because the photograph is the ground they sit on,
+    // and "Oscurecer la foto" is pinned directly under the photograph it dims:
+    // whoever uploads a bright image is the one who needs that field.
+    //
+    // Each of the three texts falls back rather than failing — `heroHeadline`
+    // to the Claim, `heroIntro` to the old lead, `heroLabel` to nothing at all
+    // — which is why they are new fields instead of edits to the old ones. See
+    // `Hero`. The fallbacks are in "Web antigua, no tocar" at the bottom.
     defineField({
       name: 'heroLabel',
-      title: 'Cabecera: línea superior',
+      title: 'Línea pequeña, encima del titular',
       type: 'localeString',
-      group: 'brand',
+      group: 'cabecera',
       description:
-        'La línea pequeña en mayúsculas, encima del titular. Vacía, no aparece.',
+        'Lo primero que se lee en la web, en mayúsculas pequeñas y en turquesa, encima del titular. Vacía, no aparece nada. Los asteriscos aquí no hacen nada —se verían tal cual— porque la línea entera ya va en turquesa.',
     }),
     defineField({
       name: 'heroHeadline',
-      title: 'Cabecera: titular',
+      title: 'Titular grande',
       type: 'localeString',
-      group: 'brand',
+      group: 'cabecera',
       description:
-        'El titular de la portada, en tres líneas. Los asteriscos deciden dónde cortan: lo que va entre *asteriscos* es la línea del medio, en cursiva y turquesa, y en pantalla grande entra un poco más a la derecha. Ejemplo: Los sueños *no tienen límites.* We make it happen. Vacío, se usa el Claim.',
+        'El texto grande de la primera pantalla, en tres líneas. Los asteriscos marcan la línea del medio: lo que va entre *asteriscos* sale en cursiva y en turquesa, y en pantalla grande entra un poco más a la derecha. Lo de antes es la línea de arriba y lo de después, la de abajo. Ejemplo: Los sueños *no tienen límites.* We make it happen.',
     }),
     defineField({
       name: 'heroIntro',
-      title: 'Cabecera: texto inferior',
+      title: 'Texto pequeño bajo el titular',
       type: 'localeString',
-      group: 'brand',
+      group: 'cabecera',
       description:
-        'El texto pequeño bajo la línea fina, a la izquierda del botón. Vacío, se usa la Línea bajo el titular.',
-    }),
-
-    // --- textos de portada ---
-    // Los tres venían escritos en el código. Ahora se editan aquí, y mientras
-    // estén vacíos la web sigue mostrando el texto que ya tenía — salvo
-    // `philosophy`, que no tenía ninguno: vacío, la franja oscura no aparece.
-    defineField({
-      name: 'heroLead',
-      title: 'Línea bajo el titular',
-      type: 'localeString',
-      group: 'brand',
-      description:
-        'La línea pequeña bajo el titular. Solo se usa si "Cabecera: texto inferior" está vacío.',
+        'Va bajo la línea fina del titular, a la izquierda del botón «Hablemos». Los asteriscos aquí no hacen nada: se verían tal cual.',
     }),
     defineField({
-      name: 'philosophy',
-      title: 'Filosofía',
-      type: 'localeString',
-      group: 'brand',
-      description:
-        'La frase de la franja oscura. Los asteriscos funcionan igual que en el Claim: *una palabra* sale en cursiva y en turquesa.',
-    }),
-    // La franja turquesa, encima del formulario. Misma regla que `philosophy`
-    // y que todas las demás franjas: nunca estuvo escrita en el código, así que
-    // no hay texto al que volver — vacía, la franja no aparece.
-    defineField({
-      name: 'brandBand',
-      title: 'Franja de marca',
-      type: 'localeString',
-      group: 'brand',
-      description:
-        'La frase sobre fondo turquesa, encima del formulario. Los asteriscos funcionan igual que en el Claim, pero aquí *una palabra* sale solo en cursiva: sobre el turquesa no hay otro turquesa que destaque. Vacía, la franja no aparece.',
-    }),
-    defineField({
-      name: 'about',
-      title: 'Presentación',
-      type: 'localeText',
-      group: 'brand',
-      description: 'El texto de presentación de la empresa.',
-    }),
-    defineField({
-      name: 'aboutImage',
-      title: 'Imagen de presentación',
+      name: 'heroImage',
+      title: 'Foto de la primera pantalla',
       type: 'image',
-      group: 'brand',
+      group: 'cabecera',
       options: {hotspot: true},
-      description: 'Opcional. Aparece junto al texto de presentación.',
-    }),
-
-    // El tema con el que carga la web. No es una preferencia del visitante
-    // —esa se guarda en su navegador y manda sobre esta— sino el punto de
-    // partida: lo que ve quien entra por primera vez.
-    defineField({
-      name: 'defaultTheme',
-      title: 'Tema por defecto',
-      type: 'string',
-      group: 'brand',
-      options: {
-        list: [
-          {title: 'Claro', value: 'claro'},
-          {title: 'Oscuro', value: 'oscuro'},
-        ],
-        layout: 'radio',
-      },
-      initialValue: 'oscuro',
       description:
-        'El tema con el que se abre la web. Cada visitante puede cambiarlo, y su elección se recuerda en su navegador.',
+        'La foto del fondo de la cabecera, a todo el ancho y debajo del menú. Sin foto, la cabecera es solo texto sobre el fondo de la web.',
     }),
-
-    defineField({name: 'heroImage', title: 'Imagen de cabecera', type: 'image', group: 'brand', options: {hotspot: true}}),
 
     // Lo oscura que queda la capa que va sobre la foto de cabecera para que el
-    // texto se lea. Va pegado a la foto porque solo se entiende mirándola:
-    // quien sube una imagen clara es quien necesita este campo.
+    // texto se lea.
     //
     // Tres opciones y no un número. El valor tiene suelo —por debajo del 50% el
     // titular ya no cumple el contraste sobre una foto clara— y techo —por
@@ -148,9 +117,9 @@ export const siteSettings = defineType({
     // tres.
     defineField({
       name: 'heroImageDim',
-      title: 'Oscurecer la foto',
+      title: 'Oscurecer la foto de la cabecera',
       type: 'string',
-      group: 'brand',
+      group: 'cabecera',
       options: {
         list: [
           {title: 'Normal (50%)', value: 'normal'},
@@ -161,14 +130,15 @@ export const siteSettings = defineType({
       },
       initialValue: 'normal',
       description:
-        'Si el texto o el menú no se leen bien sobre una foto clara, elige Más o Mucho.',
+        'Afecta solo a la foto de aquí arriba. Si el texto o el menú no se leen bien sobre una foto clara, elige Más o Mucho.',
     }),
     defineField({
       name: 'heroVideo',
-      title: 'Vídeo de cabecera',
+      title: 'Vídeo de la primera pantalla',
       type: 'file',
-      group: 'brand',
-      description: 'Opcional. Cuando exista, sustituye a la imagen de cabecera.',
+      group: 'cabecera',
+      description:
+        'Opcional. Si subes uno, la cabecera cambia de forma: el vídeo ocupa una banda arriba y el texto pasa debajo, sobre el fondo de la web. La foto se usa como imagen de espera mientras carga.',
       options: {accept: 'video/*'},
       // El vídeo no puede ir solo. La imagen es su póster mientras carga, y es
       // lo único que se ve si el navegador pide movimiento reducido: ahí el
@@ -184,11 +154,45 @@ export const siteSettings = defineType({
             | undefined
           if (heroImage?.asset) return true
 
-          return 'Sube también una imagen de cabecera: es el póster del vídeo y lo que se ve cuando el navegador tiene el movimiento reducido.'
+          return 'Sube también una foto de la primera pantalla: es el póster del vídeo y lo que se ve cuando el navegador tiene el movimiento reducido.'
         }),
     }),
 
-    // --- cómo trabajamos ---
+    // ── 2 · TEXTO EN MOVIMIENTO ────────────────────────────────────────────
+    // `philosophy` is the band directly under the hero, and it keeps its key
+    // because `main` renders it from the same dataset. B1 replaces the static
+    // band with the moving one in the same place and reads this same field, so
+    // the group is named for what the band is becoming rather than for the
+    // component that draws it today. `marqueePhrase` joins it here in B1.
+    defineField({
+      name: 'philosophy',
+      title: 'Frase de la banda oscura, bajo la cabecera',
+      type: 'localeString',
+      group: 'movimiento',
+      description:
+        'La frase grande y centrada de la banda oscura que va justo después de la cabecera, antes de «Quiénes somos». Los asteriscos marcan una palabra: *así* sale en cursiva y en turquesa. Vacía, la banda no aparece.',
+    }),
+
+    // ── 3 · QUIÉNES SOMOS ──────────────────────────────────────────────────
+    defineField({
+      name: 'about',
+      title: 'Texto de presentación',
+      type: 'localeText',
+      group: 'quienesSomos',
+      description:
+        'Los párrafos de la sección «Quiénes somos», la primera con título de la página. Cada salto de línea empieza un párrafo nuevo. Los asteriscos aquí no hacen nada. Si lo dejas vacío, la sección muestra un texto de reserva escrito en el código.',
+    }),
+    defineField({
+      name: 'aboutImage',
+      title: 'Foto de «Quiénes somos»',
+      type: 'image',
+      group: 'quienesSomos',
+      options: {hotspot: true},
+      description:
+        'Opcional. Aparece a la derecha del texto de presentación. Sin ella, el texto ocupa más ancho.',
+    }),
+
+    // ── 4 · CÓMO TRABAJAMOS ────────────────────────────────────────────────
     //
     // El orden del array ES el orden de los pasos, y la numeración de la web
     // sale de ahí: el primero es el 01. No hay campo "número" que se pueda
@@ -199,16 +203,16 @@ export const siteSettings = defineType({
     // a tamaño de titular.
     defineField({
       name: 'process',
-      title: 'Cómo trabajamos',
+      title: 'Pasos de «Cómo trabajamos»',
       type: 'array',
-      group: 'process',
+      group: 'comoTrabajamos',
       description:
-        'Los pasos, en orden. La sección no aparece en la web mientras esté vacía.',
+        'Los pasos de la sección «Cómo trabajamos», en orden. La numeración 01, 02, 03 sale de ese orden: para cambiarla, arrastra los pasos. Ocho como mucho. Vacío, la sección no aparece y su enlace desaparece también del menú.',
       of: [{type: 'processStep'}],
       validation: (Rule) => Rule.max(8),
     }),
 
-    // --- cifras ---
+    // ── 5 · CIFRAS ─────────────────────────────────────────────────────────
     // Todas opcionales y todas independientes: la web esconde la que esté
     // vacía y no muestra la sección entera si no hay ninguna. Así se puede
     // publicar una cifra en cuanto esté confirmada, sin esperar a las cuatro.
@@ -216,16 +220,217 @@ export const siteSettings = defineType({
     // Son recuentos: un decimal o un negativo aquí sería un error de tecleo,
     // y se vería en portada a tamaño de titular.
     //
-    // Las cuatro llegan sembradas con cifras redondas de relleno para poder
-    // montar la sección. `PENDING` es el aviso de que todavía no son reales:
-    // cuando confirmes una, corrige el número y borra esa frase, y así se ve
-    // de un vistazo cuáles quedan por revisar.
-    defineField({name: 'yearsActive', title: 'Años de experiencia', type: 'number', group: 'numbers', description: PENDING, validation: (Rule) => Rule.integer().min(0)}),
-    defineField({name: 'eventsDelivered', title: 'Eventos realizados', type: 'number', group: 'numbers', description: PENDING, validation: (Rule) => Rule.integer().min(0)}),
-    defineField({name: 'attendeesTotal', title: 'Asistentes en total', type: 'number', group: 'numbers', description: PENDING, validation: (Rule) => Rule.integer().min(0)}),
-    defineField({name: 'countriesCount', title: 'Países', type: 'number', group: 'numbers', description: PENDING, validation: (Rule) => Rule.integer().min(0)}),
+    // `PENDING` es el aviso de que las cifras sembradas por el script todavía
+    // no son reales: cuando confirmes una, corrige el número y se queda.
+    defineField({
+      name: 'yearsActive',
+      title: 'Años de experiencia',
+      type: 'number',
+      group: 'cifras',
+      description: `Banda oscura de cifras, debajo de los proyectos. Vacío, esta cifra no se muestra. ${PENDING}`,
+      validation: (Rule) => Rule.integer().min(0),
+    }),
+    defineField({
+      name: 'eventsDelivered',
+      title: 'Eventos realizados',
+      type: 'number',
+      group: 'cifras',
+      description: `Banda oscura de cifras, debajo de los proyectos. Vacío, esta cifra no se muestra. ${PENDING}`,
+      validation: (Rule) => Rule.integer().min(0),
+    }),
+    defineField({
+      name: 'attendeesTotal',
+      title: 'Asistentes en total',
+      type: 'number',
+      group: 'cifras',
+      description: `Banda oscura de cifras, debajo de los proyectos. Vacío, esta cifra no se muestra. ${PENDING}`,
+      validation: (Rule) => Rule.integer().min(0),
+    }),
+    defineField({
+      name: 'countriesCount',
+      title: 'Países',
+      type: 'number',
+      group: 'cifras',
+      description: `Banda oscura de cifras, debajo de los proyectos. Vacías las cuatro, la banda entera no aparece. ${PENDING}`,
+      validation: (Rule) => Rule.integer().min(0),
+    }),
 
-    // --- clientes ---
+    // ── 6 · PRENSA ─────────────────────────────────────────────────────────
+    defineField({
+      name: 'press',
+      title: 'Cita de prensa',
+      type: 'object',
+      group: 'prensa',
+      description:
+        'La sección de prensa, entre las cifras y la sección de Barbara. Solo aparece si «Cita» tiene texto: vacíala para retirarla de la web.',
+      options: {collapsible: true, collapsed: false},
+      fields: [
+        defineField({
+          name: 'quote',
+          title: 'Cita',
+          type: 'localeString',
+          description:
+            'El texto entrecomillado. Los asteriscos aquí no hacen nada.',
+        }),
+        defineField({
+          name: 'sourceName',
+          title: 'Medio y fecha',
+          type: 'string',
+          description: 'Debajo de la cita. Por ejemplo: Forbes España, marzo de 2025.',
+        }),
+        defineField({
+          name: 'sourceUrl',
+          title: 'Enlace al artículo',
+          type: 'url',
+          description: 'Pone un enlace «Leer el artículo» bajo la cita.',
+        }),
+        defineField({
+          name: 'portrait',
+          title: 'Retrato junto a la cita',
+          type: 'image',
+          options: {hotspot: true},
+          description: 'Opcional. Sin él la cita ocupa todo el ancho.',
+          fields: [
+            defineField({
+              name: 'alt',
+              title: 'Texto alternativo',
+              type: 'localeString',
+              description:
+                'Describe la foto para quien no puede verla. No se ve en la página. Déjalo vacío si es puramente decorativa.',
+            }),
+          ],
+        }),
+      ],
+    }),
+
+    // ── 7 · FRANJA AZUL ────────────────────────────────────────────────────
+    defineField({
+      name: 'brandBand',
+      title: 'Frase de la franja azul',
+      type: 'localeString',
+      group: 'franjaAzul',
+      description:
+        'La frase sobre el fondo azul Tiffany, justo encima del formulario de contacto. Los asteriscos marcan una palabra: *así* sale solo en cursiva, sin cambiar de color —sobre el azul no hay otro azul que destaque—. Vacía, la franja no aparece.',
+    }),
+
+    // ── 8 · CONTACTO ───────────────────────────────────────────────────────
+    // `showPhonePublicly` sits directly under the number it governs rather than
+    // at the end of the group: the switch and the field it gates are one
+    // decision, and the gate itself is applied in `siteSettingsQuery` so no
+    // component can render the number by forgetting it.
+    defineField({
+      name: 'email',
+      title: 'Email de contacto',
+      type: 'string',
+      group: 'contacto',
+      initialValue: 'events@b-events.es',
+      description:
+        'Aparece como enlace en la sección «Contacto», junto al formulario, y en el pie de página de todas las páginas.',
+    }),
+    defineField({
+      name: 'phone',
+      title: 'Teléfono',
+      type: 'string',
+      group: 'contacto',
+      description:
+        'Mismo sitio que el email: sección «Contacto» y pie de página. Solo se publica si activas el interruptor de aquí abajo; mientras esté apagado, el número no sale en la web ni llega al navegador. Déjalo vacío si no quieres publicarlo nunca.',
+    }),
+    defineField({
+      name: 'showPhonePublicly',
+      title: 'Mostrar el teléfono en la web',
+      type: 'boolean',
+      group: 'contacto',
+      initialValue: false,
+      description:
+        'Apagado, el teléfono de aquí arriba no aparece en ningún sitio.',
+    }),
+    defineField({
+      name: 'whatsapp',
+      title: 'Enlace de WhatsApp',
+      type: 'url',
+      group: 'contacto',
+      description:
+        'Mismo sitio que el email: sección «Contacto» y pie de página. Formato https://wa.me/34XXXXXXXXX. Vacío, no sale el enlace.',
+    }),
+
+    // ── 9 · DATOS LEGALES ──────────────────────────────────────────────────
+    defineField({
+      name: 'legalName',
+      title: 'Nombre fiscal de la empresa',
+      type: 'string',
+      group: 'legal',
+      initialValue: 'Barbara Juan Portoles Events SL',
+      description:
+        'Pie de página, en la línea de datos fiscales, delante del NIF.',
+    }),
+    defineField({
+      name: 'nif',
+      title: 'NIF',
+      type: 'string',
+      group: 'legal',
+      initialValue: 'B93941276',
+      description:
+        'Pie de página, en la misma línea, detrás del nombre fiscal.',
+    }),
+    defineField({
+      name: 'address',
+      title: 'Dirección fiscal',
+      type: 'text',
+      rows: 3,
+      group: 'legal',
+      initialValue: 'Paseo de Sant Gervasio 57 bis, 3º 3ª\n08022 Barcelona',
+      description: 'Pie de página, en la misma línea, al final.',
+    }),
+
+    // ── 10 · GOOGLE Y AJUSTES ──────────────────────────────────────────────
+    // Nothing in this group is read as copy on the page. Two of the three are
+    // settings; the third is for Google, and today Google does not read it —
+    // see its description, which says so rather than letting somebody write
+    // into a field with no effect.
+    defineField({
+      name: 'defaultSeo',
+      type: 'seo',
+      title: 'Datos para Google y para compartir',
+      group: 'ajustes',
+      description:
+        'Título, descripción e imagen que se ven en Google y al compartir un enlace de la web. No aparecen en la página. AVISO: ahora mismo la web NO lee estos campos —el título y la descripción que ve Google están escritos en el código, en app/[locale]/layout.tsx—, así que escribir aquí no cambia nada todavía.',
+    }),
+
+    // El tema con el que carga la web. No es una preferencia del visitante
+    // —esa se guarda en su navegador y manda sobre esta— sino el punto de
+    // partida: lo que ve quien entra por primera vez.
+    defineField({
+      name: 'defaultTheme',
+      title: 'Tema con el que se abre la web',
+      type: 'string',
+      group: 'ajustes',
+      options: {
+        list: [
+          {title: 'Claro', value: 'claro'},
+          {title: 'Oscuro', value: 'oscuro'},
+        ],
+        layout: 'radio',
+      },
+      initialValue: 'oscuro',
+      description:
+        'Claro u oscuro en toda la web. Cada visitante puede cambiarlo con el botón del menú, y su elección se recuerda en su navegador.',
+    }),
+    defineField({
+      name: 'brandName',
+      title: 'Nombre comercial',
+      type: 'string',
+      group: 'ajustes',
+      initialValue: 'B Events',
+      description:
+        'Solo se usa en el aviso de copyright del pie de página: «© 2026 B-Events. Todos los derechos reservados.»',
+    }),
+
+    // ── CLIENTES (TODAVÍA NO SE MUESTRA) ───────────────────────────────────
+    // A tab of its own rather than a line in "Web antigua": those fields are
+    // ones the PUBLISHED site still needs, which is a reason not to touch them.
+    // This one is the opposite case — nothing has ever rendered it, on either
+    // branch, because the logo wall was never built. It is a list somebody is
+    // keeping for a section that does not exist yet, and the tab title says so.
     //
     // Mismo modelo de permiso que en `project`, y por el mismo motivo: el
     // logotipo de una marca es suya, y publicarlo sin autorización escrita es
@@ -238,11 +443,11 @@ export const siteSettings = defineType({
     // en vez de vaciar campos sueltos — ver `siteSettingsQuery`.
     defineField({
       name: 'clients',
-      title: 'Clientes',
+      title: 'Logotipos de clientes',
       type: 'array',
-      group: 'clients',
+      group: 'clientes',
       description:
-        'Solo se publican los que tengan el permiso activado. El resto puedes dejarlos aquí guardados: no salen en la web.',
+        'Ninguna versión de la web muestra estos logotipos todavía, ni esta ni la publicada: es una lista guardada para cuando exista la sección. Puedes seguir apuntando marcas y permisos aquí. El día que se publique, solo saldrán las que tengan el permiso activado.',
       of: [
         {
           type: 'object',
@@ -267,7 +472,7 @@ export const siteSettings = defineType({
               type: 'boolean',
               initialValue: false,
               description:
-                'Actívalo SOLO cuando tengas el email de la marca autorizando el uso de su logotipo. Mientras esté desactivado, esta marca no aparece en la web.',
+                'Actívalo SOLO cuando tengas el email de la marca autorizando el uso de su logotipo.',
             }),
             defineField({
               name: 'order',
@@ -286,7 +491,7 @@ export const siteSettings = defineType({
             // state reads identically wherever it appears in the Studio.
             prepare: ({title, granted, media}) => ({
               title: title || 'Sin nombre',
-              subtitle: granted ? '✅ Publicado' : '🔒 Sin permiso',
+              subtitle: granted ? '✅ Con permiso' : '🔒 Sin permiso',
               media,
             }),
           },
@@ -294,86 +499,33 @@ export const siteSettings = defineType({
       ],
     }),
 
-    // --- prensa ---
+    // ── WEB ANTIGUA, NO TOCAR ──────────────────────────────────────────────
+    // Two fields that this branch's page does not show, kept visible and kept
+    // together so nobody edits them expecting a change here, and nobody deletes
+    // them expecting no change anywhere.
+    //
+    // They ARE the published hero on `main`, off this same dataset: the Claim is
+    // its headline and the lead is the line under it. Here they are only the
+    // fallbacks for the two fields at the top of Cabecera, which are both
+    // filled, so neither is on screen. They can go the day this branch replaces
+    // the published site and not before.
     defineField({
-      name: 'press',
-      title: 'Cita de prensa',
-      type: 'object',
-      group: 'press',
+      name: 'tagline',
+      title: 'Claim — titular de la web publicada',
+      type: 'localeString',
+      group: 'webAntigua',
+      initialValue: {en: 'No matter when, no matter where, just matters who and why'},
       description:
-        'La cita solo aparece en la web si el campo "Cita" tiene texto. Vacíalo para retirar la sección.',
-      options: {collapsible: true, collapsed: false},
-      fields: [
-        defineField({
-          name: 'quote',
-          title: 'Cita',
-          type: 'localeString',
-        }),
-        defineField({
-          name: 'sourceName',
-          title: 'Medio',
-          type: 'string',
-          description: 'Por ejemplo: Forbes España, marzo de 2025.',
-        }),
-        defineField({
-          name: 'sourceUrl',
-          title: 'Enlace al artículo',
-          type: 'url',
-        }),
-        defineField({
-          name: 'portrait',
-          title: 'Retrato',
-          type: 'image',
-          options: {hotspot: true},
-          description: 'Opcional. Sin él la cita ocupa todo el ancho.',
-          fields: [
-            defineField({
-              name: 'alt',
-              title: 'Texto alternativo',
-              type: 'localeString',
-              description:
-                'Describe la foto para quien no puede verla. Déjalo vacío si es puramente decorativa.',
-            }),
-          ],
-        }),
-      ],
-    }),
-
-    defineField({name: 'email', title: 'Email', type: 'string', group: 'contact', initialValue: 'events@b-events.es'}),
-    defineField({
-      name: 'phone',
-      title: 'Teléfono',
-      type: 'string',
-      group: 'contact',
-      description: 'Déjalo vacío si no quieres publicar el número.',
+        'El titular de la web que está publicada ahora mismo. Esta versión usa «Titular grande», en Cabecera, y solo recurre a este texto si aquel se queda vacío. No lo borres hasta que esta versión sustituya a la publicada. En la web publicada, los asteriscos marcan una palabra en cursiva y turquesa.',
     }),
     defineField({
-      name: 'whatsapp',
-      title: 'WhatsApp',
-      type: 'url',
-      group: 'contact',
-      description: 'Formato https://wa.me/34XXXXXXXXX',
+      name: 'heroLead',
+      title: 'Entradilla — línea bajo el titular de la web publicada',
+      type: 'localeString',
+      group: 'webAntigua',
+      description:
+        'La línea pequeña bajo el titular en la web publicada ahora mismo. Esta versión usa «Texto pequeño bajo el titular», en Cabecera, y solo recurre a este si aquel se queda vacío. No lo borres hasta que esta versión sustituya a la publicada.',
     }),
-    defineField({
-      name: 'showPhonePublicly',
-      title: 'Mostrar el teléfono en la web',
-      type: 'boolean',
-      group: 'contact',
-      initialValue: false,
-    }),
-
-    defineField({name: 'legalName', title: 'Nombre fiscal', type: 'string', group: 'legal', initialValue: 'Barbara Juan Portoles Events SL'}),
-    defineField({name: 'nif', title: 'NIF', type: 'string', group: 'legal', initialValue: 'B93941276'}),
-    defineField({
-      name: 'address',
-      title: 'Dirección fiscal',
-      type: 'text',
-      rows: 3,
-      group: 'legal',
-      initialValue: 'Paseo de Sant Gervasio 57 bis, 3º 3ª\n08022 Barcelona',
-    }),
-
-    defineField({name: 'defaultSeo', type: 'seo', group: 'meta'}),
   ],
   preview: {prepare: () => ({title: 'Configuración del sitio'})},
 })
