@@ -13,7 +13,7 @@ Branch: `nocturne`. This file is the only plan for this branch. Ignore `docs/noc
 - [x] N3 Hero: entrance, parallax and cursor tilt
 - [x] N3b Hero: layout, lighter type and opening
 - [x] C1 Hero contrast
-- [ ] **D1 Darker background and the hero dot**
+- [x] **D1 Darker background and the hero dot**
 - [x] D2 Tidy up Sanity
 - [x] B1 Moving band under the hero
 - [ ] D3 Opening sentences
