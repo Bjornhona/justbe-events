@@ -13,7 +13,7 @@ Branch: `nocturne`. This file is the only plan for this branch. Ignore `docs/noc
 - [x] N3 Hero: entrance, parallax and cursor tilt
 - [x] N3b Hero: layout, lighter type and opening
 - [x] C1 Hero contrast
-- [x] **D1 Darker background and the hero dot**
+- [x] D1 Darker background and the hero dot
 - [x] D2 Tidy up Sanity
 - [x] B1 Moving band under the hero
 - [x] D3 Opening sentences
@@ -236,4 +236,3 @@ Only after merging into `main`, because these change the live site:
 | Field | ES | EN |
 | --- | --- | --- |
 | Filosofía | `Una nueva energía. *Infinitas* posibilidades.` | `A new energy. *Endless* possibilities.` |
-| Franja de marca | `Tú imaginas. Nosotros lo hacemos *realidad*.` | `You imagine it. We make it *real*.` |

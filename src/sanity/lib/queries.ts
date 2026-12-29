@@ -112,8 +112,6 @@ export type SiteSettingsQueryResult = {
    * `MovingBand`.
    */
   marqueePhrase?: Maybe<LocaleString>
-  /** The phrase on the turquoise band. Empty means no band — see `BrandBand`. */
-  brandBand?: Maybe<LocaleString>
   /**
    * D3's four opening sentences, one per titled section, in the asterisk
    * grammar `lib/accent.tsx` defines. Each is independent and each is optional:
@@ -191,7 +189,6 @@ export const siteSettingsQuery = defineQuery(`
     heroHeadline,
     heroIntro,
     marqueePhrase,
-    brandBand,
     aboutOpening,
     servicesOpening,
     processOpening,

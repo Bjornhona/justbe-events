@@ -2,8 +2,8 @@ import { getLocale, getTranslations } from 'next-intl/server'
 
 import Reveal from '@/components/Reveal'
 import Section, { type LightTone } from '@/components/Section'
+import UncoverPhoto from '@/components/UncoverPhoto'
 import AboutLead from '@/components/sections/AboutLead'
-import AboutPhoto from '@/components/sections/AboutPhoto'
 import { imageSource, urlFor } from '@/sanity/lib/image'
 import { pickLocaleOrNull, type Locale } from '@/sanity/lib/locale'
 import { getSiteSettings } from '@/sanity/lib/queries'
@@ -144,11 +144,16 @@ export default async function Positioning({ tone }: { tone: LightTone }) {
           // `mt-10` is the stacked spacing only; on the grid the two columns
           // are siblings and the gap does the work.
           <div className="mt-10 md:col-span-5 md:mt-0">
-            <AboutPhoto
+            {/* `drift` and no `hover`: this photograph lags the page inside its
+                frame, and nothing about it is interactive. The project cards are
+                the other way round — see `Work`. */}
+            <UncoverPhoto
               src={illustration}
               width={ABOUT_IMAGE_WIDTH}
               height={ABOUT_IMAGE_HEIGHT}
               sizes={`(min-width: 768px) ${ABOUT_IMAGE_WIDTH}px, 100vw`}
+              className="aspect-[4/5] w-full"
+              drift
             />
           </div>
         )}

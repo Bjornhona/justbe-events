@@ -3,7 +3,6 @@ import type { Metadata } from 'next'
 import { toLocale } from '@/i18n/routing'
 import { alternates } from '@/lib/alternates'
 import type { LightTone } from '@/components/Section'
-import BrandBand from '@/components/sections/BrandBand'
 import Contact from '@/components/sections/Contact'
 import Forbes, { hasPress } from '@/components/sections/Forbes'
 import Hero from '@/components/sections/Hero'
@@ -38,20 +37,23 @@ export async function generateMetadata({
  * The sections on the light ground, in page order — and the only thing this
  * list is for is deciding which of them is `paper` and which is `alt`.
  *
- * `Hero`, `MovingBand`, `Numbers`, `BrandBand` and `Contact` are deliberately
- * absent, and for three different reasons. `Numbers` and `BrandBand` bring a
- * ground of their own and take no part in the alternation. `Contact` is the
- * anchor the alternation is measured from. `Hero` and `MovingBand` are the
- * interesting pair: both are usually painted on the page's OWN ground, so they
- * could be in this list, and neither belongs in it — the hero is the top of the
- * page and the band is one line of type that crosses it. Being a position in a
- * sequence of chapters is the thing they are not, and the hairline between two
- * `page` grounds is what marks their edges instead. See `globals.css`.
+ * `Hero`, `MovingBand`, `Numbers` and `Contact` are deliberately absent, and for
+ * three different reasons. `Numbers` brings a ground of its own and takes no
+ * part in the alternation. `Contact` is the anchor the alternation is measured
+ * from. `Hero` and `MovingBand` are the interesting pair: both are usually
+ * painted on the page's OWN ground, so they could be in this list, and neither
+ * belongs in it — the hero is the top of the page and the band is one line of
+ * type that crosses it. Being a position in a sequence of chapters is the thing
+ * they are not, and the hairline between two `page` grounds is what marks their
+ * edges instead. See `globals.css`.
  *
- * `BrandBand` is the cleanest case of why that matters: it sits between the last
- * light section and `Contact`, and it can be empty. If it were in this list,
- * switching it on or off would flip the tone of every section above it. It is
- * not, so the page either side of it is unchanged whether it renders or not.
+ * ── WHY IT MATTERS THAT A BAND CAN BE EMPTY ───────────────────────────────
+ * The clearest case of it used to be the turquoise band above `Contact`: it
+ * could be switched off from the Studio, and had it been in this list, doing so
+ * would have flipped the tone of every section above it. The band is gone and
+ * the argument is not — `MovingBand` is exactly the same shape of thing, one
+ * field away from not rendering, and the page either side of it is unchanged
+ * whether it does or not.
  */
 const LIGHT_SECTIONS = [
   'positioning',
@@ -148,13 +150,13 @@ function alternateUpFrom(
  * single place the page stops.
  *
  * `People` is last before the contact form on purpose: the page ends on the
- * person you would be writing to.
- *
- * `BrandBand` goes between that and `Contacto`, and it is a third kind of band
- * again — not the page ground, and not the interruption either. It is the one
- * element that is identical in both themes, so it reads as the mark rather than
- * as a section, and it is placed where the page stops talking and asks. See
- * `BrandBand` and the brand tokens in globals.css.
+ * person you would be writing to, and it now runs straight into `Contacto`.
+ * There was a turquoise band between the two — a third kind of band, neither
+ * the page ground nor the interruption, identical in both themes so that it
+ * read as the mark rather than as a section, placed where the page stopped
+ * talking and asked. It is gone, and with it `Section`'s `brand` tone and the
+ * accent ground that went with it. Both of those files keep the reasoning
+ * against the day something wants to be a non-themed brand surface again.
  *
  * ── THE TONES ─────────────────────────────────────────────────────────────
  * Assigned here rather than per section, over the sections that actually render
@@ -203,7 +205,6 @@ export default async function Home() {
       <Numbers />
       <Forbes tone={tone.press} />
       <People tone={tone.people} />
-      <BrandBand />
       <Contact tone="paper" />
     </>
   )

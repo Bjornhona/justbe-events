@@ -38,12 +38,11 @@
  * titles the content.
  *
  * ── WHICH SECTIONS ARE NOT HERE ────────────────────────────────────────────
- * `Hero`, `MovingBand`, `Numbers`, `Forbes`, `People` and `BrandBand` carry no
- * menu entry. The first is the top of the page, the middle three are bands
- * without titles or without a name worth navigating to, and `People` is
- * deliberately not a target: "Quiénes somos" titles `Positioning`, not the
- * founder's portrait — see the note in `Positioning`. `BrandBand` is the same
- * case as `MovingBand`: one phrase, no title, nothing to arrive at.
+ * `Hero`, `MovingBand`, `Numbers`, `Forbes` and `People` carry no menu entry.
+ * The first is the top of the page, the middle three are bands without titles or
+ * without a name worth navigating to, and `People` is deliberately not a target:
+ * "Quiénes somos" titles `Positioning`, not the founder's portrait — see the
+ * note in `Positioning`.
  *
  * ── TWO OF THE FIVE ARE CONDITIONAL ────────────────────────────────────────
  * `proceso` and `section-projects` remove themselves when the dataset is empty,

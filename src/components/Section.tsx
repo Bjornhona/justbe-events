@@ -60,61 +60,51 @@ import Reveal from '@/components/Reveal'
  * moving band on the page ground — so a starred word in a dark section is the
  * one case these numbers are waiting for.
  *
- * ── tone="brand" IS THE ONE TONE THAT DOES NOT MOVE ───────────────────────
- * The turquoise band above the contact form. Everything above is about tones
- * whose values swap with the theme; this one does not, in either direction —
- * `--color-brand-ground` and `--color-on-brand` are both absent from the
- * `.dark` block on purpose, so the band renders identically in both themes and
- * reads as the brand rather than as part of the page. The reasoning is written
- * out at the tokens in globals.css; the short version is that a band which
- * changed with the theme would be a section, and this is a logo.
+ * ── THERE WAS A FOURTH TONE, AND IT IS WORTH KNOWING WHY NOT ──────────────
+ * `brand`: a turquoise band above the contact form, painted in a ground that
+ * did NOT swap with the theme, so it rendered identically in light and dark and
+ * read as the mark rather than as a chapter of the page. It was also the only
+ * tone that set its own type colour, because `on-brand` is not a role — it is
+ * the other half of a fixed pair, and a section that forgot to write it would
+ * have put inverting page ink on a non-inverting teal at 2.0:1.
  *
- * It is also the only tone that sets its own TYPE colour. Every other tone
- * paints the ground and leaves the text to the section, because page ink is a
- * role that already tracks the ground — but `on-brand` is not a role, it is the
- * other half of a fixed pair, and a `brand` section that forgot to write it
- * would put inverting page ink on a non-inverting teal (2.0:1 on the dark
- * theme). So the pairing is applied here, once, and a section using this tone
- * needs no colour utility of its own. Black on teal measures 6.93:1.
- *
- * Like `dark`, it takes NO part in the automatic alternation in `page.tsx` —
- * see `LightTone` below. It is placed deliberately or not at all.
+ * The band is gone and the tone went with it. If a non-themed brand surface
+ * ever comes back it needs both halves together, in one tone, for that reason;
+ * `--color-on-brand` is still in globals.css with the argument, and the ground
+ * it was paired with is written out there too.
  */
 const TONE_CLASS = {
   paper: 'bg-paper',
   alt: 'bg-paper-alt',
   dark: 'bg-ink-deep',
-  brand: 'bg-brand-ground text-on-brand',
 } as const
 
 /**
  * Which KIND of ground each tone paints, which is the only thing the hairline
  * between two sections needs to know. The rule itself is one selector in
  * globals.css and the reasoning is there; this is the half of it that lives
- * with the tones, so a fifth tone cannot be added without answering the
+ * with the tones, so a fourth tone cannot be added without answering the
  * question.
  *
  * `paper` and `alt` are the page's own alternation, so two of them meeting is a
- * boundary the reader has to be shown. `dark` and `brand` bring a ground of
- * their own, so the boundary is already loud and a rule beside it would be
- * furniture — which is what "except next to the phrase band and the teal band"
- * asks for, stated as a property rather than as a list of section names.
+ * boundary the reader has to be shown. `dark` brings a ground of its own, so the
+ * boundary is already loud and a rule beside it would be furniture — which is
+ * what "except next to the interrupting band" asks for, stated as a property
+ * rather than as a list of section names.
  */
 const TONE_GROUND = {
   paper: 'page',
   alt: 'page',
   dark: 'own',
-  brand: 'own',
 } as const
 
 /**
  * The two tones that take part in the page's alternation, which is why they are
- * named apart from `dark` and `brand`: a section on the light ground does not
- * choose its own tone any more, it is handed one by `page.tsx`, and only these
- * two are ever handed out. The other two are excluded on purpose — the
- * interrupting band and the brand band are properties of the section (see
- * above), not positions in a sequence, so a section that is one of them says so
- * itself and is skipped by the alternation.
+ * named apart from `dark`: a section on the light ground does not choose its own
+ * tone any more, it is handed one by `page.tsx`, and only these two are ever
+ * handed out. `dark` is excluded on purpose — the interrupting band is a
+ * property of the section (see above), not a position in a sequence, so a
+ * section that is one says so itself and is skipped by the alternation.
  */
 export type LightTone = 'paper' | 'alt'
 
@@ -146,7 +136,7 @@ export type LightTone = 'paper' | 'alt'
  * is the tightest of the four now, so that is the one to re-measure if
  * `--color-paper-alt` ever moves.
  *
- * ── NOT FOR tone="dark", NOR FOR tone="brand" ────────────────────────────
+ * ── NOT FOR tone="dark" ──────────────────────────────────────────────────
  * `ink-muted` is mixed for the page ground and is unusable on the interrupting
  * band in BOTH themes — it inverts with the band and stays just as invisible,
  * exactly as the note above says of `text-ink`. The one dark section has no
@@ -154,12 +144,6 @@ export type LightTone = 'paper' | 'alt'
  * be furniture on the one part of the page whose job is to have none. A dark
  * section that ever does want one needs `text-paper/70` (7.79:1 light, 6.73:1
  * dark) and a reason.
- *
- * `brand` is the same answer and then some. `ink-muted` measures 2.28:1 on the
- * teal in the light theme and 1.09:1 in the dark one — it inverts and the band
- * does not, so it is worse there than on the interrupting band, where at least
- * the two move together. And the band is one line by definition: a label above
- * it would be naming a section, which is exactly what it is not. It passes none.
  *
  * ── THE REVEAL IS ITS OWN ─────────────────────────────────────────────────
  * Wrapped here rather than folded into the section's content reveal, because

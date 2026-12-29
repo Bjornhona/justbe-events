@@ -17,11 +17,14 @@ const PENDING = 'Pendiente de confirmar.'
  * "Servicios" and "Proyectos" arrived with D3, which is the rule this document
  * was always going to follow: the content of those two bands lives in the
  * `service` and `project` documents, so a group for either would have opened
- * empty, and the groups went in the moment they had a field of their own. The
- * numbering moved with them — Cifras and the five tabs below it each shifted up
- * two — because the numbers are the reading order of the page and not an index
- * anybody has memorised. N5 adds three more fields to Servicios and that tab is
- * now waiting for them.
+ * empty, and the groups went in the moment they had a field of their own. N5
+ * adds three more fields to Servicios and that tab is now waiting for them.
+ *
+ * THE NUMBERS MOVE WHEN THE PAGE DOES, and they have twice: up two below Cifras
+ * when those two tabs went in, and back down one below Prensa when "Franja azul"
+ * came out with the band it named. That is the point of them — they are the
+ * reading order of the page, not an index anybody has memorised, and a gap in
+ * the sequence would be a tab claiming to be somewhere it is not.
  *
  * ── `all-fields` IS DECLARED, AND LAST ────────────────────────────────────
  * Sanity prepends its own "All fields" tab UNLESS the schema already names a
@@ -40,14 +43,18 @@ const PENDING = 'Pendiente de confirmar.'
  * they do not: titles, descriptions, order and groups are this document's
  * presentation in the Studio, and the keys underneath are the site's API.
  *
- * FIELDS CAN NOW BE REMOVED, and three have been. `tagline` (the Claim),
+ * FIELDS CAN NOW BE REMOVED, and four have been. `tagline` (the Claim),
  * `heroLead` (the old entradilla) and `philosophy` (the dark band's phrase)
  * were the published hero and the published band, kept here as fallbacks
- * through the changeover and filed in a "Web antigua, no tocar" tab. That tab
- * is gone with them. The data they held is still in the dataset — dropping a
- * field from a schema does not delete what was stored under it — so this is
- * reversible by putting the fields back, and anything that must survive should
- * be copied out before the documents are next edited.
+ * through the changeover and filed in a "Web antigua, no tocar" tab; that tab is
+ * gone with them. `brandBand` went with the turquoise band itself, and its tab
+ * — "Franja azul" — with it.
+ *
+ * The data they held is still in the dataset: dropping a field from a schema
+ * does not delete what was stored under it. So each of these is reversible by
+ * putting the field back, the Studio will offer to strip the orphaned keys the
+ * next time somebody edits this document, and anything that must survive should
+ * be copied out before that happens.
  */
 export const siteSettings = defineType({
   name: 'siteSettings',
@@ -62,10 +69,9 @@ export const siteSettings = defineType({
     {name: 'proyectos', title: '6 · Proyectos'},
     {name: 'cifras', title: '7 · Cifras'},
     {name: 'prensa', title: '8 · Prensa'},
-    {name: 'franjaAzul', title: '9 · Franja azul'},
-    {name: 'contacto', title: '10 · Contacto'},
-    {name: 'legal', title: '11 · Datos legales'},
-    {name: 'ajustes', title: '12 · Google y ajustes'},
+    {name: 'contacto', title: '9 · Contacto'},
+    {name: 'legal', title: '10 · Datos legales'},
+    {name: 'ajustes', title: '11 · Google y ajustes'},
     {name: 'clientes', title: 'Clientes (todavía no se muestra)'},
     // Reserved name — see the note above. Must stay last.
     {name: 'all-fields', title: 'Todos los campos'},
@@ -369,17 +375,7 @@ export const siteSettings = defineType({
       ],
     }),
 
-    // ── 9 · FRANJA AZUL ────────────────────────────────────────────────────
-    defineField({
-      name: 'brandBand',
-      title: 'Frase de la franja azul',
-      type: 'localeString',
-      group: 'franjaAzul',
-      description:
-        'La frase sobre el fondo azul Tiffany, justo encima del formulario de contacto. Los asteriscos marcan una palabra: *así* sale solo en cursiva, sin cambiar de color —sobre el azul no hay otro azul que destaque—. Vacía, la franja no aparece.',
-    }),
-
-    // ── 10 · CONTACTO ───────────────────────────────────────────────────────
+    // ── 9 · CONTACTO ───────────────────────────────────────────────────────
     // `showPhonePublicly` sits directly under the number it governs rather than
     // at the end of the group: the switch and the field it gates are one
     // decision, and the gate itself is applied in `siteSettingsQuery` so no
@@ -419,7 +415,7 @@ export const siteSettings = defineType({
         'Mismo sitio que el email: sección «Contacto» y pie de página. Formato https://wa.me/34XXXXXXXXX. Vacío, no sale el enlace.',
     }),
 
-    // ── 11 · DATOS LEGALES ──────────────────────────────────────────────────
+    // ── 10 · DATOS LEGALES ──────────────────────────────────────────────────
     defineField({
       name: 'legalName',
       title: 'Nombre fiscal de la empresa',
@@ -448,7 +444,7 @@ export const siteSettings = defineType({
       description: 'Pie de página, en la misma línea, al final.',
     }),
 
-    // ── 12 · GOOGLE Y AJUSTES ──────────────────────────────────────────────
+    // ── 11 · GOOGLE Y AJUSTES ──────────────────────────────────────────────
     // Nothing in this group is read as copy on the page. Two of the three are
     // settings; the third is what Google and the redes sociales read, and the
     // site does read it now — see `generateMetadata` in app/[locale]/layout.tsx,

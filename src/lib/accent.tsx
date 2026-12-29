@@ -1,24 +1,28 @@
 import type { ReactNode } from 'react'
 
 /**
- * THE STARRED WORD, AND THE FOUR GROUNDS IT LANDS ON.
+ * THE STARRED WORD, AND THE THREE GROUNDS IT LANDS ON.
  *
  * Barbara marks one word of a phrase by wrapping it in asterisks — `aunque
  * parezca *imposible*` — and this module is what turns that into type. It used
  * to live inside `Hero`, because the claim was the only field that had an
- * accent in it. Four fields have one now (the claim, the moving band's two
- * phrases and the brand band's), they sit on different backgrounds, and a
- * `text-jb-500` hardcoded in one component cannot be right on all of them. So
- * the grammar and the colour decision are here, once.
+ * accent in it. Several fields have one now — the hero's headline, the moving
+ * band's words, the four section openings — they sit on different backgrounds,
+ * and a `text-jb-500` hardcoded in one component cannot be right on all of them.
+ * So the grammar and the colour decision are here, once.
  *
  * ── THE MARK IS ITALIC, NOT JUST COLOURED ─────────────────────────────────
- * The accent is now a letterform change as well as a colour change. Bodoni
- * Moda's italic is a genuinely different design — narrower, with single-storey
- * shapes and entry strokes rather than a sheared roman — so one word in it
- * reads as emphasis even before the colour registers. That matters on the
- * brand band, where there IS no colour change (see `brand` below), and it is
- * what makes the mark survive a visitor who cannot distinguish the teal from
- * the ink around it.
+ * The accent is a letterform change as well as a colour change. Bodoni Moda's
+ * italic is a genuinely different design — narrower, with single-storey shapes
+ * and entry strokes rather than a sheared roman — so one word in it reads as
+ * emphasis even before the colour registers, which is what makes the mark
+ * survive a visitor who cannot distinguish the teal from the ink around it.
+ *
+ * It mattered most on the one ground where there was no colour change at all,
+ * the turquoise band, and that ground is gone (see the note below the table).
+ * The ground where it now does the least work is the moving band, which is set
+ * in the italic end to end — there the colour is the whole mark, and the teal
+ * star between the phrases is what answers the same question instead.
  *
  * The real italic cut is loaded for exactly this — see `app/fonts/index.ts`.
  * Without it the browser would shear the upright, which on a Didone looks like
@@ -74,13 +78,14 @@ import type { ReactNode } from 'react'
  *            re-measuring the ramp the next time a figure or a label on that
  *            band wants marking.
  *
- *   `brand`  `bg-brand-ground`, the turquoise band — `BrandBand`. The accent
- *            INHERITS: no colour class at all, so the word stays `text-on-brand`
- *            like the rest of the phrase, and the italic is the whole mark.
- *            There is no teal that works on teal — jb-800, the best of the ramp
- *            here, is 3.02:1 and shares the ground's hue, so it reads as a
- *            smudge rather than an accent. A band painted in the brand colour
- *            cannot also point at the brand colour.
+ * THERE WAS A FOURTH, `brand`: the turquoise band above the contact form, where
+ * the accent INHERITED — no colour class at all, so the word stayed
+ * `text-on-brand` like the rest of the phrase and the italic was the whole mark.
+ * The reason is worth keeping even though the band is not: there is no teal that
+ * works on teal. jb-800, the best of the ramp there, is 3.02:1 and shares the
+ * ground's hue, so it reads as a smudge rather than an accent — a surface
+ * painted in the brand colour cannot also point at the brand colour. Any future
+ * accent on a filled brand surface starts from that, not from the ramp.
  *
  * ── TWO WAYS OUT OF ONE GRAMMAR ───────────────────────────────────────────
  * `withAccent` renders the mark as a span, which is what the bands want, and
@@ -98,30 +103,24 @@ import type { ReactNode } from 'react'
  * render and then guess at. `accentClass` is what keeps the two exports from
  * drifting apart.
  */
-export type AccentGround = 'page' | 'photo' | 'dark' | 'brand'
+export type AccentGround = 'page' | 'photo' | 'dark'
 
 /**
  * The colour half of the mark, on its own, because one thing on the site wants
  * the teal without the italic: the hero's label — 11px tracked caps, where an
  * italic at that size is a smudge rather than an emphasis, and where the
  * question "which teal survives this ground" is exactly the same question.
- *
- * `brand` is empty, as it has to be: there is no teal that works on teal, so
- * the accent there inherits. A caller that wants a colour and gets nothing is
- * being told the truth about that ground.
  */
 const ACCENT_COLOR = {
   page: 'text-jb-700',
   photo: 'text-hero-accent',
   dark: 'text-jb-400 dark:text-jb-800',
-  brand: '',
 } as const satisfies Record<AccentGround, string>
 
 const ACCENT_CLASS = {
   page: `${ACCENT_COLOR.page} italic`,
   photo: `${ACCENT_COLOR.photo} italic`,
   dark: `${ACCENT_COLOR.dark} italic`,
-  brand: 'italic',
 } as const satisfies Record<AccentGround, string>
 
 /**

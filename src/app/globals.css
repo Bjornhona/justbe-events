@@ -34,46 +34,41 @@
   --color-jb-900: #104b49;
   --color-jb-950: #032e2c;
 
-  /* ── THE FILLED BRAND SURFACE, AND THE TYPE ON IT ─────────────────────────
-   * Two names for one pairing. `brand-ground` is the teal a large filled area
-   * is painted in; `on-brand` is the only type colour that may sit on it.
+  /* ── THE TYPE ON A FILLED BRAND SURFACE ───────────────────────────────────
+   * The only type colour that may sit on a large area filled with the brand
+   * teal: the CTA, the form's submit, the B mark on a teal ground, and the
+   * cursor ring when it is over a button filled with jb-500.
    *
-   * NEITHER FLIPS IN `.dark`, AND THAT IS THE WHOLE POINT. Every other colour
-   * in this file is a role whose value swaps with the theme, so a component
-   * written against it changes with the page. These two do not swap, so a band
-   * painted in them is IDENTICAL in both themes — it stops reading as part of
-   * the page and starts reading as the brand, which is what the brief asks the
-   * turquoise band above the contact form to do. If you are here because the
-   * band "looks wrong on the dark theme": it is meant to look like that on both.
-   * Do not add a `.dark` override, and do not alias either name onto a role.
+   * IT DOES NOT FLIP IN `.dark`, AND THAT IS THE WHOLE POINT. Every other
+   * colour in this file is a role whose value swaps with the theme, so a
+   * component written against it changes with the page. This one does not swap,
+   * because what it is paired WITH does not swap either: jb-500 is the one step
+   * of the ramp the `.dark` block leaves alone (see it — jb-700 and jb-600 are
+   * remapped onto it and the 500 is untouched), so a surface painted in it is
+   * identical in both themes and the type on it has to be as well. Do not add a
+   * `.dark` override and do not alias this onto a role.
    *
-   * `brand-ground` is `var(--color-jb-500)` rather than a second copy of
-   * #0fb5ae: it is a mapping, not a value, and should move if the brand ever
-   * does. jb-500 is the one step of the ramp the `.dark` block leaves alone
-   * (see it: jb-700 and jb-600 are remapped onto it and the 500 is untouched),
-   * which is what makes a non-flipping role possible at all.
+   * It cannot be `text-ink`: that is page ink, it inverts with the theme, and on
+   * the dark theme it would put #edeae2 on a mid-teal at 2.12:1. A near-black
+   * rather than pure #000, so it carries the same warmth the ink neutrals do at
+   * this darkness.
    *
-   * `on-brand` cannot be `text-ink`: that is page ink, it inverts with the
-   * theme, and on the dark theme it would put #edeae2 on a mid-teal at 2.12:1.
-   * A near-black rather than pure #000, so it carries the same warmth the ink
-   * neutrals do at this darkness.
-   *
-   * CONTRAST, against the three grounds this ever lands on:
-   *   --color-jb-500   6.93:1  the resting CTA, and the brand band
+   * CONTRAST, against the two grounds it ever lands on:
+   *   --color-jb-500   6.93:1  the resting CTA
    *   --color-jb-400   8.01:1  the CTA on hover — jb-400 does not invert either
    *
-   * Clears AA for normal text with room to spare, in both themes, so neither
-   * the button nor the band depends on its size for the figure to hold.
+   * Clears AA for normal text with room to spare in both themes, so the button
+   * does not depend on its size for the figure to hold.
    *
-   * TWO FILLED BRAND SURFACES, AND THERE SHOULD NOT BE A THIRD WITHOUT A
-   * REASON: the CTA (`Button`) and the brand band above the contact form
-   * (`Section`'s `tone="brand"`). They do not write the ground the same way —
-   * `Button` is `bg-jb-500`, the band is `bg-brand-ground` — and that is not an
-   * oversight to tidy up. The button is a control painted in a step of the ramp;
-   * the band is the mark, and naming its ground is what records that the value
-   * must not be themed. Same colour, two different claims about it. Both pair
-   * with `text-on-brand`, which is the part that cannot vary. */
-  --color-brand-ground: var(--color-jb-500);
+   * ── THERE WAS A SECOND TOKEN HERE, AND A SECOND SURFACE ───────────────────
+   * `--color-brand-ground`, an alias onto jb-500, existed so that the turquoise
+   * band above the contact form could name its ground and record that the value
+   * must not be themed — the button is a control painted in a step of the ramp,
+   * the band was the mark. That band is gone and so is the alias: one filled
+   * brand surface is left, it writes `bg-jb-500` directly, and a token whose
+   * only job was to say "this one is not a step of the ramp" has nothing left to
+   * say it about. A future non-themed brand surface wants it back, with that
+   * paragraph. */
   --color-on-brand: #171a19;
 
   /* ── THE ONE TEAL THAT IS SMALL TYPE ON A PHOTOGRAPH ─────────────────────
@@ -772,7 +767,6 @@ body {
  *
  *   LIGHT, `text-ink` on 75% #faf8f5 over…
  *     --color-ink-deep (the dark band)        8.33:1   ← the worst case
- *     --color-brand-ground (the teal band)   11.06:1
  *     a black photographic frame               7.62:1
  *   DARK, `text-ink` on 75% #07100f over…
  *     --color-ink-deep (which inverts, #edeae2) 7.91:1
