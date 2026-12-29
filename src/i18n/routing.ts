@@ -1,6 +1,9 @@
 // src/i18n/routing.ts
+import {hasLocale} from 'next-intl'
 import {defineRouting} from 'next-intl/routing'
 import {createNavigation} from 'next-intl/navigation'
+
+import type {Locale} from '@/sanity/lib/locale'
 
 export const routing = defineRouting({
   locales: ['es', 'en'],
@@ -32,3 +35,17 @@ export const routing = defineRouting({
 // they keep the locale and the localised path in sync automatically.
 export const {Link, redirect, usePathname, useRouter, getPathname} =
   createNavigation(routing)
+
+/**
+ * Narrows a `[locale]` route param to the locales the site actually has.
+ *
+ * Next types a route param as `string`; everything downstream wants `'es' |
+ * 'en'`. The [locale] layout calls `notFound()` for anything else, so the
+ * fallback is unreachable through a real request — but `generateMetadata` is
+ * resolved BEFORE that layout runs, so metadata cannot lean on it. This exists
+ * so each caller is total on its own rather than trusting a guarantee made
+ * somewhere up the tree.
+ */
+export function toLocale(value: string): Locale {
+  return hasLocale(routing.locales, value) ? value : routing.defaultLocale
+}

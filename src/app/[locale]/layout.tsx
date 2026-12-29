@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { NextIntlClientProvider, hasLocale } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
-import { routing } from "@/i18n/routing";
+import { routing, toLocale } from "@/i18n/routing";
 import { bodoniModa, satoshi } from "@/app/fonts";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
@@ -59,12 +59,10 @@ const OG_IMAGE_HEIGHT = 630;
 export async function generateMetadata({
   params,
 }: LayoutProps<"/[locale]">): Promise<Metadata> {
-  const { locale: localeParam } = await params;
-  // The layout below calls `notFound()` for anything that is not a known
-  // locale, but metadata is resolved first, so this cannot lean on that.
-  const locale = hasLocale(routing.locales, localeParam)
-    ? localeParam
-    : routing.defaultLocale;
+  // `toLocale` and not a bare cast: the layout below calls `notFound()` for
+  // anything that is not a known locale, but metadata is resolved first, so
+  // this cannot lean on that.
+  const locale = toLocale((await params).locale);
 
   // The same deduped fetch the layout and `Header` make — no extra round trip.
   const settings = await getSiteSettings();

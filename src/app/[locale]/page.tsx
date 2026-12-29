@@ -1,3 +1,7 @@
+import type { Metadata } from 'next'
+
+import { toLocale } from '@/i18n/routing'
+import { alternates } from '@/lib/alternates'
 import type { LightTone } from '@/components/Section'
 import BrandBand from '@/components/sections/BrandBand'
 import Contact from '@/components/sections/Contact'
@@ -10,6 +14,25 @@ import Pillars from '@/components/sections/Pillars'
 import Positioning from '@/components/sections/Positioning'
 import Process, { hasProcess } from '@/components/sections/Process'
 import Work, { hasWork } from '@/components/sections/Work'
+
+/**
+ * Only the canonical and hreflang links. The title, description and sharing
+ * image are the layout's, and the home page is the one page that should not
+ * override them: `defaultSeo` describes the site, and the site's front door is
+ * what it describes.
+ *
+ * It is set here rather than in the layout because the layout cannot know which
+ * route below it is rendering, and a canonical URL is a statement about one
+ * page. A layout-wide `alternates` would have every 404 under /es claiming to
+ * be the home page.
+ */
+export async function generateMetadata({
+  params,
+}: PageProps<'/[locale]'>): Promise<Metadata> {
+  const { locale } = await params
+
+  return { alternates: alternates('/', toLocale(locale)) }
+}
 
 /**
  * The sections on the light ground, in page order — and the only thing this

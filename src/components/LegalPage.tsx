@@ -1,9 +1,9 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
-import { hasLocale } from 'next-intl'
 import { getTranslations } from 'next-intl/server'
 
-import { routing } from '@/i18n/routing'
+import { toLocale } from '@/i18n/routing'
+import { alternates } from '@/lib/alternates'
 import PortableText from '@/components/PortableText'
 import { pickLocale, pickLocaleArray, type Locale } from '@/sanity/lib/locale'
 import { getLegalPage } from '@/sanity/lib/queries'
@@ -38,18 +38,6 @@ import { getLegalPage } from '@/sanity/lib/queries'
 export type LegalSlug = 'legal-notice' | 'privacy' | 'cookies'
 
 /**
- * Next types a route param as `string`; `Locale` is `'es' | 'en'`. Narrowing
- * once here keeps the cast out of all three page files.
- *
- * The layout above has already called `notFound()` for anything that is not a
- * known locale, so the fallback is unreachable in practice — it exists so this
- * function is total rather than relying on that guarantee from a distance.
- */
-function toLocale(value: string): Locale {
-  return hasLocale(routing.locales, value) ? value : routing.defaultLocale
-}
-
-/**
  * Sanity's `date` type stores a bare `YYYY-MM-DD`.
  *
  * `new Date('2026-01-15')` is parsed as UTC midnight, so formatting it in any
@@ -77,6 +65,12 @@ function formatLastUpdated(value: string, locale: Locale): string | null {
  * and a page that overrode only the plain one would share as the home page.
  * Everything else — description, image, site name — is left to the layout on
  * purpose; a policy page has no sharing identity of its own.
+ *
+ * The alternates go in the same branch as the title, and that is the point of
+ * putting them here rather than beside the route: the three `LegalSlug` values
+ * are also the three `routing.pathnames` keys, so /privacy resolves to
+ * /es/privacidad and /en/privacy from the slug alone — and a policy nobody has
+ * written yet gets no hreflang pointing at its 404.
  */
 export async function legalPageMetadata(
   slug: LegalSlug,
@@ -88,7 +82,12 @@ export async function legalPageMetadata(
 
   return title === ''
     ? {}
-    : { title, openGraph: { title }, twitter: { title } }
+    : {
+        title,
+        openGraph: { title },
+        twitter: { title },
+        alternates: alternates(`/${slug}`, locale),
+      }
 }
 
 export default async function LegalPage({
