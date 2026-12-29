@@ -6,10 +6,10 @@ import type { ReactNode } from 'react'
  * Barbara marks one word of a phrase by wrapping it in asterisks — `aunque
  * parezca *imposible*` — and this module is what turns that into type. It used
  * to live inside `Hero`, because the claim was the only field that had an
- * accent in it. Three fields have one now (the claim, the dark band's phrase
- * and the brand band's), they sit on three different backgrounds, and a
- * `text-jb-500` hardcoded in one component cannot be right on all three. So the
- * grammar and the colour decision are here, once.
+ * accent in it. Four fields have one now (the claim, the moving band's two
+ * phrases and the brand band's), they sit on different backgrounds, and a
+ * `text-jb-500` hardcoded in one component cannot be right on all of them. So
+ * the grammar and the colour decision are here, once.
  *
  * ── THE MARK IS ITALIC, NOT JUST COLOURED ─────────────────────────────────
  * The accent is now a letterform change as well as a colour change. Bodoni
@@ -30,11 +30,19 @@ import type { ReactNode } from 'react'
  * and jb-600 onto jb-500 and leaves jb-400, jb-500 and jb-800 alone:
  *
  *   `page`   `bg-paper` — the hero with no photograph behind it, in its `bare`
- *            and `bands` states. jb-700 on #faf8f5 is 5.29:1, and in the dark
+ *            and `bands` states, and the moving band under it, which is on the
+ *            page's own ground. jb-700 on #faf8f5 is 5.29:1, and in the dark
  *            theme it resolves to jb-500 on #07100f, which is 7.56:1. One
  *            class, no `dark:`, and the same colour the site's links use.
  *            NOT jb-500, which is what this used to be in every state: 2.40:1
  *            on paper, under the 3:1 bar at any size.
+ *
+ *            On the moving band the COLOUR is the whole mark: that band is set
+ *            in the display italic end to end, so the letterform half has
+ *            nothing left to change. It is the one caller for which the note
+ *            above about surviving a visitor who cannot tell the teal from the
+ *            ink does not hold, and `MovingBand`'s teal star between the
+ *            phrases is what answers it instead.
  *
  *   `photo`  The hero's `overlay` state — type over Barbara's photograph and
  *            the one flat layer `Hero` paints on it. `hero-accent`, a lighter
@@ -51,12 +59,20 @@ import type { ReactNode } from 'react'
  *            instead buys the same 3:1 with one even layer: 3.09:1 measured
  *            under the glyphs. `globals.css` has the tint and `Hero` the layer.
  *
- *   `dark`   `bg-ink-deep`, the interrupting band — `Philosophy`. This is the
+ *   `dark`   `bg-ink-deep`, the interrupting band — `Numbers`. This is the
  *            one ground where the teal cannot follow the page, and `Section`
  *            has the rule written out: jb-400 is 7.05:1 on the light theme's
  *            dark band, and jb-800 is 6.40:1 on the dark theme's light one.
  *            jb-700 is 2.75:1 here and fails at every size, which is why the
  *            `page` answer cannot be reused.
+ *
+ *            NOTHING CALLS IT TODAY. The band that did was the one under the
+ *            hero, and B1 made that the moving band on the page ground, which
+ *            takes the `page` answer like everything else there. It is kept
+ *            because `tone="dark"` is still a tone a section can ask for, and
+ *            because the figures above are the work: deleting them would mean
+ *            re-measuring the ramp the next time a figure or a label on that
+ *            band wants marking.
  *
  *   `brand`  `bg-brand-ground`, the turquoise band — `BrandBand`. The accent
  *            INHERITS: no colour class at all, so the word stays `text-on-brand`

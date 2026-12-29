@@ -159,18 +159,27 @@ export const siteSettings = defineType({
     }),
 
     // ── 2 · TEXTO EN MOVIMIENTO ────────────────────────────────────────────
-    // `philosophy` is the band directly under the hero, and it keeps its key
-    // because `main` renders it from the same dataset. B1 replaces the static
-    // band with the moving one in the same place and reads this same field, so
-    // the group is named for what the band is becoming rather than for the
-    // component that draws it today. `marqueePhrase` joins it here in B1.
+    // One field, and one instruction in it. The band under the hero splits this
+    // on its commas and puts a teal star between the words — see `MovingBand`.
+    //
+    // The description is deliberately one sentence. The field asks for a list
+    // and nothing else, so anything more here would be describing the band
+    // rather than the thing to type, and this is the group somebody opens to
+    // change three words.
+    //
+    // THE FALLBACK IS NOT IN THIS GROUP. With this field empty the band borrows
+    // `philosophy`, which lives in "Web antigua" at the foot of this document
+    // because that is whose text it is: the published site renders it as the
+    // dark band's phrase, off this same dataset. Putting it here would read as
+    // a second field to fill in, and filling both in is not a thing the band
+    // does.
     defineField({
-      name: 'philosophy',
-      title: 'Frase de la banda oscura, bajo la cabecera',
+      name: 'marqueePhrase',
+      title: 'Palabras en movimiento',
       type: 'localeString',
       group: 'movimiento',
       description:
-        'La frase grande y centrada de la banda oscura que va justo después de la cabecera, antes de «Quiénes somos». Los asteriscos marcan una palabra: *así* sale en cursiva y en turquesa. Vacía, la banda no aparece.',
+        'Palabras separadas por comas. Pasan por la pantalla debajo de la cabecera.',
     }),
 
     // ── 3 · QUIÉNES SOMOS ──────────────────────────────────────────────────
@@ -500,15 +509,22 @@ export const siteSettings = defineType({
     }),
 
     // ── WEB ANTIGUA, NO TOCAR ──────────────────────────────────────────────
-    // Two fields that this branch's page does not show, kept visible and kept
-    // together so nobody edits them expecting a change here, and nobody deletes
-    // them expecting no change anywhere.
+    // Three fields that belong to the PUBLISHED site, off this same dataset,
+    // kept visible and kept together so nobody edits them expecting a change
+    // here, and nobody deletes them expecting no change anywhere. All three can
+    // go the day this branch replaces the published site, and not before.
     //
-    // They ARE the published hero on `main`, off this same dataset: the Claim is
-    // its headline and the lead is the line under it. Here they are only the
-    // fallbacks for the two fields at the top of Cabecera, which are both
-    // filled, so neither is on screen. They can go the day this branch replaces
-    // the published site and not before.
+    // Two of them are the published hero: the Claim is its headline and the lead
+    // is the line under it. Here they are only the fallbacks for the two fields
+    // at the top of Cabecera, which are both filled, so neither is on screen.
+    //
+    // `philosophy` is the third, and it is the one that CAN still be on screen:
+    // the band under the hero borrows it while "Palabras en movimiento" is
+    // empty. That is why it is filed here rather than in that group — the group
+    // is for the text the band is FOR, and this is the published site's line,
+    // on loan. Its key did not change and neither did its value; only the title,
+    // the description and which tab it appears on, which are this document's
+    // presentation in the Studio and not the live site's API.
     defineField({
       name: 'tagline',
       title: 'Claim — titular de la web publicada',
@@ -525,6 +541,14 @@ export const siteSettings = defineType({
       group: 'webAntigua',
       description:
         'La línea pequeña bajo el titular en la web publicada ahora mismo. Esta versión usa «Texto pequeño bajo el titular», en Cabecera, y solo recurre a este si aquel se queda vacío. No lo borres hasta que esta versión sustituya a la publicada.',
+    }),
+    defineField({
+      name: 'philosophy',
+      title: 'Filosofía — frase de la banda oscura de la web publicada',
+      type: 'localeString',
+      group: 'webAntigua',
+      description:
+        'La frase grande y centrada de la banda oscura que va justo después de la cabecera en la web publicada ahora mismo. Esta versión usa «Palabras en movimiento», en Texto en movimiento, y solo recurre a este texto si aquel se queda vacío: entonces lo parte por los puntos y lo pasa por la pantalla. No lo borres hasta que esta versión sustituya a la publicada. Los asteriscos marcan una palabra: *así* sale en turquesa.',
     }),
   ],
   preview: {prepare: () => ({title: 'Configuración del sitio'})},

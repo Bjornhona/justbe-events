@@ -404,6 +404,40 @@
       translate: 100% 0;
     }
   }
+
+  /* THE MOVING BAND UNDER THE HERO — see `components/Marquee.tsx`.
+   *
+   * One repeat of the strip, travelled left. The keyframes are here next to
+   * `sweep`; the animation that plays them is in the `@theme inline` block
+   * below, and the note there says why it cannot be in this one.
+   *
+   * LINEAR, and here it is not a judgement call: an eased loop would speed up
+   * and slow down once per repeat, and because the repeat has no visible seam
+   * there is nothing in the content for that rhythm to belong to. It would
+   * read as the page stuttering.
+   *
+   * `--marquee-distance` is one repeat, in pixels, measured in the browser and
+   * written onto the strip — because the DURATION follows from a speed (60
+   * pixels a second) and a width that depends on the text, the viewport and
+   * whether the display font has swapped in yet. CSS can read none of that. A
+   * `var()` inside `@keyframes` is resolved on the element being animated, so
+   * this one reaches the strip's own value correctly.
+   *
+   * The `0px` default is the no-JavaScript state, and it is a no-op rather
+   * than a guess: no travel is a strip standing still, which is exactly where
+   * the reduced-motion branch leaves it too. Nothing is hidden in either case
+   * — the copies are server-rendered.
+   *
+   * `translate` rather than a `transform` function, matching `sweep`, and the
+   * property Tailwind's own utilities write. */
+  @keyframes marquee {
+    from {
+      translate: 0 0;
+    }
+    to {
+      translate: calc(-1 * var(--marquee-distance, 0px)) 0;
+    }
+  }
 }
 
 /* Aliases onto the two self-hosted faces. The raw variables on the right are
@@ -416,6 +450,27 @@
 @theme inline {
   --font-sans: var(--font-satoshi);
   --font-display: var(--font-bodoni);
+
+  /* The moving band's animation — keyframes up in the block above.
+   *
+   * ── IT IS IN THIS BLOCK FOR THE SAME REASON THE FONTS ARE ─────────────
+   * `inline` means Tailwind writes the VALUE into the utility instead of a
+   * reference to it, and this animation needs that or it does not work at
+   * all. A plain `@theme` emits the variable on `:root`, and a custom
+   * property's own `var()`s are substituted at computed-value time ON THE
+   * ELEMENT THAT DECLARES IT — so `var(--marquee-duration)` would be resolved
+   * against `:root`, where nothing sets it, and every strip on the page would
+   * inherit a computed `marquee 0s linear infinite`. The duration written onto
+   * the strip itself would never be read. Verified against the compiled CSS,
+   * not assumed: plain `@theme` produces `animation: var(--animate-marquee)`
+   * with the fallback already baked in, and `inline` produces the declaration
+   * below, where the `var()` sits in a real property on the strip and resolves
+   * there.
+   *
+   * So: anything in `@theme` whose value references a variable set lower down
+   * the tree belongs here. That is the rule the two font aliases are an
+   * instance of, written out now that there is a second one. */
+  --animate-marquee: marquee var(--marquee-duration, 0s) linear infinite;
 }
 
 /* The `dark:` variant. Keyed off a class on <html> and NOT off
@@ -740,10 +795,16 @@ body {
  * meet mid-screen, which is the boundary this rule marks. On the dark theme it
  * is now barely a step at all, which makes this rule the separation rather than
  * a second helping of it. It also covers the one case `page.tsx` documents and cannot fix
- * from there: with `Philosophy` empty and the hero on paper, `Positioning` can
+ * from there: with `MovingBand` empty and the hero on paper, `Positioning` can
  * land `paper` directly below a `paper` hero, and that comment says outright
  * that the boundary "wants a rule or the hero's own closing edge, not a tone".
  * This is the rule.
+ *
+ * Since B1 it is also the rule UNDER THE MOVING BAND, which the band asks for
+ * and deliberately does not draw itself: `MovingBand` is `bg-paper`, so it
+ * declares `page` like any other section on the page ground, and the line below
+ * it falls out of this selector because `Positioning` always renders. A
+ * `border-b` written into the band would be a second line on top of this one.
  *
  * ── WHY `data-ground` AND NOT A `border-t` ON EACH SECTION ────────────────
  * Whether a boundary needs a line is a fact about the PAIR, and neither half
@@ -771,6 +832,33 @@ body {
  * that is already static, so there is nothing here to shift. */
 [data-ground='page'] + [data-ground='page'] {
   border-top: 1px solid var(--color-line);
+}
+
+/* ── THE MOVING BAND PAUSES OFF SCREEN ─────────────────────────────────────
+ * `animation-play-state`, which stops the strip WHERE IT IS. The alternative —
+ * removing the animation — would snap it back to the start, so the band would
+ * jump every time it left the viewport and the visitor would meet the same
+ * first phrase on the way back up.
+ *
+ * `data-paused` is set by the component's IntersectionObserver, because nothing
+ * in CSS can answer "is this on screen". It is an attribute rather than an
+ * inline style so that the play-state has exactly one source: this rule. An
+ * inline style would outrank anything written here, which is the kind of thing
+ * that is only discovered when a second reason to pause turns up.
+ *
+ * ── THERE IS DELIBERATELY NO HOVER PAUSE ─────────────────────────────────
+ * One was built and taken out again. Nothing in the band is a link or a
+ * control, so there is nothing to stop it FOR — and on a page this long the
+ * pointer comes to rest over a full-width band far more often by accident than
+ * on purpose, which makes the stop read as a fault rather than as a courtesy.
+ * Reduce Motion is the setting that stops the band, and it is the one that
+ * means it.
+ *
+ * Unlayered, so it beats the `animation` shorthand that the `animate-marquee`
+ * utility emits — a shorthand resets play-state to `running`, so a layered rule
+ * here would lose on every repaint. */
+[data-marquee-track][data-paused] {
+  animation-play-state: paused;
 }
 
 /* The header is fixed, so an anchor link would otherwise scroll the section
@@ -862,6 +950,21 @@ html {
    * animation itself cannot be forgotten. Every other reduced-motion guarantee
    * on this page works the same way — see the notes above. */
   .animate-sweep {
+    animation: none !important;
+  }
+
+  /* The moving band, standing still. `Marquee` already writes it as
+   * `motion-safe:animate-marquee`, so this changes nothing today and is here
+   * for the same reason the rule above is: the animation is a named, reusable
+   * utility, and a rule keyed off the name cannot be forgotten by whoever
+   * writes it somewhere else.
+   *
+   * Standing still is the whole of it — there is no companion override putting
+   * anything back, because the resting state IS the visible one. A loop has no
+   * "final place" to be in: its end state is its start state, so the strip
+   * simply sits at `translate: 0` with the first phrase reading from the left
+   * edge. See `Marquee`. */
+  .animate-marquee {
     animation: none !important;
   }
 

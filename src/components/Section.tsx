@@ -54,8 +54,10 @@ import Reveal from '@/components/Reveal'
  *            jb-800 is 6.40:1. Note that jb-700 is NOT the answer on the light
  *            band — it maps to jb-500 under `.dark` and measures 2.12:1 there.
  *
- * `Philosophy`'s accented word is this pair, via `ground="dark"` in
- * `lib/accent.tsx`; that file carries the same two figures.
+ * `ground="dark"` in `lib/accent.tsx` is this pair, and that file carries the
+ * same two figures. Nothing calls it today — the band that did is now the
+ * moving band on the page ground — so a starred word in a dark section is the
+ * one case these numbers are waiting for.
  *
  * ── tone="brand" IS THE ONE TONE THAT DOES NOT MOVE ───────────────────────
  * The turquoise band above the contact form. Everything above is about tones
@@ -146,12 +148,11 @@ export type LightTone = 'paper' | 'alt'
  * ── NOT FOR tone="dark", NOR FOR tone="brand" ────────────────────────────
  * `ink-muted` is mixed for the page ground and is unusable on the interrupting
  * band in BOTH themes — it inverts with the band and stays just as invisible,
- * exactly as the note above says of `text-ink`. Neither dark section has a
- * title and neither should: `Philosophy` is one phrase alone in the band and
- * `Numbers` is four figures, and a label over either would be furniture on the
- * one part of the page whose job is to have none. A dark section that ever
- * does want one needs `text-paper/70` (7.79:1 light, 6.73:1 dark) and a
- * reason.
+ * exactly as the note above says of `text-ink`. The one dark section has no
+ * title and should not: `Numbers` is four figures, and a label over them would
+ * be furniture on the one part of the page whose job is to have none. A dark
+ * section that ever does want one needs `text-paper/70` (7.79:1 light, 6.73:1
+ * dark) and a reason.
  *
  * `brand` is the same answer and then some. `ink-muted` measures 2.28:1 on the
  * teal in the light theme and 1.09:1 in the dark one — it inverts and the band

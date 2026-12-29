@@ -45,7 +45,7 @@ export default async function Process({ tone }: { tone: LightTone }) {
   const locale: Locale = requestedLocale === 'en' ? 'en' : 'es'
 
   // No steps, no section — not an empty band of padding between the services
-  // and the work. Same rule as `Work`, `Philosophy`, `Numbers` and `Forbes`.
+  // and the work. Same rule as `Work`, `MovingBand`, `Numbers` and `Forbes`.
   if (steps.length === 0) return null
 
   return (

@@ -7,9 +7,9 @@ import BrandBand from '@/components/sections/BrandBand'
 import Contact from '@/components/sections/Contact'
 import Forbes, { hasPress } from '@/components/sections/Forbes'
 import Hero from '@/components/sections/Hero'
+import MovingBand from '@/components/sections/MovingBand'
 import Numbers from '@/components/sections/Numbers'
 import People, { hasTeam } from '@/components/sections/People'
-import Philosophy from '@/components/sections/Philosophy'
 import Pillars from '@/components/sections/Pillars'
 import Positioning from '@/components/sections/Positioning'
 import Process, { hasProcess } from '@/components/sections/Process'
@@ -38,10 +38,15 @@ export async function generateMetadata({
  * The sections on the light ground, in page order — and the only thing this
  * list is for is deciding which of them is `paper` and which is `alt`.
  *
- * `Hero`, `Philosophy`, `Numbers`, `BrandBand` and `Contact` are deliberately
- * absent. The first four bring their own ground and take no part in the
- * alternation; the last one is the anchor the alternation is measured from. See
- * below.
+ * `Hero`, `MovingBand`, `Numbers`, `BrandBand` and `Contact` are deliberately
+ * absent, and for three different reasons. `Numbers` and `BrandBand` bring a
+ * ground of their own and take no part in the alternation. `Contact` is the
+ * anchor the alternation is measured from. `Hero` and `MovingBand` are the
+ * interesting pair: both are usually painted on the page's OWN ground, so they
+ * could be in this list, and neither belongs in it — the hero is the top of the
+ * page and the band is one line of type that crosses it. Being a position in a
+ * sequence of chapters is the thing they are not, and the hairline between two
+ * `page` grounds is what marks their edges instead. See `globals.css`.
  *
  * `BrandBand` is the cleanest case of why that matters: it sits between the last
  * light section and `Contact`, and it can be empty. If it were in this list,
@@ -92,13 +97,20 @@ type LightSection = (typeof LIGHT_SECTIONS)[number]
  * With one fixed anchor at the bottom and a section count that moves, the top
  * boundary is where the parity has to land, and `Hero` is `bg-paper` in two of
  * its three variants. So `Positioning` can come out `paper` directly below a
- * `paper` hero. Three things have to coincide for it to show: `Philosophy` —
- * the dark band, which normally sits between them — is empty, the hero is not
- * the image-overlay variant, and the parity lands that way. It cannot be solved
+ * `paper` hero. Three things have to coincide for it to show: `MovingBand` —
+ * which normally sits between them — is empty, the hero is not the
+ * image-overlay variant, and the parity lands that way. It cannot be solved
  * from here: a second fixed anchor and a variable count cannot both hold, and
  * forcing it would need an extra tone change somewhere in the middle, which is
  * the problem and not the fix. If that boundary ever needs marking it wants a
  * rule or the hero's own closing edge, not a tone.
+ *
+ * Since B1 the band in the middle is no help with it either, and that is a
+ * change worth naming: the old dark band interrupted the page, so when it
+ * rendered the parity question never reached the eye. `MovingBand` is
+ * `bg-paper`, so a `paper` hero, the band and a `paper` `Positioning` are three
+ * sections of the same ground in a row. All of them are separated by the
+ * hairline, which is exactly the answer the paragraph above asks for.
  *
  * A section that will not render still gets a tone — it simply never reads it,
  * because it returns null before `Section`. What matters is that it does not
@@ -126,13 +138,14 @@ function alternateUpFrom(
  * own background, and the layout already provides the <main> around them.
  *
  * ── THE ORDER ─────────────────────────────────────────────────────────────
- * `Philosophy` comes second, straight off the back of the hero: the phrase is
+ * `MovingBand` comes second, straight off the back of the hero: the phrase is
  * what the claim means, so it is read while the claim is still in the room,
- * before the page starts explaining what the company does. It and `Numbers` are
- * the two dark bands and they are deliberately far apart — one near the top as a
- * full stop on the opening, one further down under the work. They are separate
- * sections, so either can be empty without taking the other with it, and neither
- * is in the alternation: the interrupting band is not a position in a sequence.
+ * before the page starts explaining what the company does. B1 put the moving
+ * band in the place the dark one held, off the same field — same position, same
+ * job, and no longer an interruption. `Numbers` is now the page's one dark
+ * band, further down under the work, and the two no longer have anything to do
+ * with each other: one is a line of type on the page ground, the other is the
+ * single place the page stops.
  *
  * `People` is last before the contact form on purpose: the page ends on the
  * person you would be writing to.
@@ -182,7 +195,7 @@ export default async function Home() {
   return (
     <>
       <Hero />
-      <Philosophy />
+      <MovingBand />
       <Positioning tone={tone.positioning} />
       <Pillars tone={tone.pillars} />
       <Process tone={tone.process} />

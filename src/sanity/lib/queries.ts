@@ -111,8 +111,17 @@ export type SiteSettingsQueryResult = {
   heroHeadline?: Maybe<LocaleString>
   /** The small text under the hero's rule. Empty falls back to `heroLead`. */
   heroIntro?: Maybe<LocaleString>
-  /** The phrase on the dark band. Empty means no band — see `Philosophy`. */
+  /**
+   * The dark band's centred phrase on `main`, off this same dataset, which is
+   * why the key is what it is. On this branch it is only what the moving band
+   * borrows while `marqueePhrase` is empty — see `MovingBand`.
+   */
   philosophy?: Maybe<LocaleString>
+  /**
+   * The moving band's own field: a list of words, separated by commas. It wins
+   * whenever it has anything in it; both empty means no band at all.
+   */
+  marqueePhrase?: Maybe<LocaleString>
   /** The phrase on the turquoise band. Empty means no band — see `BrandBand`. */
   brandBand?: Maybe<LocaleString>
   /** The company's standing introduction — see `Positioning`. */
@@ -183,6 +192,7 @@ export const siteSettingsQuery = defineQuery(`
     heroHeadline,
     heroIntro,
     philosophy,
+    marqueePhrase,
     brandBand,
     about,
     aboutImage { ${IMAGE_FIELDS} },

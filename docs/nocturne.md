@@ -15,7 +15,7 @@ Branch: `nocturne`. This file is the only plan for this branch. Ignore `docs/noc
 - [x] C1 Hero contrast
 - [ ] **D1 Darker background and the hero dot**
 - [x] D2 Tidy up Sanity
-- [ ] B1 Moving band under the hero
+- [x] B1 Moving band under the hero
 - [ ] D3 Opening sentences
 - [ ] N4 Projects
 - [ ] N5 Services
@@ -104,10 +104,13 @@ Replaces the Filosofía section, in the same place, directly below the hero.
   phrases, a small four-pointed star in teal, drawn as SVG.
 - About 200px high on desktop and 110px on mobile, on `--color-paper`, with a thin `--color-line` rule
   below.
-- The text comes from Sanity: `philosophy`, then a new optional `localeString`
-  `marqueePhrase` (title "Frase en movimiento", in the group Texto en movimiento), split into sentences, without the
-  final full stops. Starred words are teal. If both fields are empty, the band isn't rendered.
-- It pauses while the cursor is over it and while it is off screen.
+- The words come from Sanity: a new optional `localeString` `marqueePhrase` (title "Palabras en
+  movimiento", description "Palabras separadas por comas. Pasan por la pantalla debajo de la
+  cabecera.", in the group Texto en movimiento), split on the commas. Only if that field is empty,
+  `philosophy` is used instead, split into sentences, without the final full stops. `philosophy` is
+  filed under "Web antigua, no tocar", because the live site still shows it; its stored data does not
+  change. Starred words are teal. If both fields are empty, the band isn't rendered.
+- It pauses while it is off screen. No pause on hover — the band is not interactive.
 - Screen readers get the text once, as a normal paragraph. The moving copy is `aria-hidden`.
 - Reduce Motion: the text stands still.
 
@@ -198,9 +201,11 @@ After N3b:
 | Cabecera: texto inferior | `Convertimos ideas en experiencias reales, desde celebraciones íntimas hasta grandes producciones.` | `We turn ideas into real experiences, from intimate celebrations to large productions.` |
 
 - After N5: the three pillar photos, only ones Barbara has permission to use.
-- After B1, Frase en movimiento:
-  - ES: `No es cuestión de si se puede. Es cuestión de cómo lo hacemos.`
-  - EN: `It is not a question of whether it can be done. It is a question of how we do it.`
+- After B1, Palabras en movimiento. The field is a comma-separated list now, so the two sentences
+  below no longer fit it and need rewriting as a list of words — Barbara's to choose. Until they are
+  in, the band borrows Filosofía, so it is not blank in the meantime.
+  - ES, was: `No es cuestión de si se puede. Es cuestión de cómo lo hacemos.`
+  - EN, was: `It is not a question of whether it can be done. It is a question of how we do it.`
 
 After D3, the opening sentences, all from Barbara's document:
 

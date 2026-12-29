@@ -33,7 +33,7 @@ import { getSiteSettings } from '@/sanity/lib/queries'
  * — `Contact` stays `paper` and `People` stays `alt` either way.
  *
  * ── NO MENU ENTRY, NO TITLE ───────────────────────────────────────────────
- * For the reason `Philosophy` and `Numbers` have none: it is a band without a
+ * For the reason `MovingBand` and `Numbers` have none: it is a band without a
  * name worth navigating to. The `id` exists because `Section` requires one and
  * because a fragment is cheap, not because anything links to it.
  */
@@ -50,13 +50,13 @@ export default async function BrandBand() {
   if (!brandBand) return null
 
   return (
-    // `standard`, not `tall`, and this is the one place the two bands differ.
-    // `Philosophy` is tall because it follows a full-screen hero and the extra
-    // space is what stops the two reading as one block. Here the band is a
-    // handover between two bands of content, and the standard rhythm is already
-    // clamp(7rem, 18vh, 14rem) of air above and below one line — generous by any
-    // reading. Going to 1.5x would put the loudest, most saturated field on the
-    // page at chapter height, which makes it a destination rather than a beat.
+    // `standard`, not `tall`, which is where this band and `Numbers` part
+    // company. That one is tall because four figures floating in space is the
+    // effect it is after. Here the band is a handover between two bands of
+    // content, and the standard rhythm is already clamp(7rem, 18vh, 14rem) of
+    // air above and below one line — generous by any reading. Going to 1.5x
+    // would put the loudest, most saturated field on the page at chapter
+    // height, which makes it a destination rather than a beat.
     <Section id="marca" tone="brand">
       <Reveal>
         {/* No colour utility: `tone="brand"` sets `text-on-brand` on the
@@ -67,11 +67,10 @@ export default async function BrandBand() {
             marked by the display italic alone, because there is no teal that
             reads as an accent on teal. See `lib/accent.tsx`.
 
-            No measure cap either, unlike `Philosophy`'s `28ch`. That one is a
-            phrase of two or three lines and wants a column; this is one line of
-            copy, so a cap would exist only to fold it. The content container's
-            `max-w-6xl` is the limit — 1104px, which at the 72px ceiling is
-            about thirty characters before it wraps on its own — and
+            No measure cap either: this is one line of copy, so a cap in `ch`
+            would exist only to fold it. The content container's `max-w-6xl` is
+            the limit — 1104px, which at the 72px ceiling is about thirty
+            characters before it wraps on its own — and
             `text-balance` is what makes it wrap evenly when it does, which on a
             375px phone is always: `--text-h2` still bottoms out at 36px there.
             If a phrase ever needs more than two lines it is not this band. */}

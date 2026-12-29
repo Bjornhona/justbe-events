@@ -24,9 +24,19 @@ const FIGURES = [
  * than no number: an unfilled field drops its item, and four unfilled fields
  * drop the section rather than leaving a stripe of ground with nothing on it.
  *
- * Dropping it no longer takes the page's one dark band with it — `Philosophy`
- * carries its own, higher up, and renders whether or not a single figure here
- * is ready.
+ * ── IT IS THE PAGE'S ONLY INTERRUPTION, AND IT CAN STILL BE EMPTY ─────────
+ * The band used to belong to this section, which meant the page's one
+ * deliberate pause existed only for as long as there were figures to put on it:
+ * emptying the four fields took the dark band with them. A second dark band up
+ * near the hero made that moot for a while, and B1 turned that one into the
+ * moving band on the page ground — so `tone="dark"` is this section's alone
+ * again, and with no figures the page has no interruption in it.
+ *
+ * That is accepted rather than overlooked. The band is a typographic beat and
+ * the figures are content that may or may not be ready; inventing a reason to
+ * keep a dark stripe with nothing on it would be putting furniture where the
+ * pause was. The page reads perfectly well without one — every other boundary
+ * is a tone step and a hairline.
  */
 export default async function Numbers() {
   const [t, format, settings] = await Promise.all([
@@ -49,11 +59,10 @@ export default async function Numbers() {
   if (figures.length === 0) return null
 
   return (
-    // The second of the page's two dark bands — `Philosophy`, up near the hero,
-    // is the first — and inverted like it; see `Section` for the two rules that
-    // apply inside a dark section. `tall` is deliberate: four figures floating
-    // in a tall dark band is the effect, so nothing here should grow to fill
-    // the space.
+    // The page's one dark band; see `Section` for the two rules that apply
+    // inside a dark section, and for what this tone inverts to on the dark
+    // theme. `tall` is deliberate: four figures floating in a tall dark band is
+    // the effect, so nothing here should grow to fill the space.
     <Section id="cifras" tone="dark" padding="tall">
       {/* A description list, because that is what this is: each number is
           described by its label. The pair is written <dt> then <dd> as the
