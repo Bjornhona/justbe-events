@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 
+import OpeningSentence from '@/components/OpeningSentence'
 import Reveal from '@/components/Reveal'
-import { withAccent } from '@/lib/accent'
 
 /**
  * Server Component. The wrapper every landing-page section uses, so the rhythm
@@ -227,8 +227,16 @@ function SectionHeading({
   }
 
   return (
-    <Reveal className="mb-12 md:grid md:grid-cols-4 md:items-baseline">
-      <h2 className={`${HEADING_CLASS} md:pr-6`}>{title}</h2>
+    // A PLAIN DIV, NOT A `Reveal`, and the sentence is why. The title still
+    // fades up the way every title on the page does; the sentence has a reveal
+    // of its own now — its lines rise out of their masks — and nesting that
+    // inside a block-level fade would mean watching the words arrive through a
+    // second animation of the thing they are already arriving through. Each
+    // half owns its entrance, and the grid owns only the layout.
+    <div className="mb-12 md:grid md:grid-cols-4 md:items-baseline">
+      <Reveal>
+        <h2 className={`${HEADING_CLASS} md:pr-6`}>{title}</h2>
+      </Reveal>
 
       {/* `text-ink` is written out even though the band already inherits it:
           this is the one block on a light section that states a colour, and a
@@ -252,11 +260,17 @@ function SectionHeading({
           The starred run is teal AND italic — `ground="page"`, the accent the
           rest of the page ground uses. This is one of the few places the italic
           half of the mark does real work: the sentence around it is upright, so
-          the letterform changes as well as the colour. See `lib/accent.tsx`. */}
-      <p className="font-display text-opening text-ink mt-6 font-normal text-balance md:col-span-3 md:mt-0">
-        {withAccent(opening, 'page')}
-      </p>
-    </Reveal>
+          the letterform changes as well as the colour. See `lib/accent.tsx`.
+
+          `OpeningSentence` rather than `withAccent` here, because the sentence
+          is now rendered word by word so each line can rise out of its own
+          mask. It reads the same asterisks through the same `splitAccent`, so
+          the grammar is unchanged — only who assembles it. */}
+      <OpeningSentence
+        text={opening}
+        className="font-display text-opening text-ink mt-6 font-normal text-balance md:col-span-3 md:mt-0"
+      />
+    </div>
   )
 }
 

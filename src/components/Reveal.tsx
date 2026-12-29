@@ -112,6 +112,24 @@ const STAGGER = 0.09
  * headline stayed invisible while everything around it came back. Adding a
  * moving part here means adding it in `globals.css` too.
  *
+ * ── THE FOUR THAT CAME WITH THE ABOUT SECTION ─────────────────────────────
+ * `[data-line]` covers the section opening sentences as well as the hero: that
+ * is the hero's attribute on the hero's gesture, reused rather than renamed —
+ * see `OpeningSentence`. The others are new:
+ *
+ *   [data-lit]       the words of the introduction's first paragraph, which are
+ *                    server-rendered at the muted end of their scroll range
+ *   [data-drift]     the introduction's photograph, lagging the page
+ *   [data-settle]    the same photograph's zoom
+ *   [data-uncover]   the frame that photograph uncovers out of, and THE FIRST
+ *                    ENTRY HERE THAT IS NOT A TRANSFORM OR AN OPACITY
+ *
+ * That last one is why there are now two rules in this style block instead of
+ * one. `clip-path: inset(100% 0% 0% 0%)` is server-rendered inline, and it does
+ * not dim the photograph — it removes it. Without the reset a visitor with
+ * scripting off gets an empty column where the image should be, which is the
+ * worst failure any of these selectors has ever been standing in front of.
+ *
  * The one part listed THERE and not here is the hero's `[data-tilt]`, and the
  * asymmetry is the rule rather than an exception to it: a selector earns its
  * place in each list by what that list is for. This one puts back a state the
@@ -126,7 +144,7 @@ export function RevealFallback() {
       data-reveal-fallback=""
       dangerouslySetInnerHTML={{
         __html:
-          '<style>[data-reveal],[data-reveal] > *,[data-headline],[data-line]{opacity:1!important;translate:none!important;transform:none!important}noscript[data-reveal-fallback]{display:none}</style>',
+          '<style>[data-reveal],[data-reveal] > *,[data-headline],[data-line],[data-lit],[data-drift],[data-settle]{opacity:1!important;translate:none!important;transform:none!important}[data-uncover]{clip-path:none!important}noscript[data-reveal-fallback]{display:none}</style>',
       }}
     />
   )

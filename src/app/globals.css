@@ -913,7 +913,14 @@ html {
    * each carry their own `opacity: 0`, not the container. See Reveal.tsx.
    *
    * `[data-headline]` and `[data-line]` are the hero's heading and the lines
-   * inside it. Their moving parts are a level deeper than the container's
+   * inside it — and `[data-line]` is the section opening sentences too, which
+   * reuse the hero's gesture and so reuse its attribute rather than adding a
+   * near-synonym (see `OpeningSentence`). `[data-lit]`, `[data-drift]` and
+   * `[data-settle]` arrived with the About section: the words of the
+   * introduction's first paragraph, which are server-rendered at the muted end
+   * of their scroll range, and the two moving parts of its photograph.
+   *
+   * Their moving parts are a level deeper than the container's
    * direct children — h1 > mask > line — so they need their own selectors. NOT
    * `[data-reveal] *`: this rule clears `transform`, so a blanket descendant
    * reset would also clear it from any descendant whose resting state IS a
@@ -934,10 +941,34 @@ html {
   [data-reveal] > *,
   [data-headline],
   [data-line],
+  [data-lit],
+  [data-drift],
+  [data-settle],
   [data-tilt] {
     opacity: 1 !important;
     translate: none !important;
     transform: none !important;
+  }
+
+  /* The introduction's photograph, uncovered. THE ONE RESET IN THIS BLOCK THAT
+   * IS NOT A TRANSFORM OR AN OPACITY, which is why it is a rule of its own
+   * rather than another selector above.
+   *
+   * It covers both of the cases the list above exists for and the first one is
+   * not a dimming: Motion server-renders `clip-path: inset(100% 0% 0% 0%)`
+   * inline, which does not fade the photograph, it deletes it — so until
+   * hydration there is an empty column in the band. The second is the OS
+   * setting being flipped with the tab open, which `useReducedMotion` would not
+   * see because `AboutPhoto` deliberately does not read it: every guarantee in
+   * that component is one of these two CSS rules, so both cases are covered by
+   * construction rather than by a hook plus a rule that have to agree.
+   *
+   * `none` is the finished state here and not a reset to nothing — an unclipped
+   * frame is a fully uncovered photograph. Same shape of argument as
+   * `[data-thread-fill]` below. See `AboutPhoto` and `RevealFallback`, which
+   * carries this selector too and must stay in step with it. */
+  [data-uncover] {
+    clip-path: none !important;
   }
 
   /* The process thread, finished rather than animated: the line fully drawn

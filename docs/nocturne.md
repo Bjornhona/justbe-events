@@ -19,7 +19,7 @@ Branch: `nocturne`. This file is the only plan for this branch. Ignore `docs/noc
 - [x] D3 Opening sentences
 - [ ] N4 Projects
 - [ ] N5 Services
-- [ ] N6 About text
+- [x] N6 About motion
 
 One step at a time: run it, look at it, commit, push, `/clear`.
 
@@ -181,9 +181,24 @@ On mobile: rows only, no hover effect and no photo.
 
 ---
 
-## N6 — About text
+## N6 — About motion
 
-Run M2 from `docs/brand-motion.md`. Ignore M1 in that file; B1 replaced it.
+Motion for the About section, in the same style as the hero. This replaces the old N6, which sent
+you to M2 in `docs/brand-motion.md`; ignore that file for this branch — B1 replaced M1 and this
+replaces M2.
+
+- **The opening sentence rises line by line from behind a mask**, once, when it enters the screen.
+  The hero's easing, about 0.9s per line. Not only here: this is how the opening sentence of *every*
+  section arrives, so D3's four sentences all get it.
+- **The first paragraph starts muted and lights up word by word while the visitor scrolls**, finished
+  by the time it reaches the middle of the screen. The other paragraphs fade in as today.
+- **The photo uncovers from bottom to top** in about 1.2s, while the image settles from scale 1.25 to
+  1. After that it drifts slightly slower than the page inside its frame.
+
+Reduce Motion and no JavaScript: everything visible and still. The text stays selectable.
+
+**Done when:** the sentence re-breaks correctly at every width, the muted words still pass 4.5:1 if
+the visitor stops scrolling, and the photo never shows the band through a gap as it drifts.
 
 ---
 
