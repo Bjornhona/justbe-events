@@ -1,5 +1,7 @@
 import type { MetadataRoute } from 'next'
 
+import { siteUrl } from '@/lib/site'
+
 /**
  * TODO — LAUNCH DAY, four changes, all at the same time:
  *   1. remove SITE_GATE and PREVIEW_KEY from Vercel (Production)
@@ -16,7 +18,7 @@ import type { MetadataRoute } from 'next'
  * minutes without a deploy. Keep the `/gate` disallow below with them; it
  * covers `/gate/access` too, for as long as that exists.
  *
- * Then verify on production: https://b-events.es/robots.txt says `Allow: /`
+ * Then verify on production: https://www.b-events.es/robots.txt says `Allow: /`
  * rather than `Disallow: /`, and view-source on the homepage has no `noindex`
  * robots meta tag.
  *
@@ -33,8 +35,6 @@ import type { MetadataRoute } from 'next'
  * rules appropriate to the environment it was built for.
  */
 const isLive = process.env.NEXT_PUBLIC_SITE_LIVE === 'true'
-
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL!
 
 export default function robots(): MetadataRoute.Robots {
   // Both branches advertise the same sitemap and host; only the rules differ.

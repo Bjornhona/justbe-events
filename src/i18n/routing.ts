@@ -10,7 +10,7 @@ export const routing = defineRouting({
   defaultLocale: 'es',
 
   // 'always' puts the locale in every URL, including the default:
-  // b-events.es/es and b-events.es/en.
+  // www.b-events.es/es and www.b-events.es/en.
   // Cleaner for hreflang and avoids an ambiguous root.
   localePrefix: 'always',
 

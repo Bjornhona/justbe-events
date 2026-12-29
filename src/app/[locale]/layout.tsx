@@ -8,6 +8,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import SmoothScroll from "@/components/SmoothScroll";
 import CursorDot from "@/components/CursorDot";
+import { siteUrl } from "@/lib/site";
 import { THEME_SCRIPT, resolveTheme, themeClass } from "@/lib/theme";
 import { imageSource, urlFor } from "@/sanity/lib/image";
 import { pickLocale, type Locale } from "@/sanity/lib/locale";
@@ -77,7 +78,7 @@ export async function generateMetadata({
   const ogImage = imageSource(seo?.ogImage);
 
   return {
-    metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL!),
+    metadataBase: new URL(siteUrl),
     title,
     description,
     openGraph: {

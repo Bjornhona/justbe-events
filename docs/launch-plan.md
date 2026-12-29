@@ -186,7 +186,7 @@ Run in order. One prompt, one reviewable diff, approve before commit.
 >
 > - Production build with empty projects, empty press quote and one team member renders cleanly, no
 >   empty sections, no console errors
-> - `curl -s https://b-events.es | grep -i noindex` returns the meta tag
+> - `curl -s https://www.b-events.es | grep -i noindex` returns the meta tag
 > - No invented client name anywhere in the dataset or in `seed.ts`
 
 ---
