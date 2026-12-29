@@ -71,6 +71,12 @@ function formatLastUpdated(value: string, locale: Locale): string | null {
  * Shared `generateMetadata` body. Returns an empty object when the document is
  * missing rather than inventing a title — the page itself will 404, and a 404
  * should not carry the title of a page that does not exist.
+ *
+ * The Open Graph and Twitter titles are repeated because they do not inherit
+ * from `title`: the [locale] layout sets all three from the site's `defaultSeo`
+ * and a page that overrode only the plain one would share as the home page.
+ * Everything else — description, image, site name — is left to the layout on
+ * purpose; a policy page has no sharing identity of its own.
  */
 export async function legalPageMetadata(
   slug: LegalSlug,
@@ -80,7 +86,9 @@ export async function legalPageMetadata(
   const page = await getLegalPage(slug)
   const title = pickLocale(page?.title, locale)
 
-  return title === '' ? {} : { title }
+  return title === ''
+    ? {}
+    : { title, openGraph: { title }, twitter: { title } }
 }
 
 export default async function LegalPage({

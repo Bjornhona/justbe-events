@@ -384,16 +384,16 @@ export const siteSettings = defineType({
 
     // ── 10 · GOOGLE Y AJUSTES ──────────────────────────────────────────────
     // Nothing in this group is read as copy on the page. Two of the three are
-    // settings; the third is for Google, and today Google does not read it —
-    // see its description, which says so rather than letting somebody write
-    // into a field with no effect.
+    // settings; the third is what Google and the redes sociales read, and the
+    // site does read it now — see `generateMetadata` in app/[locale]/layout.tsx,
+    // which falls back to the texts hardcoded there field by field.
     defineField({
       name: 'defaultSeo',
       type: 'seo',
       title: 'Datos para Google y para compartir',
       group: 'ajustes',
       description:
-        'Título, descripción e imagen que se ven en Google y al compartir un enlace de la web. No aparecen en la página. AVISO: ahora mismo la web NO lee estos campos —el título y la descripción que ve Google están escritos en el código, en app/[locale]/layout.tsx—, así que escribir aquí no cambia nada todavía.',
+        'Título, descripción e imagen que se ven en Google y al compartir un enlace de la web. No aparecen en la página. Cada idioma se usa en su versión de la web: el castellano en /es y el inglés en /en —y si falta el inglés, sale el castellano—. Un campo vacío usa el texto que trae la web por defecto.',
     }),
 
     // El tema con el que carga la web. No es una preferencia del visitante
