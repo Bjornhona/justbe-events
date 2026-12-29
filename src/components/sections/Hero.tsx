@@ -41,13 +41,20 @@ import { getSiteSettings } from '@/sanity/lib/queries'
  *
  * ── WHERE THE THREE TEXTS COME FROM ───────────────────────────────────────
  * N3b gave the hero its own fields — `heroLabel`, `heroHeadline`, `heroIntro` —
- * and each one falls back rather than failing, so the published site did not
- * change the day they were added:
+ * and each one falls back rather than failing:
  *
  *   label      `heroLabel`, or nothing at all. It is the one block the design
  *              can simply do without.
- *   headline   `heroHeadline`, or the Claim (`tagline`), or the catalogue.
- *   intro      `heroIntro`, or `heroLead`, or the catalogue.
+ *   headline   `heroHeadline`, or the catalogue.
+ *   intro      `heroIntro`, or the catalogue.
+ *
+ * There used to be a middle link in each of the bottom two chains — the Claim
+ * (`tagline`) and the old lead (`heroLead`), which were the published hero
+ * before this design replaced it. They were kept while both versions ran off
+ * one dataset, so that adding the new fields could not blank the live page.
+ * The branch is merged, the new fields are filled, and the three old fields are
+ * gone from the schema; what is left is a Studio field and the catalogue behind
+ * it.
  *
  * ── ONE GRAMMAR, AND A CATALOGUE THAT IS TAUGHT IT ────────────────────────
  * All three Studio fields carry asterisks, which `lib/accent.tsx` turns into
@@ -106,12 +113,8 @@ export default async function Hero() {
   const label = pickLocaleOrNull(settings?.heroLabel, locale)
   const headline =
     pickLocaleOrNull(settings?.heroHeadline, locale) ??
-    pickLocaleOrNull(settings?.tagline, locale) ??
     String(t.raw('tagline')).replace(/<\/?accent>/g, '*')
-  const intro =
-    pickLocaleOrNull(settings?.heroIntro, locale) ??
-    pickLocaleOrNull(settings?.heroLead, locale) ??
-    t('lead')
+  const intro = pickLocaleOrNull(settings?.heroIntro, locale) ?? t('lead')
 
   // `fit('max')` rather than a crop: the band is `object-cover`, so the framing
   // is CSS's job and the hotspot's, and cropping server-side as well would mean

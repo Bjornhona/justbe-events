@@ -30,11 +30,21 @@ const PENDING = 'Pendiente de confirmar.'
  *
  * `default: true` on Cabecera is what the Studio opens on.
  *
- * ── NOTHING STORED WAS RENAMED ────────────────────────────────────────────
- * Not one `name` changed, and no field was removed. The published site runs on
- * `main`, off the same dataset, and a rename here is a field that reads as
- * empty there. Titles, descriptions, order and groups are all this document's
- * presentation in the Studio; the keys underneath are the live site's API.
+ * ── NOTHING STORED HAS EVER BEEN RENAMED ──────────────────────────────────
+ * Not one `name` has changed. For as long as two versions of the site ran off
+ * one dataset that was the whole rule — a rename here was a field that read as
+ * empty on the published one — and the discipline is worth keeping now that
+ * they do not: titles, descriptions, order and groups are this document's
+ * presentation in the Studio, and the keys underneath are the site's API.
+ *
+ * FIELDS CAN NOW BE REMOVED, and three have been. `tagline` (the Claim),
+ * `heroLead` (the old entradilla) and `philosophy` (the dark band's phrase)
+ * were the published hero and the published band, kept here as fallbacks
+ * through the changeover and filed in a "Web antigua, no tocar" tab. That tab
+ * is gone with them. The data they held is still in the dataset — dropping a
+ * field from a schema does not delete what was stored under it — so this is
+ * reversible by putting the fields back, and anything that must survive should
+ * be copied out before the documents are next edited.
  */
 export const siteSettings = defineType({
   name: 'siteSettings',
@@ -52,7 +62,6 @@ export const siteSettings = defineType({
     {name: 'legal', title: '9 · Datos legales'},
     {name: 'ajustes', title: '10 · Google y ajustes'},
     {name: 'clientes', title: 'Clientes (todavía no se muestra)'},
-    {name: 'webAntigua', title: 'Web antigua, no tocar'},
     // Reserved name — see the note above. Must stay last.
     {name: 'all-fields', title: 'Todos los campos'},
   ],
@@ -63,10 +72,11 @@ export const siteSettings = defineType({
     // and "Oscurecer la foto" is pinned directly under the photograph it dims:
     // whoever uploads a bright image is the one who needs that field.
     //
-    // Each of the three texts falls back rather than failing — `heroHeadline`
-    // to the Claim, `heroIntro` to the old lead, `heroLabel` to nothing at all
-    // — which is why they are new fields instead of edits to the old ones. See
-    // `Hero`. The fallbacks are in "Web antigua, no tocar" at the bottom.
+    // Each of the three texts falls back rather than failing: `heroLabel` to
+    // nothing at all, and the other two to the copy in `messages/*.json`. They
+    // used to fall back to the published site's Claim and entradilla first,
+    // which is why they were new fields rather than edits to the old ones —
+    // those two are gone now that this design IS the published site. See `Hero`.
     defineField({
       name: 'heroLabel',
       title: 'Línea pequeña, encima del titular',
@@ -167,12 +177,9 @@ export const siteSettings = defineType({
     // rather than the thing to type, and this is the group somebody opens to
     // change three words.
     //
-    // THE FALLBACK IS NOT IN THIS GROUP. With this field empty the band borrows
-    // `philosophy`, which lives in "Web antigua" at the foot of this document
-    // because that is whose text it is: the published site renders it as the
-    // dark band's phrase, off this same dataset. Putting it here would read as
-    // a second field to fill in, and filling both in is not a thing the band
-    // does.
+    // THERE IS NO FALLBACK. Empty field, no band — the phrase was never
+    // hardcoded anywhere, so there is nothing to fall back to. It used to
+    // borrow `philosophy` during the changeover; that field is gone.
     defineField({
       name: 'marqueePhrase',
       title: 'Palabras en movimiento',
@@ -435,11 +442,13 @@ export const siteSettings = defineType({
     }),
 
     // ── CLIENTES (TODAVÍA NO SE MUESTRA) ───────────────────────────────────
-    // A tab of its own rather than a line in "Web antigua": those fields are
-    // ones the PUBLISHED site still needs, which is a reason not to touch them.
-    // This one is the opposite case — nothing has ever rendered it, on either
-    // branch, because the logo wall was never built. It is a list somebody is
-    // keeping for a section that does not exist yet, and the tab title says so.
+    // A tab of its own, and the only one that is not a part of the page:
+    // nothing has ever rendered these, because the logo wall was never built.
+    // It is a list somebody is keeping for a section that does not exist yet,
+    // and the tab title says so. It used to be told apart from the tab of
+    // superseded fields, which has since gone; this is now the one exception to
+    // "the tabs are the page", and it earns it by saying out loud that it is
+    // not on the page.
     //
     // Mismo modelo de permiso que en `project`, y por el mismo motivo: el
     // logotipo de una marca es suya, y publicarlo sin autorización escrita es
@@ -506,49 +515,6 @@ export const siteSettings = defineType({
           },
         },
       ],
-    }),
-
-    // ── WEB ANTIGUA, NO TOCAR ──────────────────────────────────────────────
-    // Three fields that belong to the PUBLISHED site, off this same dataset,
-    // kept visible and kept together so nobody edits them expecting a change
-    // here, and nobody deletes them expecting no change anywhere. All three can
-    // go the day this branch replaces the published site, and not before.
-    //
-    // Two of them are the published hero: the Claim is its headline and the lead
-    // is the line under it. Here they are only the fallbacks for the two fields
-    // at the top of Cabecera, which are both filled, so neither is on screen.
-    //
-    // `philosophy` is the third, and it is the one that CAN still be on screen:
-    // the band under the hero borrows it while "Palabras en movimiento" is
-    // empty. That is why it is filed here rather than in that group — the group
-    // is for the text the band is FOR, and this is the published site's line,
-    // on loan. Its key did not change and neither did its value; only the title,
-    // the description and which tab it appears on, which are this document's
-    // presentation in the Studio and not the live site's API.
-    defineField({
-      name: 'tagline',
-      title: 'Claim — titular de la web publicada',
-      type: 'localeString',
-      group: 'webAntigua',
-      initialValue: {en: 'No matter when, no matter where, just matters who and why'},
-      description:
-        'El titular de la web que está publicada ahora mismo. Esta versión usa «Titular grande», en Cabecera, y solo recurre a este texto si aquel se queda vacío. No lo borres hasta que esta versión sustituya a la publicada. En la web publicada, los asteriscos marcan una palabra en cursiva y turquesa.',
-    }),
-    defineField({
-      name: 'heroLead',
-      title: 'Entradilla — línea bajo el titular de la web publicada',
-      type: 'localeString',
-      group: 'webAntigua',
-      description:
-        'La línea pequeña bajo el titular en la web publicada ahora mismo. Esta versión usa «Texto pequeño bajo el titular», en Cabecera, y solo recurre a este si aquel se queda vacío. No lo borres hasta que esta versión sustituya a la publicada.',
-    }),
-    defineField({
-      name: 'philosophy',
-      title: 'Filosofía — frase de la banda oscura de la web publicada',
-      type: 'localeString',
-      group: 'webAntigua',
-      description:
-        'La frase grande y centrada de la banda oscura que va justo después de la cabecera en la web publicada ahora mismo. Esta versión usa «Palabras en movimiento», en Texto en movimiento, y solo recurre a este texto si aquel se queda vacío: entonces lo parte por los puntos y lo pasa por la pantalla. No lo borres hasta que esta versión sustituya a la publicada. Los asteriscos marcan una palabra: *así* sale en turquesa.',
     }),
   ],
   preview: {prepare: () => ({title: 'Configuración del sitio'})},

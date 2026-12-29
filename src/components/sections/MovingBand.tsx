@@ -55,40 +55,28 @@ import { getSiteSettings } from '@/sanity/lib/queries'
  * ── ONE PARAGRAPH FOR SCREEN READERS, THE STRIP FOR EVERYONE ELSE ─────────
  * `Marquee` is `aria-hidden` in full, so the words are announced once, from the
  * `sr-only` paragraph — and from the SOURCE text rather than from the items cut
- * out of it, punctuation included, because the commas are the pauses and a
- * sentence read aloud wants its full stops. The asterisks come out: they are a
- * mark for the eye and "asterisk Infinitas asterisk" is not what anybody wrote.
+ * out of it, commas included, because the commas are the pauses. The asterisks
+ * come out: they are a mark for the eye, and "asterisk Infinitas asterisk" is
+ * not what anybody wrote.
  */
 
-/** A list of words, as the Studio takes it: `Imaginar, construir, vivir`. */
-const COMMA = /,/
-
-/** Prose, as a sentence ends: a full stop and then a space. */
-const SENTENCE = /(?<=[.!?…])\s+/
-
 /**
- * The band's items, cut out of one field.
+ * The band's words, cut out of its one field.
  *
- * TWO BOUNDARIES, BECAUSE THERE ARE TWO KINDS OF SOURCE. "Palabras en
- * movimiento" is a list and is split on its commas — that is the whole of what
- * the field asks of whoever fills it in, and it is why the Studio description
- * is one sentence long. `philosophy`, the fallback, is prose written for a
- * different band entirely, so it is split where its sentences end; dropping it
- * on the comma boundary would put a full stop in the middle of a phrase on a
- * 200px strip.
+ * The comma is the whole of what "Palabras en movimiento" asks of whoever fills
+ * it in, which is why its Studio description is a single sentence. There used
+ * to be a second boundary here, for sentences, because the band fell back to
+ * `philosophy` — prose written for a different band — while this branch and the
+ * published one shared a dataset. That field is gone and so is the split.
  *
- * `SENTENCE` matches punctuation followed by WHITESPACE, which is what keeps a
- * full stop inside a marked run (`*no tienen límites.*`) from reading as the end
- * of a sentence: the character after it is an asterisk, not a space.
- *
- * Either way only the FULL STOP is dropped from the end of an item. A question
- * or an exclamation is part of what the words say, so it stays — what is being
+ * Only the FULL STOP is dropped from the end of an item. A question or an
+ * exclamation is part of what the word says, so it stays — what is being
  * removed is the punctuation that exists only to end a sentence, and on a strip
  * where a star already does that job it is a mark with nothing left to mark.
  */
-function toItems(text: string, boundary: RegExp): string[] {
+function toWords(text: string): string[] {
   return text
-    .split(boundary)
+    .split(',')
     .map((item) => item.trim().replace(/[.…]+$/, '').trim())
     .filter((item) => item !== '')
 }
@@ -137,23 +125,20 @@ export default async function MovingBand() {
   // Narrowed rather than cast — see `Pillars`.
   const locale: Locale = requestedLocale === 'en' ? 'en' : 'es'
 
-  // ONE FIELD OR THE OTHER, NOT BOTH. `marqueePhrase` is the band's own field
-  // and wins whenever it has anything in it. `philosophy` is read only when it
-  // is empty, and it is a BORROWED text rather than a second half: it belongs
-  // to the published site, where it is the dark band's phrase off this same
-  // dataset, and it is here so the band is not blank on a branch whose words
-  // nobody has written yet. That is also why it sits in "Web antigua" in the
-  // Studio and not next to the field above it — see `siteSettings`.
+  // ONE FIELD, AND NO FALLBACK. The band used to borrow `philosophy` — the
+  // published site's dark-band phrase, off this same dataset — so that it was
+  // not blank on a branch whose words nobody had written yet. That branch is
+  // merged and the field is gone from the schema, so the only source is the
+  // band's own.
   //
-  // Reading both would make the band say the old site's line and the new words
-  // one after the other, which is two voices on one strip.
-  const words = pickLocaleOrNull(settings?.marqueePhrase, locale)
-  const borrowed = words ? null : pickLocaleOrNull(settings?.philosophy, locale)
-  const source = words ?? borrowed
+  // Empty field, no band: this phrase was never hardcoded anywhere, there is
+  // nothing to fall back to, and inventing a line for the site to say on
+  // Barbara's behalf is the wrong default. Same rule as the brand band.
+  const source = pickLocaleOrNull(settings?.marqueePhrase, locale)
 
   if (!source) return null
 
-  const phrases = toItems(source, words ? COMMA : SENTENCE)
+  const phrases = toWords(source)
 
   if (phrases.length === 0) return null
 
