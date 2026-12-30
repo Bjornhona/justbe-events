@@ -104,14 +104,10 @@ export default async function Pillars({ tone }: { tone: LightTone }) {
     >
       {rows.length > 0 && (
         /* `divide-y` draws the lines between the rows, `border-y` the two at
-           the ends; both read `--color-line`. `md:mt-8` is 32px on top of the
-           48px `SectionHeading` already carries as `mb-12` — 80px from the
-           opening sentence down to the first line.
+           the ends; both read `--color-line`. No top margin: the gap under the
+           heading is `SectionHeading`'s and the same in every section.
            `Reveal` is the list so the rows stagger as its direct children. */
-        <Reveal
-          stagger
-          className="divide-line border-line divide-y border-y md:mt-8"
-        >
+        <Reveal stagger className="divide-line border-line divide-y border-y">
           {rows.map((row, index) => (
             <article
               key={row._key}

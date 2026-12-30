@@ -68,16 +68,9 @@ export default async function Positioning({ tone }: { tone: LightTone }) {
           on the Projects cards begin, so the two sections now start on the
           same vertical — the page has one left edge.
 
-          ── WITHOUT A PHOTOGRAPH ──────────────────────────────────────────
-          Eight of twelve, capped at 736px — the measure this band had when
-          the container was 1104px wide, kept when the container grew. Eight
-          twelfths of 1520px is ~1013px, which is not a measure.
-
-          ── WITH ONE ──────────────────────────────────────────────────────
-          Seven and five with a 48px gap, text left, and the measure capped at
-          520px (~38ch) rather than left to the column. That is finally
-          something on the other side of the asymmetry, which is what the
-          empty right-hand columns were missing.
+          Eight of twelve without a photograph, seven and five with one. The
+          measure is the paragraphs' own 512px cap either way, not the column —
+          eight twelfths of 1520px is ~1013px, which is not a measure.
 
           `md:items-start` keeps the photograph at the top of the band
           whatever the text does beneath it. Without it the grid would
@@ -94,26 +87,12 @@ export default async function Positioning({ tone }: { tone: LightTone }) {
             : 'md:grid md:grid-cols-12'
         }
       >
-        <div
-          className={
-            illustration ? 'md:col-span-7' : 'md:col-span-8 md:max-w-[736px]'
-          }
-        >
-          {/* `mt-4` between paragraphs and none before the first, which is
-              the spacing body copy uses everywhere else on the site — see the
-              `normal` block in `PortableText`. The lead carries no top margin
-              because it IS the first; the ones after it each carry one,
-              which is why `first:mt-0` is gone from that list — the first of
-              `rest` is the second paragraph of the band and does want its
-              gap. */}
+        <div className={illustration ? 'md:col-span-7' : 'md:col-span-8'}>
+          {/* 20px between paragraphs. The lead carries no top margin because
+              it IS the first; each one after it carries its own. */}
           <AboutLead
             text={lead}
-            className={[
-              'text-lead text-ink text-pretty',
-              illustration ? 'md:max-w-[520px]' : '',
-            ]
-              .filter(Boolean)
-              .join(' ')}
+            className="text-ink max-w-[512px] font-sans text-base leading-[26px] font-light text-pretty"
           />
 
           {rest.length > 0 && (
@@ -121,12 +100,7 @@ export default async function Positioning({ tone }: { tone: LightTone }) {
               {rest.map((paragraph, index) => (
                 <p
                   key={index}
-                  className={[
-                    'text-lead text-ink mt-4 text-pretty',
-                    illustration ? 'md:max-w-[520px]' : '',
-                  ]
-                    .filter(Boolean)
-                    .join(' ')}
+                  className="text-ink mt-5 max-w-[512px] font-sans text-base leading-[26px] font-light text-pretty"
                 >
                   {paragraph}
                 </p>

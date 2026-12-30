@@ -38,10 +38,9 @@ import { accentClass, splitAccent } from '@/lib/accent'
  * `overflow` is anything other than `visible` takes its baseline from its BOTTOM
  * MARGIN EDGE instead of from its last line box. Every word would still align
  * with every other word — they are identical boxes — but the paragraph's first
- * baseline would move down by about a quarter of an em, and that baseline is
- * load-bearing: `SectionHeading` aligns the small title to it. At 60px the
- * title would drop ~15px. `overflow: clip` is the same sentence of the same
- * spec and buys nothing.
+ * baseline would move down by about a quarter of an em, dragging the sentence
+ * down inside its own cell for no reason anyone could see from the markup.
+ * `overflow: clip` is the same sentence of the same spec and buys nothing.
  *
  * `clip-path` is layout-neutral — it clips the painted subtree and touches
  * neither the box nor the baseline — so the clip is `inset(0)` over a box that
@@ -86,15 +85,19 @@ const LINE_STAGGER = 0.12
 /**
  * How far below its clip a word starts, as a percentage of its own box.
  *
- * The box is one line box, so `--text-opening`'s 1.1 leading makes it 1.1em. The
- * clip sits 0.18em below that, and the worst ascender inks 0.14em above its own
- * box top, so a hidden word's ink clears the clip edge when
+ * The box is one line box: 1.02em at the sentence's leading. The clip sits
+ * 0.18em past it and the worst ascender inks ~0.10em above the box top, so a
+ * hidden word clears the clip edge when
  *
- *   RISE · 1.1em  ≥  1.1em + 0.18em + 0.14em
+ *   RISE · 1.02em  ≥  1.02em + 0.18em + 0.10em
  *
- * which is 129%. 150% is the next round number above it and costs nothing:
- * `EASE` is an expo curve that spends half the distance in the first tenth of
- * the time, so further away reads as further away, not as slower.
+ * which is 128%. 150% costs nothing — `EASE` spends half the distance in the
+ * first tenth of the time, so further away reads as further away, not slower.
+ *
+ * Measured in Chrome at both sizes, lines at rest: Á clears the top by 3.2px at
+ * 36px and 4.8px at 60px, and y/g clear the bottom by 1.8px and 3.6px. Hidden,
+ * the word sits 8.6px / 13.8px below the clip. Nothing is cut off at either
+ * end; the 36px descender is the tightest of the four.
  */
 const RISE = '150%'
 

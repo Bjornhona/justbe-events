@@ -3,7 +3,6 @@ import { Fragment } from 'react'
 
 import Marquee from '@/components/Marquee'
 import { withAccent } from '@/lib/accent'
-import { CONTAINER } from '@/lib/container'
 import { pickLocaleOrNull, type Locale } from '@/sanity/lib/locale'
 import { getSiteSettings } from '@/sanity/lib/queries'
 
@@ -34,10 +33,10 @@ import { getSiteSettings } from '@/sanity/lib/queries'
  *
  * ── NOT `Section` ─────────────────────────────────────────────────────────
  * `Section` is the page's rhythm — the shared container with a tall clamp of
- * air above and below it — and this band wants only the first half of that: the
- * same container (so the strip starts where every other left edge does) and a
- * fixed height rather than a padded one. The hero is the other
- * element that writes its own `<section>` for the same reason.
+ * air above and below it — and this band is neither. It is full-bleed by
+ * definition (type has to enter and leave at the viewport edges, so no
+ * container and no side padding) and a fixed height rather than a padded one.
+ * The hero is the other element that writes its own `<section>`.
  *
  * No `id` and no menu entry, as the band it replaces had neither: it is one
  * phrase with no title and nothing to navigate to.
@@ -150,26 +149,22 @@ export default async function MovingBand() {
     >
       <p className="sr-only">{source.replace(/\*/g, '')}</p>
 
-      {/* The band is full-bleed, the strip is not: it enters and leaves at the
-          container's edge like everything else on the page. */}
-      <div className={`${CONTAINER} h-full`}>
-        <Marquee className="font-display text-ink/75 text-[clamp(2.5rem,5.6vw,5rem)] leading-none italic">
-          {phrases.map((phrase, index) => (
-            <Fragment key={index}>
-              {/* `ground="page"` is the accent the rest of the page's own ground
-                  uses — jb-700, which resolves to jb-500 under `.dark`. Note that
-                  here the mark is the COLOUR and nothing else: the whole line is
-                  already in the display italic, so `withAccent`'s letterform
-                  change has nothing left to change. That is the one ground where
-                  the italic half of the mark is a no-op, and it is why the star
-                  is teal too — a reader who cannot separate the teal from the ink
-                  still sees the phrases separated. */}
-              <span>{withAccent(phrase, 'page')}</span>
-              <Star />
-            </Fragment>
-          ))}
-        </Marquee>
-      </div>
+      <Marquee className="font-display text-ink/75 text-[clamp(2.5rem,5.6vw,5rem)] leading-none italic">
+        {phrases.map((phrase, index) => (
+          <Fragment key={index}>
+            {/* `ground="page"` is the accent the rest of the page's own ground
+                uses — jb-700, which resolves to jb-500 under `.dark`. Note that
+                here the mark is the COLOUR and nothing else: the whole line is
+                already in the display italic, so `withAccent`'s letterform
+                change has nothing left to change. That is the one ground where
+                the italic half of the mark is a no-op, and it is why the star
+                is teal too — a reader who cannot separate the teal from the ink
+                still sees the phrases separated. */}
+            <span>{withAccent(phrase, 'page')}</span>
+            <Star />
+          </Fragment>
+        ))}
+      </Marquee>
     </section>
   )
 }

@@ -170,21 +170,18 @@ export type LightTone = 'paper' | 'alt'
  * about the section rather than a name for it. `Work` and `Pillars` already
  * nest their own content under this <h2> and say so.
  *
- * ── A QUARTER OF THE WAY IN, ON THE SAME LINE ─────────────────────────────
- * `md:grid-cols-4` with NO column gap, so the sentence starts at exactly 25% of
- * the content box and the quarter is a fact rather than an approximation — a
- * `gap-x` would push it to about 26%. What keeps a long title off the sentence
- * is `md:pr-6` on the <h2> instead, which costs the quarter nothing: the
- * longest of the four titles sets at ~130px against a 276px column.
+ * ── A QUARTER OF THE WAY IN ───────────────────────────────────────────────
+ * Twelve columns with NO column gap: the title takes three and the sentence
+ * eight from column four, so it starts at exactly 25% of the content box and
+ * the quarter is a fact rather than an approximation — a `gap-x` would push it
+ * to about 26%. What keeps a long title off the sentence is `md:pr-6` on the
+ * <h2> instead, which costs the quarter nothing.
  *
- * `md:items-baseline` is what "on the same line" means here. The two are 13px
- * and 60px, so aligning their boxes would read as the label floating; aligning
- * their first baselines sets the label ON the sentence's first line, which is
- * the editorial figure this is.
+ * `md:items-start` aligns the two at the top, not on a shared baseline.
  *
  * Below `md` the grid is off and the two are simply stacked, with the margin on
- * the sentence. No grid, no baseline, no quarter — at 375px a quarter of the
- * width is 94px and there is nothing to put in it.
+ * the sentence — at 375px a quarter of the width is 94px and there is nothing
+ * to put in it.
  *
  * ── WITH NO SENTENCE, NOTHING CHANGES ─────────────────────────────────────
  * The early return is what makes "an empty field shows nothing" literal: no
@@ -193,8 +190,10 @@ export type LightTone = 'paper' | 'alt'
  * would render identically today, and the branch is cheaper than having to
  * prove that again later.
  */
+/* 11px needs 4.5:1. jb-700 is 5.29:1 on paper and 4.81:1 on paper-alt; under
+   `.dark` it maps to jb-500, which is 7.56:1 and 7.12:1. */
 const HEADING_CLASS =
-  'text-small text-ink-muted font-sans font-semibold tracking-widest uppercase'
+  'font-sans text-[11px] font-normal tracking-[0.32em] text-jb-700 uppercase'
 
 function SectionHeading({
   title,
@@ -205,7 +204,7 @@ function SectionHeading({
 }) {
   if (!opening) {
     return (
-      <Reveal className="mb-12">
+      <Reveal className="mb-12 md:mb-20">
         <h2 className={HEADING_CLASS}>{title}</h2>
       </Reveal>
     )
@@ -218,8 +217,8 @@ function SectionHeading({
     // inside a block-level fade would mean watching the words arrive through a
     // second animation of the thing they are already arriving through. Each
     // half owns its entrance, and the grid owns only the layout.
-    <div className="mb-12 md:grid md:grid-cols-4 md:items-baseline">
-      <Reveal>
+    <div className="mb-12 md:mb-20 md:grid md:grid-cols-12 md:items-start">
+      <Reveal className="md:col-span-3">
         <h2 className={`${HEADING_CLASS} md:pr-6`}>{title}</h2>
       </Reveal>
 
@@ -253,7 +252,7 @@ function SectionHeading({
           the grammar is unchanged — only who assembles it. */}
       <OpeningSentence
         text={opening}
-        className="font-display text-opening text-ink mt-6 font-normal text-balance md:col-span-3 md:mt-0"
+        className="font-display text-ink mt-6 text-[2.25rem] leading-[1.02] font-normal tracking-[-0.02em] text-balance sm:text-[3.75rem] md:col-span-8 md:col-start-4 md:mt-0"
       />
     </div>
   )
