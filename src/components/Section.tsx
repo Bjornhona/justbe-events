@@ -252,7 +252,7 @@ function SectionHeading({
           the grammar is unchanged — only who assembles it. */}
       <OpeningSentence
         text={opening}
-        className="font-display text-ink mt-6 text-[2.25rem] leading-[1.02] font-normal tracking-[-0.02em] text-balance sm:text-[3.75rem] md:col-span-8 md:col-start-4 md:mt-0"
+        className="font-display text-ink mt-6 text-[2.25rem] leading-[1.02] font-normal tracking-[-0.02em] text-balance sm:text-[2.75rem] md:col-span-8 md:col-start-4 md:mt-0"
       />
     </div>
   )

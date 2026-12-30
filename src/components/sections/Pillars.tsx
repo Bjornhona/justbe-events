@@ -200,7 +200,7 @@ export default async function Pillars({ tone }: { tone: LightTone }) {
                     `Section`), so these nest under it. The rows above are also
                     <h3>s — the two blocks are siblings in the band, not parent
                     and child, which is what the outline should say. */}
-                <h3 className="font-display text-ink text-[1.5rem] leading-tight">
+                <h3 className="font-display text-jb-500 text-[1.5rem] leading-tight">
                   {t(`${pillar}.name`)}
                 </h3>
                 <p className="text-small text-ink-muted mt-2">

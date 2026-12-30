@@ -18,7 +18,7 @@ Branch: `nocturne`. This file is the only plan for this branch. Ignore `docs/noc
 - [x] B1 Moving band under the hero
 - [x] D3 Opening sentences
 - [x] N4 Projects
-- [ ] N5 Services
+- [x] N5 Services
 - [x] N6 About motion
 
 One step at a time: run it, look at it, commit, push, `/clear`.
