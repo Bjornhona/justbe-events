@@ -81,10 +81,10 @@ const SHAPES = [
 ] as const
 
 /**
- * One column at the `max-w-6xl` ceiling: half of 1104px less the 64px gutter.
+ * One column at the container's ceiling: half of 1520px less the 64px gutter.
  * Every photograph is some `share` of this, and the crop is built from it.
  */
-const COLUMN = 520
+const COLUMN = 728
 
 /**
  * I, II, III… for the card's number. A lookup rather than an algorithm because

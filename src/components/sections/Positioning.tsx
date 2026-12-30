@@ -69,24 +69,15 @@ export default async function Positioning({ tone }: { tone: LightTone }) {
           same vertical — the page has one left edge.
 
           ── WITHOUT A PHOTOGRAPH ──────────────────────────────────────────
-          Eight of twelve, so the paragraphs keep a measure. No `ch` cap: on
-          desktop the column is the measure (8/12 of a 1104px container, so
-          ~736px); below md the container is. At `text-lead` that column is
-          ~54ch — long for a line, but it is the measure this band has always
-          had, and narrowing it is a change to the section rather than to the
-          type size. The photograph is what brings it in.
+          Eight of twelve, capped at 736px — the measure this band had when
+          the container was 1104px wide, kept when the container grew. Eight
+          twelfths of 1520px is ~1013px, which is not a measure.
 
           ── WITH ONE ──────────────────────────────────────────────────────
-          Seven and five with a 48px gap, text left. That is finally
+          Seven and five with a 48px gap, text left, and the measure capped at
+          520px (~38ch) rather than left to the column. That is finally
           something on the other side of the asymmetry, which is what the
           empty right-hand columns were missing.
-
-          The measure is capped rather than left to the column. 7/12 of 1104
-          less the gap is a 624px track, which at `text-lead` is ~46ch — past
-          where a line stops being comfortable. `md:max-w-[520px]` brings it
-          to ~38ch. The 104px it leaves between the text and the photograph
-          is gutter, not a hole: it reads as air between two things rather
-          than as a column that failed to fill.
 
           `md:items-start` keeps the photograph at the top of the band
           whatever the text does beneath it. Without it the grid would
@@ -103,7 +94,11 @@ export default async function Positioning({ tone }: { tone: LightTone }) {
             : 'md:grid md:grid-cols-12'
         }
       >
-        <div className={illustration ? 'md:col-span-7' : 'md:col-span-8'}>
+        <div
+          className={
+            illustration ? 'md:col-span-7' : 'md:col-span-8 md:max-w-[736px]'
+          }
+        >
           {/* `mt-4` between paragraphs and none before the first, which is
               the spacing body copy uses everywhere else on the site — see the
               `normal` block in `PortableText`. The lead carries no top margin
@@ -162,12 +157,12 @@ export default async function Positioning({ tone }: { tone: LightTone }) {
   )
 }
 
-/** The five-column track at the `max-w-6xl` ceiling, and 4:5 of it — the
+/** The five-column track at the container's ceiling, and 4:5 of it — the
  *  standing-portrait ratio `People`'s founder layout uses, for the same reason:
  *  beside a column of text there is room for a photograph to be a photograph.
  *  The URL is built at twice this for a 2x screen. */
-const ABOUT_IMAGE_WIDTH = 432
-const ABOUT_IMAGE_HEIGHT = 540
+const ABOUT_IMAGE_WIDTH = 605
+const ABOUT_IMAGE_HEIGHT = 756
 
 /**
  * The introduction's photograph at that box, or null when nothing is uploaded

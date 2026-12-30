@@ -2,6 +2,7 @@ import { getTranslations } from 'next-intl/server'
 
 import Logo from '@/components/Logo'
 import { Link } from '@/i18n/routing'
+import { CONTAINER } from '@/lib/container'
 import { client } from '@/sanity/lib/client'
 import {
   siteSettingsQuery,
@@ -61,7 +62,7 @@ export default async function Footer() {
 
   return (
     <footer className="border-t border-line bg-paper-alt text-ink">
-      <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
+      <div className={`${CONTAINER} py-16`}>
         <div className="flex flex-col gap-12 sm:flex-row sm:justify-between">
           <section>
             {/* Back to top. A plain fragment link to the <main> landmark rather

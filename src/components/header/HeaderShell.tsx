@@ -3,6 +3,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 
 import { usePathname } from '@/i18n/routing'
+import { CONTAINER } from '@/lib/container'
 
 /**
  * The only reason any of the header is a Client Component: it needs to know
@@ -130,7 +131,9 @@ export function HeaderShell({
         ].join(' ')}
       />
 
-      <div className="relative mx-auto flex h-full max-w-6xl items-center justify-between gap-6 px-4 sm:px-6">
+      <div
+        className={`${CONTAINER} relative flex h-full items-center justify-between gap-6`}
+      >
         {children}
       </div>
     </header>

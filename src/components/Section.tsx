@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 
 import OpeningSentence from '@/components/OpeningSentence'
 import Reveal from '@/components/Reveal'
+import { CONTAINER } from '@/lib/container'
 
 /**
  * Server Component. The wrapper every landing-page section uses, so the rhythm
@@ -14,8 +15,8 @@ import Reveal from '@/components/Reveal'
  * ground — see `TONE_GROUND` below and the `[data-ground]` rule in globals.css.
  * Neither is written per section: a boundary is a fact about a pair.
  *
- * `max-w-6xl` is 72rem in Tailwind v4 and matches the header's inner container,
- * so section content lines up with the wordmark and nav above it.
+ * The container is `CONTAINER` — the same one the header, the hero, the moving
+ * band and the footer use — so every left edge on the page is one edge.
  *
  * Scroll offset for anchor links is NOT set here. globals.css already does it
  * for every `section[id]` as `calc(var(--header-h) + 1.5rem)`, which tracks the
@@ -303,7 +304,7 @@ export default function Section({
           clamp from a multiplier would produce no CSS at all. */}
       <div
         className={[
-          'mx-auto max-w-6xl px-4 sm:px-6',
+          CONTAINER,
           padding === 'tall'
             ? 'py-[clamp(10.5rem,27vh,21rem)]'
             : 'py-[clamp(7rem,18vh,14rem)]',

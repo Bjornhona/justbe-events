@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useTranslations } from 'next-intl'
 
+import { CONTAINER } from '@/lib/container'
+
 import { MENU_LABEL_CLASS } from './sections'
 
 /**
@@ -209,7 +211,9 @@ export function MobileMenu({
               height, same max width, same padding. That is what puts this
               wordmark exactly where the one underneath it was, so opening the
               menu does not nudge the logo. */}
-          <div className="mx-auto flex h-18 w-full max-w-6xl shrink-0 items-center justify-between gap-6 px-4 sm:px-6">
+          <div
+            className={`${CONTAINER} flex h-18 shrink-0 items-center justify-between gap-6`}
+          >
             {brand}
 
             <button
@@ -229,10 +233,10 @@ export function MobileMenu({
               place regardless of how many there are. Centring moved it every
               time `Process` or `Work` dropped out.
 
-              Same `max-w-6xl` + `px-4 sm:px-6` as the bar above, so the links'
+              Same `CONTAINER` as the bar above, so the links'
               left edge is the wordmark's left edge. `pb-16` keeps the last row
               off the bottom of the screen on a phone with a home indicator. */}
-          <div className="mx-auto w-full max-w-6xl px-4 pt-10 pb-16 sm:px-6">
+          <div className={`${CONTAINER} pt-10 pb-16`}>
             {children}
           </div>
         </div>

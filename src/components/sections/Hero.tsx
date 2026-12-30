@@ -6,6 +6,7 @@ import HeroMedia from '@/components/sections/HeroMedia'
 import HeroOpening from '@/components/sections/HeroOpening'
 import HeroPhoto from '@/components/sections/HeroPhoto'
 import HeroText from '@/components/sections/HeroText'
+import { CONTAINER } from '@/lib/container'
 import { heroDim, heroState, type HeroDim } from '@/lib/hero'
 import { imageSource, urlFor } from '@/sanity/lib/image'
 import { pickLocaleOrNull, type Locale } from '@/sanity/lib/locale'
@@ -400,7 +401,7 @@ export default async function Hero() {
             // never tilt: perspective does nothing to an untransformed subtree,
             // and the lines' own 2D transforms sit at z=0, where the projection
             // is the identity.
-            'relative mx-auto w-full max-w-6xl px-4 [perspective:1200px] sm:px-6',
+            `${CONTAINER} relative [perspective:1200px]`,
             {
               bands: 'pt-[var(--text-hero)] pb-20',
               overlay: 'pt-[var(--header-h)] pb-20',

@@ -56,7 +56,8 @@ export default async function Contact({ tone }: { tone: LightTone }) {
         </h2>
         {/* No `mt-12` any more: the gap under the title is `SectionHeading`'s,
             so leaving it here would have counted it twice. */}
-        <div className="mt-12 grid gap-12 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] md:gap-16">
+        {/* Capped at the old container width: a form does not get wider. */}
+        <div className="mt-12 grid max-w-6xl gap-12 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] md:gap-16">
           <div>
             {/* Owns this column; the details beside it are deliberately not
                 part of it. The only Client Component on the page — it posts to

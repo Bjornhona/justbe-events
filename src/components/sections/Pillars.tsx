@@ -103,93 +103,47 @@ export default async function Pillars({ tone }: { tone: LightTone }) {
       opening={pickLocaleOrNull(settings?.servicesOpening, locale)}
     >
       {rows.length > 0 && (
-        /* ── THE LIST ──────────────────────────────────────────────────────
-           `divide-y` draws a line BETWEEN children and nowhere else, and
-           `border-y` adds the two the list would otherwise be missing — above
-           the first row and below the last. Both read `--color-line`, so the
-           three positions are one hairline at one colour; `divide-line` and
-           `border-line` are the same token spelled for the two utilities.
-
-           It is written as a pair rather than as a `border-t` on every row
-           because that is what the picture is: a line between two rows belongs
-           to the pair, and the outer two belong to the list. A per-row border
-           plus `last:border-b` would say the same thing as an exception, and
-           the row's own `py` would then sit inside the border rather than
-           inside the list.
-
-           The grid is on `Reveal` so the rows are its direct children and can
-           be staggered one after another — see `Reveal`. `<article>` becomes
-           `motion.article` there, same tag, same position. */
-        <Reveal stagger className="divide-line border-line divide-y border-y">
+        /* `divide-y` draws the lines between the rows, `border-y` the two at
+           the ends; both read `--color-line`. `md:mt-8` is 32px on top of the
+           48px `SectionHeading` already carries as `mb-12` — 80px from the
+           opening sentence down to the first line.
+           `Reveal` is the list so the rows stagger as its direct children. */
+        <Reveal
+          stagger
+          className="divide-line border-line divide-y border-y md:mt-8"
+        >
           {rows.map((row, index) => (
             <article
               key={row._key}
-              // `group` is the hover, and the ONLY thing this wrapper
-              // contributes. Same rule as the project cards: there is nothing to
-              // press here, so no `data-cursor` — the ring would be the page
-              // claiming a link that does not exist — and no `cursor-pointer`.
-              //
-              // `md:items-baseline` puts the number and the description on the
-              // name's first baseline. At 13px, 16px and 72px, aligning boxes
-              // would read as two small things floating beside a large one.
-              className="group py-10 md:grid md:grid-cols-12 md:items-baseline md:gap-x-8 md:py-14"
+              // `group` is for the hover and nothing else: there is nothing to
+              // press, so no `data-cursor` and no `cursor-pointer`.
+              className="group py-10 md:grid md:grid-cols-12 md:items-center md:gap-4"
             >
-              {/* 01, 02, 03 — counted from the array's order, so there is no
-                  stored number that can disagree with the row it labels.
-                  `aria-hidden` because it names a position in a list a screen
-                  reader is already walking as a list of articles.
-
-                  Display italic teal is how this project numbers things —
-                  `Work`'s I, II, III and `Process`'s steps — so the figure is a
-                  mark rather than a measurement. */}
+              {/* Counted from the array's order, so no stored number can
+                  disagree with its row. `aria-hidden`: it names a position a
+                  screen reader is already walking as a list of articles. */}
               <p
                 aria-hidden="true"
-                className="text-small text-jb-700 font-display italic md:col-span-1"
+                className="text-jb-700 font-sans text-xs md:col-span-1"
               >
                 {String(index + 1).padStart(2, '0')}
               </p>
 
-              {/* `--text-h2` is 36px at the floor and 72px at the ceiling, which
-                  is the brief's two figures exactly, so this is the existing
-                  step rather than a new one.
+              {/* `whitespace-nowrap`: the name is one line from `md` up, and
+                  the clamp is what keeps it inside its seven columns.
 
-                  ── THE HOVER, AND WHY NOTHING ELSE MOVES ─────────────────
-                  Three things change and only one of them is motion: 16px to
-                  the right (`translate-x-4`), the italic, and the teal. The
-                  translate is a transform, so it moves no layout; the teal is a
-                  colour; the ITALIC is the one that could have moved something,
-                  because a different cut has different metrics — and it cannot,
-                  for two reasons. The name sits in a fixed grid track
-                  (`minmax(0, 1fr)` six columns wide), so any width change stays
-                  inside its own cell and the description beside it cannot be
-                  pushed; and Bodoni Moda's italic is NARROWER than its roman
-                  (see `lib/accent.tsx`), so the ink shrinks rather than growing
-                  into the track's edge.
-
-                  `md:` on all three, so this is desktop only as the brief asks.
-                  Tailwind also wraps `group-hover` in `@media (hover: hover)`,
-                  which is the other half: without it a tap on a phone would
-                  leave a row stuck in its hover state for the rest of the
-                  session.
-
-                  `motion-safe:` on the TRANSLATE only. Reduce Motion is about
-                  movement, and the colour and the letterform are not movement —
-                  a visitor who asks for less motion still gets the feedback,
-                  just without the slide.
-
-                  `transition-[translate,color]` names the two properties rather
-                  than using `transition-all`: Tailwind v4 writes `translate-x-*`
-                  to the `translate` property, not to `transform`, so this is the
-                  pair that actually animates. 700ms is the brief's, in the house
-                  easing. */}
-              <h3 className="font-display text-h2 text-ink mt-2 transition-[translate,color] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] md:col-span-6 md:mt-0 md:group-hover:text-jb-700 md:group-hover:italic md:motion-safe:group-hover:translate-x-4">
+                  Hover, desktop only: 16px right, italic, teal. `motion-safe:`
+                  on the translate alone — a colour and a letterform are not
+                  motion. `transition-[translate,color]` and not
+                  `transition-all`, because Tailwind writes `translate-x-*` to
+                  `translate` rather than to `transform`. */}
+              <h3 className="font-display text-ink mt-2 text-[clamp(2rem,4.8vw,4.5rem)] leading-none tracking-[-0.02em] transition-[translate,color] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] md:col-span-7 md:mt-0 md:whitespace-nowrap md:group-hover:text-jb-700 md:group-hover:italic md:motion-safe:group-hover:translate-x-4">
                 {pickLocale(row.name, locale)}
               </h3>
 
-              {/* Below the name on mobile — the grid is off there, so DOM order
-                  is the order — and in the right-hand columns above it. */}
+              {/* Below the name on mobile, in the last four columns above it. */}
               {row.description && (
-                <p className="text-body text-ink-body mt-4 md:col-span-5 md:mt-0">
+                <p className="text-ink-body mt-4 font-sans text-sm leading-[1.6] font-light md:col-span-4 md:mt-0">
                   {pickLocale(row.description, locale)}
                 </p>
               )}
