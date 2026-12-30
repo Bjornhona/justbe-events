@@ -3,6 +3,7 @@ import { type SchemaTypeDefinition } from 'sanity'
 import {localeString} from './objects/localeString'
 import {localeText} from './objects/localeText'
 import {localeBlock} from './objects/localeBlock'
+import {eventType} from './objects/eventType'
 import {processorList} from './objects/processorList'
 import {processStep} from './objects/processStep'
 import {seo} from './objects/seo'
@@ -19,6 +20,7 @@ const schemaTypes = [
   localeString,
   localeText,
   localeBlock,
+  eventType,
   processorList,
   processStep,
   seo,

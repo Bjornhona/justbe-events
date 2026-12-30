@@ -17,7 +17,7 @@ Branch: `nocturne`. This file is the only plan for this branch. Ignore `docs/noc
 - [x] D2 Tidy up Sanity
 - [x] B1 Moving band under the hero
 - [x] D3 Opening sentences
-- [ ] N4 Projects
+- [x] N4 Projects
 - [ ] N5 Services
 - [x] N6 About motion
 
@@ -160,24 +160,29 @@ its entrance, including after a fast scroll and after using the menu link.
 
 ## N5 — Services
 
-Turn Imagine, Build and Live into three full-width rows with a line between them:
+The band is two blocks now: the list carries the weight, the pillars go quiet underneath it.
 
-- Left: a small teal number, 01 to 03.
-- Middle: the pillar name in the display font, about 72px on desktop and 40px on mobile, in
-  `--color-ink`. The services sit underneath in Satoshi.
-- Right: the pillar's existing description.
+**1 · The list.** A new array in `siteSettings`, tab "4 · Servicios": "Tipos de evento", with a name
+and a short description per item, in ES and EN. Shown as full-width rows with a thin line between
+them — small teal number on the left, large name in the display font (about 72px desktop, 36px
+mobile), description on the right. On mobile the description goes below the name.
 
-**On hover, desktop only, about 700ms:** the name moves 16px to the right, turns italic and turns
-teal. The italic must not move anything else.
+**Hover, desktop only, about 700ms:** the name moves 16px to the right, turns italic and turns teal.
+Nothing else moves. No images, no icons, no cursor ring.
 
-**Photo on hover:** add three optional images to `siteSettings`: "Foto de Imagine", "Foto de Build"
-and "Foto de Live". If one is set, a small upright photo of about 220 x 280px fades in between the
-name and the description and drifts slightly with the pointer. It must never cover any text. Without
-a photo, only the name reacts.
+**2 · The quieter block, below the rows.** One intro text from a new `localeText` field "Qué incluye",
+then Imagine, Build and Live as three small columns with the existing services from Sanity. Column
+titles about 24px, services in normal small text. No hover effect.
 
-On mobile: rows only, no hover effect and no photo.
+**3 ·** If the list is empty, show only the block from point 2.
 
-**Done when:** all services are visible without hovering, and nothing shifts when a name turns italic.
+This replaced an earlier N5 that turned the three pillars themselves into the big rows and added a
+photograph per pillar, fading in under the pointer. The photo and its three `siteSettings` image
+fields are dropped — they were never built, and the weight they would have decorated has moved to
+the list.
+
+**Done when:** all services are visible without hovering, and nothing shifts when a name turns
+italic.
 
 ---
 
@@ -215,7 +220,6 @@ After N3b:
 | Cabecera: titular | `Los sueños *no tienen límites.* We make it happen.` | `Dreams *have no limits.* We make it happen.` |
 | Cabecera: texto inferior | `Convertimos ideas en experiencias reales, desde celebraciones íntimas hasta grandes producciones.` | `We turn ideas into real experiences, from intimate celebrations to large productions.` |
 
-- After N5: the three pillar photos, only ones Barbara has permission to use.
 - After B1, Palabras en movimiento. The field is a comma-separated list now, so the two sentences
   below no longer fit it and need rewriting as a list of words — Barbara's to choose. Until they are
   in, the band borrows Filosofía, so it is not blank in the meantime.

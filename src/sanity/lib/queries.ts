@@ -94,6 +94,23 @@ export type ProcessStep = {
   body: LocaleText
 }
 
+/**
+ * One row of the Servicios list — its big name and the line or two beside it.
+ *
+ * NOT the contact form's event type. That one is `EventType` in `lib/contact.ts`
+ * and is a closed set of ASCII slugs that travel to HubSpot; this is editable
+ * copy that is read on the page. The two share a Spanish label and nothing else,
+ * and neither is derived from the other — see `objects/eventType.ts`.
+ *
+ * `name` is `required` in the schema so a published row has one. `description`
+ * is optional: a row with a name and no description is a legitimate row.
+ */
+export type EventTypeRow = {
+  _key: string
+  name: LocaleString
+  description?: Maybe<LocaleText>
+}
+
 export type SiteSettingsQueryResult = {
   _id: string
   brandName?: Maybe<string>
@@ -123,6 +140,11 @@ export type SiteSettingsQueryResult = {
   servicesOpening?: Maybe<LocaleString>
   processOpening?: Maybe<LocaleString>
   projectsOpening?: Maybe<LocaleString>
+  /** The Servicios list, in the order the rows are read. Empty means the
+   *  section shows only the "Qué incluye" block — see `Pillars`. */
+  eventTypes?: Maybe<EventTypeRow[]>
+  /** The text above that block. Empty means the three columns alone. */
+  servicesIncludes?: Maybe<LocaleText>
   /** The company's standing introduction — see `Positioning`. */
   about?: Maybe<LocaleText>
   /** Optional. Absent means the introduction runs full measure, not a gap. */
@@ -193,6 +215,17 @@ export const siteSettingsQuery = defineQuery(`
     servicesOpening,
     processOpening,
     projectsOpening,
+    // Not ordered: the array's own order is the order of the rows, and the
+    // numbering on the page is counted from it — the same decision the process
+    // steps below make, for the same reason. No backticks in a comment inside
+    // this template literal: they close it. _key comes along because it is the
+    // only stable identity an array member has.
+    eventTypes[] {
+      _key,
+      name,
+      description
+    },
+    servicesIncludes,
     about,
     aboutImage { ${IMAGE_FIELDS} },
     defaultTheme,

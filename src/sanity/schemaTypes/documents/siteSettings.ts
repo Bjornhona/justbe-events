@@ -18,7 +18,9 @@ const PENDING = 'Pendiente de confirmar.'
  * was always going to follow: the content of those two bands lives in the
  * `service` and `project` documents, so a group for either would have opened
  * empty, and the groups went in the moment they had a field of their own. N5
- * adds three more fields to Servicios and that tab is now waiting for them.
+ * filled Servicios out: the list of event types and the text above the three
+ * columns both live there now, while the services inside those columns are
+ * still `service` documents and still not here.
  *
  * THE NUMBERS MOVE WHEN THE PAGE DOES, and they have twice: up two below Cifras
  * when those two tabs went in, and back down one below Prensa when "Franja azul"
@@ -233,15 +235,46 @@ export const siteSettings = defineType({
     }),
 
     // ── 4 · SERVICIOS ──────────────────────────────────────────────────────
-    // The band's content is the `service` documents, so for now this tab holds
-    // one field. N5 adds the three pillar photographs to it.
+    // Three fields, in the order the band is read down: the opening sentence,
+    // then the big list of event types, then the quieter "Qué incluye" block
+    // underneath it. The services INSIDE that block are still the `service`
+    // documents and are not here.
+    //
+    // N5 originally planned three pillar photographs for this tab — one each
+    // for Imagine, Build and Live, fading in under the pointer. They were never
+    // built, and the step that replaced N5 dropped them: the big list is where
+    // the section's weight is now, and a photograph per pillar would have put it
+    // back in the quiet block at the bottom.
     defineField({
       name: 'servicesOpening',
       title: 'Frase grande de «Servicios»',
       type: 'localeString',
       group: 'servicios',
       description:
-        'La frase grande que va al lado del título «Servicios», encima de Imagine, Build y Live. Que no pase de tres líneas. Los asteriscos marcan unas palabras: *así* salen en cursiva y en turquesa. Vacía, no aparece nada y la sección se ve como hasta ahora.',
+        'La frase grande que va al lado del título «Servicios», encima de la lista. Que no pase de tres líneas. Los asteriscos marcan unas palabras: *así* salen en cursiva y en turquesa. Vacía, no aparece nada y la sección se ve como hasta ahora.',
+    }),
+
+    // El orden del array ES el orden de las filas, y la numeración 01, 02, 03
+    // sale de ahí: la primera es la 01. No hay campo "número" que se pueda
+    // quedar desincronizado — para reordenar, arrastra. Mismo trato que los
+    // pasos de «Cómo trabajamos».
+    defineField({
+      name: 'eventTypes',
+      title: 'Tipos de evento',
+      type: 'array',
+      group: 'servicios',
+      description:
+        'La lista grande de la sección «Servicios»: cada tipo de evento es una fila a todo el ancho, con su número, su nombre en grande y su descripción a la derecha. Para cambiar el orden —y con él la numeración—, arrastra las filas. Vacía, la sección enseña solo el bloque «Qué incluye» de aquí abajo.',
+      of: [{type: 'eventType'}],
+    }),
+
+    defineField({
+      name: 'servicesIncludes',
+      title: 'Qué incluye',
+      type: 'localeText',
+      group: 'servicios',
+      description:
+        'El texto que presenta el bloque pequeño del final de «Servicios», encima de las tres columnas Imagine, Build y Live. Cada salto de línea empieza un párrafo nuevo. Los asteriscos aquí no hacen nada. Vacío, las tres columnas aparecen igual, sin texto encima.',
     }),
 
     // ── 5 · CÓMO TRABAJAMOS ────────────────────────────────────────────────
