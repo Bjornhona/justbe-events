@@ -79,7 +79,17 @@ export type Press = {
  */
 export type ClientLogo = {
   name: string
-  logo?: Maybe<SanityImage>
+  /**
+   * The asset RESOLVED, not a reference: logos are SVG as often as PNG, and
+   * Sanity does not transform SVG, so there is nothing for `urlFor` to build.
+   * The intrinsic size comes along because `Clients` balances the logos against
+   * each other by aspect ratio.
+   */
+  logo?: Maybe<{
+    url: string
+    width?: Maybe<number>
+    height?: Maybe<number>
+  }>
   order?: Maybe<number>
 }
 
@@ -174,7 +184,8 @@ export type SiteSettingsQueryResult = {
   attendeesTotal?: Maybe<number>
   countriesCount?: Maybe<number>
   /** Already filtered to cleared brands — see the query. Never includes an
-   *  entry whose `permissionGranted` is false, logo included. */
+   *  entry whose `permissionGranted` is false, logo included. `Clients` needs
+   *  three before it renders anything. */
   clients?: Maybe<ClientLogo[]>
   press?: Maybe<Press>
   email?: Maybe<string>
@@ -247,7 +258,11 @@ export const siteSettingsQuery = defineQuery(`
     countriesCount,
     "clients": clients[permissionGranted == true] | order(coalesce(order, 999) asc) {
       name,
-      logo { ${IMAGE_FIELDS} },
+      "logo": logo.asset-> {
+        url,
+        "width": metadata.dimensions.width,
+        "height": metadata.dimensions.height
+      },
       order
     },
     press {

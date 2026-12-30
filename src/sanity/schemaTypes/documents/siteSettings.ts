@@ -74,7 +74,7 @@ export const siteSettings = defineType({
     {name: 'contacto', title: '9 · Contacto'},
     {name: 'legal', title: '10 · Datos legales'},
     {name: 'ajustes', title: '11 · Google y ajustes'},
-    {name: 'clientes', title: 'Clientes (todavía no se muestra)'},
+    {name: 'clientes', title: 'Clientes'},
     // Reserved name — see the note above. Must stay last.
     {name: 'all-fields', title: 'Todos los campos'},
   ],
@@ -520,18 +520,14 @@ export const siteSettings = defineType({
         'Solo se usa en el aviso de copyright del pie de página: «© 2026 B-Events. Todos los derechos reservados.»',
     }),
 
-    // ── CLIENTES (TODAVÍA NO SE MUESTRA) ───────────────────────────────────
-    // A tab of its own, and the only one that is not a part of the page:
-    // nothing has ever rendered these, because the logo wall was never built.
-    // It is a list somebody is keeping for a section that does not exist yet,
-    // and the tab title says so. It used to be told apart from the tab of
-    // superseded fields, which has since gone; this is now the one exception to
-    // "the tabs are the page", and it earns it by saying out loud that it is
-    // not on the page.
+    // ── CLIENTES ───────────────────────────────────────────────────────────
+    // La franja de logotipos, entre Proyectos y la sección de Barbara. Hacen
+    // falta tres con permiso para que aparezca: con una o dos no es una franja
+    // de logotipos, son una o dos marcas sueltas.
     //
     // Mismo modelo de permiso que en `project`, y por el mismo motivo: el
     // logotipo de una marca es suya, y publicarlo sin autorización escrita es
-    // justo lo que esta web no puede hacer todavía.
+    // justo lo que esta web no puede hacer.
     //
     // La diferencia con `project` es que aquí el permiso esconde la entrada
     // ENTERA, no solo el nombre. Un proyecto sin permiso sigue siendo
@@ -544,7 +540,7 @@ export const siteSettings = defineType({
       type: 'array',
       group: 'clientes',
       description:
-        'Ninguna versión de la web muestra estos logotipos todavía, ni esta ni la publicada: es una lista guardada para cuando exista la sección. Puedes seguir apuntando marcas y permisos aquí. El día que se publique, solo saldrán las que tengan el permiso activado.',
+        'La franja de logotipos que va entre «Proyectos» y la sección de Barbara. Solo salen las marcas con el permiso activado, y solo si hay tres o más: con menos, la franja no aparece. Para cambiar el orden, arrastra.',
       of: [
         {
           type: 'object',
@@ -561,7 +557,7 @@ export const siteSettings = defineType({
               title: 'Logotipo',
               type: 'image',
               description:
-                'Preferible en PNG o SVG con fondo transparente.',
+                'Logo en blanco, SVG o PNG con fondo transparente',
             }),
             defineField({
               name: 'permissionGranted',
@@ -569,7 +565,7 @@ export const siteSettings = defineType({
               type: 'boolean',
               initialValue: false,
               description:
-                'Actívalo SOLO cuando tengas el email de la marca autorizando el uso de su logotipo.',
+                'Actívalo SOLO cuando tengas el email de la marca autorizando el uso de su logotipo. Mientras esté apagado, el logotipo no sale en la web ni llega al navegador.',
             }),
             defineField({
               name: 'order',

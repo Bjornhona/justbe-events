@@ -3,6 +3,7 @@ import type { Metadata } from 'next'
 import { toLocale } from '@/i18n/routing'
 import { alternates } from '@/lib/alternates'
 import type { LightTone } from '@/components/Section'
+import Clients, { hasClients } from '@/components/sections/Clients'
 import Contact from '@/components/sections/Contact'
 import Forbes, { hasPress } from '@/components/sections/Forbes'
 import Hero from '@/components/sections/Hero'
@@ -60,6 +61,7 @@ const LIGHT_SECTIONS = [
   'pillars',
   'process',
   'work',
+  'clients',
   'press',
   'people',
 ] as const
@@ -178,9 +180,10 @@ export default async function Home() {
   // of its neighbours are in the page at all. Each of these reads the same
   // query its section does, so this costs no extra requests — Next memoises
   // identical `fetch`es within a render pass.
-  const [process, work, press, people] = await Promise.all([
+  const [process, work, clients, press, people] = await Promise.all([
     hasProcess(),
     hasWork(),
+    hasClients(),
     hasPress(),
     hasTeam(),
   ])
@@ -190,6 +193,7 @@ export default async function Home() {
     pillars: true, // the three pillar names are hardcoded, so it always renders
     process,
     work,
+    clients,
     press,
     people,
   })
@@ -202,6 +206,7 @@ export default async function Home() {
       <Pillars tone={tone.pillars} />
       <Process tone={tone.process} />
       <Work tone={tone.work} />
+      <Clients tone={tone.clients} />
       <Numbers />
       <Forbes tone={tone.press} />
       <People tone={tone.people} />

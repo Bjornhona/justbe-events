@@ -74,9 +74,18 @@ import { CONTAINER } from '@/lib/container'
  * `--color-on-brand` is still in globals.css with the argument, and the ground
  * it was paired with is written out there too.
  */
-const TONE_CLASS = {
+/**
+ * The two page grounds, exported because a section that draws its own hairlines
+ * has to repaint its ground over them — see `Clients`, whose grid lines are a
+ * 1px gap with the line colour showing through.
+ */
+export const LIGHT_TONE_CLASS = {
   paper: 'bg-paper',
   alt: 'bg-paper-alt',
+} as const satisfies Record<LightTone, string>
+
+const TONE_CLASS = {
+  ...LIGHT_TONE_CLASS,
   dark: 'bg-ink-deep',
 } as const
 
